@@ -953,11 +953,15 @@ def cmd_moments(cfg, week, args):
                  "--week", week, "--tags", str(tags_csv),
                  "--data", str(TAG_DATA / ("%s-data.js" % week.lower())),
                  "--source", str(Path(cfg["source_root"]) / "CURRENT"),
-                 "--overview", args.overview, "--out", str(track3_root / "rendered")]
+                 "--overview", args.overview, "--out", str(track3_root / "rendered"),
+                 "--transition", str(args.transition),
+                 "--intro", str(args.intro), "--outro", str(args.outro)]
         if args.dry_run:
             build.append("--dry-run")
         elif getattr(args, "stage_only", False):
             build.append("--stage-only")
+        elif getattr(args, "compilation_only", False):
+            build.append("--compilation-only")
         print("MOMENTS %s -> %s" % (week, " ".join(build[1:])))
         # Keep rendered/ and weiyun/ staging under the SAME root when the
         # registry overrides the default (otherwise the uploader looks in a
@@ -1015,7 +1019,7 @@ def cmd_moments(cfg, week, args):
     folder = links.get("folder_share_url", "")
     ov = links.get("overview") or {}
     put(0, 18, "clip (Weiyun / Drillbox)")
-    put(0, 19, "week overview (Weiyun)")
+    put(0, 19, "week compilation (Weiyun)")
     put(0, 20, "all %s clips (Weiyun)" % week, folder)
     weiyun_links = db_links = ov_links = 0
     for row, event_id in rows:
@@ -1029,11 +1033,11 @@ def cmd_moments(cfg, week, args):
             db_links += 1
         else:
             put(row, 18, "", "")
-        # A bare Drillbox row is Track 2 only; it is not part of the player
-        # meeting overview. Legacy nominated PLAYER tags still get the link.
+        # A bare Drillbox row is Track 2 only; it is not part of the week
+        # compilation. Legacy nominated PLAYER tags still get the link.
         if (ov.get("share_url") and not m.get("bare")
                 and team_of(m.get("video_id")) == args.overview):
-            put(row, 19, "%s overview ☁" % args.overview, ov["share_url"])
+            put(row, 19, "%s compilation ☁" % args.overview, ov["share_url"])
             ov_links += 1
         else:
             put(row, 19, "", "")
@@ -1066,11 +1070,19 @@ def main():
     ap.add_argument("command", choices=["weeks", "status", "tags", "moments", "focus",
                                         "data", "clean", "restore", "queue", "report", "all"])
     ap.add_argument("--overview", default="U11-G",
-                    help="moments: team to build the meeting overview for")
+                    help="moments: team to build the week compilation for")
     ap.add_argument("--links-only", action="store_true",
                     help="moments: only rewrite the Tags tab links (no render/upload)")
     ap.add_argument("--stage-only", action="store_true",
                     help="moments: stage already-rendered clips for Weiyun")
+    ap.add_argument("--compilation-only", action="store_true",
+                    help="moments: rebuild the week compilation from rendered clips")
+    ap.add_argument("--transition", type=float, default=0.30,
+                    help="moments: split-second cut cue between clips (0 disables)")
+    ap.add_argument("--intro", type=float, default=1.0,
+                    help="moments: intro slate seconds")
+    ap.add_argument("--outro", type=float, default=0.8,
+                    help="moments: outro slate seconds")
     ap.add_argument("--week", default="W13")
     ap.add_argument("--topic", help="override topic, e.g. D2 (for a new week)")
     ap.add_argument("--topic-file", help="tools/data/<topic>-data.json")

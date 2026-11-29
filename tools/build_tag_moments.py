@@ -17,10 +17,14 @@ Output : <FCG_TRACK3_ROOT>/rendered/<WEEK>/<event_id>.mp4   one clip per tag
 Unlike the Drillbox (one >= 20 s ideal example per cell), Track 3 keeps EVERY
 PLAYER tag, however short, with the player name and the coach comment burned
 in. Bare Drillbox rows (player_id == "DRILLBOX") are Track 2 only and are
-skipped here. Only NON-#drillbox moments are staged for Weiyun; older player
-tags that carry #drillbox are still rendered for the team week overview.
-Duplicate / overlapping windows on the same source take are merged in the
-overview so a player is not shown the same action three times.
+skipped here.
+
+WEEK COMPILATION (Easy, 2026-11-29): a team's Track 3 player clips are joined
+in session running order. Drillbox cuts are EXCLUDED (both bare DRILLBOX rows
+and legacy #drillbox player opt-ins). Between consecutive clips there is a
+split-second slate (default 0.30 s) so the cut to the next clip is obvious -
+no 2.5 s per-clip title cards. The compilation is built from the already
+rendered <event_id>.mp4 files via a stream-copy concat (no re-encode).
 
 Examples:
   python tools/build_tag_moments.py --week W13 --dry-run
@@ -79,6 +83,19 @@ TAG_MARK_RE = re.compile(r"\s*#(?:drillbox|pos=[\d.]+,[\d.]+)\b", re.IGNORECASE)
 PHASE_ORDER = {"ACT": 0, "D1": 1, "D2": 2, "D3": 3, "TG": 4}
 PHASE_LABEL = {"ACT": "Activation", "D1": "Drill 1", "D2": "Drill 2",
                "D3": "Drill 3", "TG": "The Game"}
+# Week compilation timing (Easy, 2026-11-29). The inter-clip cue is a split
+# second, NOT a title card; intro/outro are short framing slates.
+TRANSITION_S, INTRO_S, OUTRO_S = 0.30, 1.0, 0.8
+
+
+def squad_of(team):
+    """U12-G -> RSB, from the week registry (display only, never a key)."""
+    try:
+        cfg = json.loads((REPO / "tools" / "data" / "weeks.json").read_text(
+            encoding="utf-8"))
+        return cfg.get("teams", {}).get(team, {}).get("group", "")
+    except (OSError, ValueError):
+        return ""
 
 
 # --------------------------------------------------------------------------
@@ -578,8 +595,28 @@ def make_card(title, subtitle, detail, path, accent=LIME):
         dl, fd, lead = fit_text(d, detail, W - 220, 3, 34, 22)
         for i, line in enumerate(dl[:3]):
             d.text((110, 560 + i * lead), line, font=fd, fill=MUTED)
-    d.text((110, 990), "FCG · WEEK OVERVIEW · COACH / PLAYER MEETING",
+    d.text((110, 990), "FCG · WEEK COMPILATION · PLAYER FEEDBACK",
            font=cjk_font(24), fill=(120, 150, 152, 255))
+    im.save(path)
+    return path
+
+
+def make_transition_card(path, week, team):
+    """Split-second cut cue between two player clips (Easy, 2026-11-29).
+
+    At 0.3 s there is no time to read copy, so this is deliberately NOT a
+    title card: one unmistakable lime chevron on the FCG dark forest says
+    "next clip" without slowing the compilation down.
+    """
+    im = Image.new("RGBA", (W, H), DARK)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, 10], fill=LIME)
+    d.rectangle([0, 0, 16, H], fill=LIME)
+    cx, cy = W // 2, H // 2
+    d.line([(cx - 46, cy - 96), (cx + 50, cy), (cx - 46, cy + 96)],
+           fill=LIME, width=34, joint="curve")
+    d.text((110, H - 78), "FCG · %s · %s · WEEK COMPILATION" % (week, team),
+           font=cjk_font(24), fill=MUTED)
     im.save(path)
     return path
 
@@ -683,51 +720,73 @@ def merge_windows(tags):
     return groups
 
 
-def build_overview(team, tags, dataset, source_root, out_dir, week, topic,
-                   crf, tmpdir):
-    """Intro card -> [card + footage] per merged window -> outro card."""
-    groups = merge_windows(tags)
-    if not groups:
-        raise RuntimeError("No tagged windows for %s" % team)
+def build_compilation(team, tags, out_dir, week, topic, crf, tmpdir,
+                      transition_s=TRANSITION_S, intro_s=INTRO_S,
+                      outro_s=OUTRO_S, squad="", filename=None):
+    """A team's week compilation: player clips in session order, Drillbox out.
+
+    Hard rules (Easy, 2026-11-29):
+      * Drillbox cuts NEVER appear here. Bare DRILLBOX rows were already
+        dropped by load_tags(); legacy #drillbox PLAYER opt-ins are dropped
+        here as well.
+      * A split-second slate between consecutive clips marks the cut. No
+        2.5 s per-clip title cards, no re-cutting from the source takes.
+
+    Every input is an already rendered <event_id>.mp4 with identical stream
+    parameters (1920x1080 / 30 fps / h264 / AAC 48k stereo), so the concat is
+    a stream copy: lossless and seconds, not minutes.
+    """
+    picks = [t for t in tags
+             if t["team"] == team and not t["drillbox"]
+             and str(t["player_id"]).upper() != DRILLBOX_PLAYER_ID]
+    picks.sort(key=lambda t: (PHASE_ORDER.get(t["phase"], 9), t["start"],
+                              t["event_id"]))
+    if not picks:
+        raise RuntimeError("No non-Drillbox Track 3 clips for %s / %s" % (week, team))
+    clips = [out_dir / ("%s.mp4" % t["event_id"]) for t in picks]
+    missing = [str(p) for p in clips if not p.exists()]
+    if missing:
+        raise RuntimeError("rendered moments missing:\n  " + "\n  ".join(missing))
+
     parts = []
-    intro = Path(tmpdir) / "card-intro.png"
-    make_card("%s · %s" % (week, team), "%s · WEEK OVERVIEW" % topic,
-              "%d tagged moments from %d players, merged into %d clips." % (
-                  len(tags), len({t["player"] for t in tags}), len(groups)),
-              intro)
-    parts.append(encode_card(intro, Path(tmpdir) / "p00-intro.mp4", 2.5, crf))
+    if intro_s > 0:
+        png = Path(tmpdir) / "comp-intro.png"
+        make_card("%s · %s" % (week, team),
+                  "%s · WEEK COMPILATION%s" % (
+                      topic, (" · " + squad) if squad else ""),
+                  "%d player clips · Drillbox excluded · %.2f s cut cue between clips."
+                  % (len(picks), transition_s), png)
+        parts.append(encode_card(png, Path(tmpdir) / "comp-00-intro.mp4",
+                                 intro_s, crf))
+    dip = None
+    if transition_s > 0:
+        png = Path(tmpdir) / "comp-dip.png"
+        make_transition_card(png, week, team)
+        dip = encode_card(png, Path(tmpdir) / "comp-dip.mp4", transition_s, crf)
+    for i, clip in enumerate(clips):
+        parts.append(clip)
+        if dip is not None and i < len(clips) - 1:
+            parts.append(dip)
+    if outro_s > 0:
+        png = Path(tmpdir) / "comp-outro.png"
+        make_card("FCG", "%s · %s · END OF COMPILATION" % (week, team),
+                  "Discuss the moments with the players, then tag the next week.", png)
+        parts.append(encode_card(png, Path(tmpdir) / "comp-99-outro.mp4",
+                                 outro_s, crf))
 
-    for i, g in enumerate(groups, 1):
-        card = Path(tmpdir) / ("card-%02d.png" % i)
-        detail = "%s   ·   %s" % (
-            " / ".join(g["players"]),
-            g["comment"][:150] if g["comment"] else "Coach observation")
-        make_card("%s · %s" % (PHASE_LABEL.get(g["phase"], g["phase"]), team),
-                  "%0.1f s   ·   %0.1f–%0.1f s   ·   %d tag(s)" % (
-                      g["seconds"], g["start"], g["end"], g["tags"]),
-                  detail, card, YELLOW if g["drillbox"] else LIME)
-        parts.append(encode_card(card, Path(tmpdir) / ("p%02d-card.mp4" % i), 2.5, crf))
-
-        src = source_root / dataset[g["video_id"]]["source_name"]
-        caption = Path(tmpdir) / ("caption-%02d.png" % i)
-        fake = {"event_id": "%d tagged moment(s)" % g["tags"], "team": team,
-                "phase": g["phase"], "player": " / ".join(g["players"]),
-                "reviewer": "FCG", "t_start": "%.3f" % g["start"],
-                "t_end": "%.3f" % g["end"], "comment": g["comment"],
-                "words": g["comment"],
-                "observations": "", "drillbox": g["drillbox"]}
-        make_moment_caption(fake, {"topic": topic}, week, caption)
-        seg = Path(tmpdir) / ("p%02d-footage.mp4" % i)
-        encode_moment(src, seg, g["start"], g["seconds"], caption, crf)
-        parts.append(seg)
-
-    outro = Path(tmpdir) / "card-outro.png"
-    make_card("FCG", "%s · %s · END OF OVERVIEW" % (week, team),
-              "Discuss the moments with the players, then tag the next week.", outro)
-    parts.append(encode_card(outro, Path(tmpdir) / "p99-outro.mp4", 2.0, crf))
-
-    dst = out_dir / ("%s-week-overview.mp4" % team)
+    dst = out_dir / (filename or ("%s-week-compilation.mp4" % team))
     concat_parts(parts, dst)
+    return dst, picks
+
+
+def build_overview(team, tags, dataset, source_root, out_dir, week, topic,
+                   crf, tmpdir, **kw):
+    """Backward-compatible entry point; a week overview IS the compilation."""
+    dst, picks = build_compilation(team, tags, out_dir, week, topic, crf,
+                                   tmpdir, **kw)
+    groups = [{"phase": t["phase"], "start": t["start"], "end": t["end"],
+               "seconds": t["seconds"], "players": [t["player"]],
+               "video_id": t["video_id"], "tags": 1} for t in picks]
     return dst, groups
 
 
@@ -763,15 +822,15 @@ def write_staging(wk, tags, overview_team, out_dir, stage_json):
         mapping[t["event_id"]] = str(dst)
         print("  stage %-42s -> %s" % (t["event_id"], name))
     if overview_team:
-        ov = out_dir / ("%s-week-overview.mp4" % overview_team)
+        ov = out_dir / ("%s-week-compilation.mp4" % overview_team)
         if not ov.exists():
-            raise RuntimeError("week overview missing: %s" % ov)
-        name = "%s-%s-WEEK-OVERVIEW.mp4" % (wk, overview_team.replace("-", ""))
+            raise RuntimeError("week compilation missing: %s" % ov)
+        name = "%s-%s-WEEK-COMPILATION.mp4" % (wk, overview_team.replace("-", ""))
         dst = stage_dir / name
         if dst.resolve() != ov.resolve():
             shutil.copy2(ov, dst)
         mapping["overview"] = str(dst)
-        print("  stage %-42s -> %s" % ("overview", name))
+        print("  stage %-42s -> %s" % ("compilation", name))
     Path(stage_json).parent.mkdir(parents=True, exist_ok=True)
     Path(stage_json).write_text(
         json.dumps(mapping, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -788,12 +847,21 @@ def main():
     ap.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     ap.add_argument("--out", type=Path, default=OUT_ROOT)
     ap.add_argument("--overview", default="U11-G",
-                    help="team to build the meeting clip for; empty = skip")
+                    help="team to build the week compilation for; empty = skip")
     ap.add_argument("--crf", type=int, default=28)
+    ap.add_argument("--transition", type=float, default=TRANSITION_S,
+                    help="split-second cut cue between clips (0 disables)")
+    ap.add_argument("--intro", type=float, default=INTRO_S,
+                    help="intro slate seconds (0 disables)")
+    ap.add_argument("--outro", type=float, default=OUTRO_S,
+                    help="outro slate seconds (0 disables)")
     ap.add_argument("--stage-json", default="",
                     help="wNN-weiyun-staging.json (defaults to tools/data/)")
     ap.add_argument("--stage-only", action="store_true",
                     help="skip rendering; stage already-rendered clips for Weiyun")
+    ap.add_argument("--compilation-only", action="store_true",
+                    help="skip the per-tag render loop; rebuild the week "
+                         "compilation from the already rendered clips")
     ap.add_argument("--style", choices=("feedback", "plate"), default="feedback",
                     help="moment caption: feedback panels (default) or the legacy crest plate")
     ap.add_argument("--dry-run", action="store_true")
@@ -834,11 +902,19 @@ def main():
           % (wk, topic, len(tags), sum(1 for t in tags if t["drillbox"]),
              sum(1 for t in tags if not t["drillbox"]), source_root))
     overview_team = args.overview.strip()
-    ov_tags = [t for t in tags if t["team"] == overview_team] if overview_team else []
-    groups = merge_windows(ov_tags) if ov_tags else []
-    print("OVERVIEW %s | %d tags -> %d merged windows: %s"
-          % (overview_team or "(none)", len(ov_tags), len(groups),
-             ", ".join("%s %.1fs" % (g["phase"], g["seconds"]) for g in groups)))
+    # WEEK COMPILATION RULE: no Drillbox cuts, only Track 3 player clips.
+    ov_tags = [t for t in tags if t["team"] == overview_team
+               and not t["drillbox"]] if overview_team else []
+    ov_tags.sort(key=lambda t: (PHASE_ORDER.get(t["phase"], 9), t["start"],
+                                t["event_id"]))
+    print("COMPILATION %s (%s) | %d player clips | Drillbox excluded "
+          "(bare rows dropped at load, %d #drillbox player opt-ins dropped)"
+          " | %.2f s transition | %s"
+          % (overview_team or "(none)", squad_of(overview_team) or "-",
+             len(ov_tags), sum(1 for t in tags if t["team"] == overview_team
+                               and t["drillbox"]) if overview_team else 0,
+             args.transition,
+             ", ".join("%s %.1fs" % (t["phase"], t["seconds"]) for t in ov_tags)))
     if args.dry_run:
         for t in tags:
             print("  %-42s %-9s -> %-9s %6.2fs  %s" % (
@@ -864,7 +940,7 @@ def main():
     tmp = tempfile.TemporaryDirectory(prefix="fcg-moments-")
     total = 0
     try:
-        for i, t in enumerate(tags, 1):
+        for i, t in enumerate([] if args.compilation_only else tags, 1):
             dst = out_dir / ("%s.mp4" % t["event_id"])
             caption = Path(tmp.name) / ("caption-%02d.png" % i)
             # Full clip metadata lets the caption resolve the real shoot date;
@@ -894,17 +970,25 @@ def main():
             print("       -> %.1f s, %.1f MB" % (seconds, size / 1048576))
 
         if ov_tags:
-            print("  building %s week overview ..." % overview_team)
+            print("  building %s week compilation (%d player clips, Drillbox excluded) ..."
+                  % (overview_team, len(ov_tags)))
             ov, groups = build_overview(overview_team, ov_tags, dataset,
                                         source_root, out_dir, wk, topic,
-                                        args.crf, tmp.name)
+                                        args.crf, tmp.name,
+                                        transition_s=args.transition,
+                                        intro_s=args.intro, outro_s=args.outro,
+                                        squad=squad_of(overview_team))
             seconds, size = duration_of(ov), ov.stat().st_size
             total += size
             manifest["overviews"]["%s/%s" % (wk, overview_team)] = {
                 "week": wk, "team": overview_team,
+                "squad": squad_of(overview_team),
                 "file": "%s/%s" % (wk, ov.name), "sha": sha(ov),
                 "seconds": round(seconds, 2), "bytes": size,
                 "tags": len(ov_tags), "moments": len(groups),
+                "drillbox_excluded": True,
+                "transition_s": args.transition,
+                "intro_s": args.intro, "outro_s": args.outro,
                 "players": sorted({t["player"] for t in ov_tags}),
                 "windows": [{"phase": g["phase"], "start": g["start"],
                              "end": g["end"], "seconds": g["seconds"],
