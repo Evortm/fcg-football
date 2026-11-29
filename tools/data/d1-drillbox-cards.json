@@ -28,6 +28,6 @@
       "success": "The defender blocks the direct route to the mini-goal as they close down the receiver."
     },
     "U11:D2":  {"switch_at": 20.0, "format": "Game", "title": "Press the goalkeeper build-up"},
-    "U12:D2":  {"switch_at": 20.0, "format": "Game", "title": "Press the goalkeeper build-up"}
+    "U12:D2":  {"switch_at": 8.0, "format": "Game", "title": "Press the goalkeeper build-up"}
   }
 }

@@ -157,15 +157,75 @@
         "OBJECTIVE",
         "SUCCESS"
       ]
+    },
+    "D1/U12/ACT": {
+      "url": "/drillbox-videos/D1/U12/ACT/video.mp4?v=9ecd3d2e",
+      "seconds": 22.73,
+      "bytes": 5662186,
+      "source": "U12-ACT.mp4",
+      "start": 45.43,
+      "updated": "2026-11-29",
+      "tag": "EVT-D1FU12GACTMON-W13D1-0004",
+      "tag_window": [
+        "00:45.430",
+        "01:08.134"
+      ],
+      "overlay": "cards",
+      "filming_date": "24 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "D1/U12/D1": {
+      "url": "/drillbox-videos/D1/U12/D1/video.mp4?v=7b86789a",
+      "seconds": 24.3,
+      "bytes": 6435116,
+      "source": "U12-D1.mp4",
+      "start": 138.612,
+      "updated": "2026-11-29",
+      "tag": "EVT-D1FU12GD1MON-W13D1-0001",
+      "tag_window": [
+        "02:18.612",
+        "02:42.882"
+      ],
+      "overlay": "cards",
+      "filming_date": "24 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "D1/U12/D2": {
+      "url": "/drillbox-videos/D1/U12/D2/video.mp4?v=65f7155a",
+      "seconds": 20.43,
+      "bytes": 2583030,
+      "source": "U12-D2.mp4",
+      "start": 140.773,
+      "updated": "2026-11-29",
+      "tag": "EVT-D1FU12GD2MON-W13D1-0001",
+      "tag_window": [
+        "02:20.773",
+        "02:41.192"
+      ],
+      "overlay": "cards",
+      "filming_date": "23 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
     }
   },
   "weeks": [
     {
       "week": "W13",
       "topic": "D1",
-      "cells": 7,
-      "bytes": 28200829,
-      "updated": "2026-11-27"
+      "cells": 10,
+      "bytes": 42881161,
+      "updated": "2026-11-29"
     },
     {
       "week": "W12",
@@ -175,5 +235,5 @@
       "updated": "2026-11-23"
     }
   ],
-  "updated": "2026-11-27T21:47:44"
+  "updated": "2026-11-29T10:47:18"
 }
