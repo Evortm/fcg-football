@@ -989,18 +989,12 @@ def cmd_moments(cfg, week, args):
         for e in json.loads(db_path.read_text(encoding="utf-8")).get("entries", {}).values():
             if e.get("tag") and e.get("url"):
                 db_by_tag[e["tag"]] = e["url"]
-    meta = {}
-    with open(tags_csv, encoding="utf-8-sig", newline="") as f:
-        for r in csv.DictReader(f):
-            eid = (r.get("event_id") or "").strip()
-            if eid:
-                meta[eid] = {
-                    "drillbox": bool(re.search(r"(^|\s)#drillbox\b",
-                                               r.get("comment") or "", re.I)),
-                    "bare": (r.get("player_id") or "").strip().upper() == "DRILLBOX",
-                    "video_id": r.get("video_id") or ""}
+    # Tag metadata is read PER ROW from the sheet, not keyed by event_id:
+    # a bare Drillbox row and a re-tagged player clip can legally share an
+    # event_id (W13 U12 does). A dict would silently give the Drillbox row
+    # the player's Weiyun link and strip its website Drillbox link.
     cells = grid(w["file_id"], w["tags"], 0, 200, 0, 20, raw=True)
-    rows = [(r, c.get(0, "").strip()) for r, c in sorted(cells.items())
+    rows = [(r, c.get(0, "").strip(), c) for r, c in sorted(cells.items())
             if r > 0 and c.get(0, "").strip()]
 
     def put(row, col, text, url=""):
@@ -1022,21 +1016,27 @@ def cmd_moments(cfg, week, args):
     put(0, 19, "week compilation (Weiyun)")
     put(0, 20, "all %s clips (Weiyun)" % week, folder)
     weiyun_links = db_links = ov_links = 0
-    for row, event_id in rows:
+    for row, event_id, c in rows:
+        bare = (c.get(2) or "").strip().upper() == "DRILLBOX"
+        drillbox = bool(re.search(r"(^|\s)#drillbox\b", c.get(13) or "", re.I))
+        video_id = c.get(1) or ""
         rec = (links.get("files") or {}).get(event_id) or {}
-        m = meta.get(event_id, {})
-        if rec.get("share_url"):
+        # A bare Drillbox row is Track 2 ONLY: keep its website link even when
+        # a re-tagged player clip happens to reuse the same event_id.
+        if bare and db_by_tag.get(event_id):
+            put(row, 18, "▶ Drillbox", base + db_by_tag[event_id])
+            db_links += 1
+        elif rec.get("share_url"):
             put(row, 18, "☁ Weiyun", rec["share_url"])
             weiyun_links += 1
-        elif m.get("drillbox") and db_by_tag.get(event_id):
+        elif drillbox and db_by_tag.get(event_id):
             put(row, 18, "▶ Drillbox", base + db_by_tag[event_id])
             db_links += 1
         else:
             put(row, 18, "", "")
-        # A bare Drillbox row is Track 2 only; it is not part of the week
-        # compilation. Legacy nominated PLAYER tags still get the link.
-        if (ov.get("share_url") and not m.get("bare")
-                and team_of(m.get("video_id")) == args.overview):
+        # A bare Drillbox row is not part of the week compilation.
+        if (ov.get("share_url") and not bare
+                and team_of(video_id) == args.overview):
             put(row, 19, "%s compilation ☁" % args.overview, ov["share_url"])
             ov_links += 1
         else:
