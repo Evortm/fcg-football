@@ -955,7 +955,7 @@ def cmd_moments(cfg, week, args):
                  "--source", str(Path(cfg["source_root"]) / "CURRENT"),
                  "--overview", args.overview, "--out", str(track3_root / "rendered"),
                  "--transition", str(args.transition),
-                 "--intro", str(args.intro), "--outro", str(args.outro)]
+                 "--intro", str(args.intro)]
         if args.dry_run:
             build.append("--dry-run")
         elif getattr(args, "stage_only", False):
@@ -1077,12 +1077,10 @@ def main():
                     help="moments: stage already-rendered clips for Weiyun")
     ap.add_argument("--compilation-only", action="store_true",
                     help="moments: rebuild the week compilation from rendered clips")
-    ap.add_argument("--transition", type=float, default=0.30,
-                    help="moments: split-second cut cue between clips (0 disables)")
-    ap.add_argument("--intro", type=float, default=1.0,
-                    help="moments: intro slate seconds")
-    ap.add_argument("--outro", type=float, default=0.8,
-                    help="moments: outro slate seconds")
+    ap.add_argument("--transition", type=float, default=0.70,
+                    help="moments: cut cue between clips (0 disables)")
+    ap.add_argument("--intro", type=float, default=1.3,
+                    help="moments: intro slate seconds (spec: exactly 1.3)")
     ap.add_argument("--week", default="W13")
     ap.add_argument("--topic", help="override topic, e.g. D2 (for a new week)")
     ap.add_argument("--topic-file", help="tools/data/<topic>-data.json")

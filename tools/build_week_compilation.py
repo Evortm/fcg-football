@@ -2,11 +2,13 @@
 # -*- coding: utf-8 -*-
 """Build ONE team's WEEK COMPILATION from already-rendered Track 3 clips.
 
-Rules (Easy, 2026-11-29):
+Rules (Easy, 2026-11-29, revised):
   * Drillbox cuts are EXCLUDED. Bare DRILLBOX rows never reach Track 3;
     legacy #drillbox PLAYER opt-ins are dropped here too.
-  * A split-second slate (default 0.30 s) sits between consecutive clips so
-    the cut to the next clip is obvious. No per-clip title cards.
+  * Intro is EXACTLY 1.3 s: week number + real shoot dates, topic code + name
+    (e.g. "D1 · Pressing the goalkeeper") and
+    "FC Greenfield 深圳绿茵场足球俱乐部". No clip-count / cut-cue sentence.
+  * 0.70 s lime-chevron cut cue between consecutive clips. NO outro/summary.
   * Clips play in session running order: ACT -> D1 -> D2 -> D3 -> TG, then
     start time. Inputs are the rendered <event_id>.mp4 files, so the concat
     is a lossless stream copy (no re-encode).
@@ -56,8 +58,8 @@ def main():
     ap.add_argument("--squad", default="", help="coach/group code, e.g. RSB")
     ap.add_argument("--transition", type=float, default=M.TRANSITION_S,
                     help="split-second cut cue between clips (0 disables)")
-    ap.add_argument("--intro", type=float, default=M.INTRO_S)
-    ap.add_argument("--outro", type=float, default=M.OUTRO_S)
+    ap.add_argument("--intro", type=float, default=M.INTRO_S,
+                    help="intro slate seconds (spec: exactly 1.3)")
     ap.add_argument("--crf", type=int, default=28)
     ap.add_argument("--tags", default="")
     ap.add_argument("--data", default="")
@@ -93,8 +95,11 @@ def main():
     print("WEEK COMPILATION %s | %s (%s) | topic %s" % (wk, team, squad or "-", topic))
     print("  Drillbox excluded: %d bare rows + %d #drillbox player tags"
           % (bare, len(excluded)))
-    print("  %d player clips, %.2f s cut cue, intro %.2f s, outro %.2f s"
-          % (len(picks), args.transition, args.intro, args.outro))
+    print("  intro %.2f s | %s | %s · %s"
+          % (args.intro, M.CLUB_NAME, wk, M.week_dates_label(wk)))
+    print("  topic %s · %s" % (topic, M.topic_label(wk, topic)))
+    print("  %d player clips, %.2f s cut cue, NO outro/summary"
+          % (len(picks), args.transition))
     total = 0.0
     for i, t in enumerate(picks, 1):
         p = out_dir / ("%s.mp4" % t["event_id"])
@@ -103,8 +108,9 @@ def main():
         print("  %2d. %-8s %-18s %6.2fs  %s%s"
               % (i, t["phase"], t["t_start"], sec, t["player"],
                  "" if p.exists() else "   [MISSING RENDER]"))
-    expected = args.intro + total + max(0, len(picks) - 1) * args.transition + args.outro
-    print("  expected runtime ~ %.2f s (%.2f s of footage)" % (expected, total))
+    expected = args.intro + total + max(0, len(picks) - 1) * args.transition
+    print("  expected runtime ~ %.2f s (%.2f s of footage, no outro)"
+          % (expected, total))
     if args.dry_run:
         return
     if not picks:
@@ -119,7 +125,7 @@ def main():
         dst, used = M.build_compilation(
             team, tags, out_dir, wk, topic, args.crf, tmp.name,
             transition_s=args.transition, intro_s=args.intro,
-            outro_s=args.outro, squad=squad)
+            squad=squad)
     finally:
         tmp.cleanup()
     seconds = M.duration_of(dst)

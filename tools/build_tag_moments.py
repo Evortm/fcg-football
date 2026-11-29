@@ -19,12 +19,14 @@ PLAYER tag, however short, with the player name and the coach comment burned
 in. Bare Drillbox rows (player_id == "DRILLBOX") are Track 2 only and are
 skipped here.
 
-WEEK COMPILATION (Easy, 2026-11-29): a team's Track 3 player clips are joined
-in session running order. Drillbox cuts are EXCLUDED (both bare DRILLBOX rows
-and legacy #drillbox player opt-ins). Between consecutive clips there is a
-split-second slate (default 0.30 s) so the cut to the next clip is obvious -
-no 2.5 s per-clip title cards. The compilation is built from the already
-rendered <event_id>.mp4 files via a stream-copy concat (no re-encode).
+WEEK COMPILATION (Easy, 2026-11-29, revised): a team's Track 3 player clips
+are joined in session running order. Drillbox cuts are EXCLUDED (both bare
+DRILLBOX rows and legacy #drillbox player opt-ins). Intro is EXACTLY 1.3 s
+with week number + real shoot dates, topic code + name and the club name -
+no clip-count / cut-cue sentence. Between consecutive clips there is a 0.70 s
+lime-chevron cut cue; there is NO outro or end summary. No 2.5 s per-clip
+title cards. Built from the already rendered <event_id>.mp4 files via a
+stream-copy concat (no re-encode).
 
 Examples:
   python tools/build_tag_moments.py --week W13 --dry-run
@@ -83,19 +85,67 @@ TAG_MARK_RE = re.compile(r"\s*#(?:drillbox|pos=[\d.]+,[\d.]+)\b", re.IGNORECASE)
 PHASE_ORDER = {"ACT": 0, "D1": 1, "D2": 2, "D3": 3, "TG": 4}
 PHASE_LABEL = {"ACT": "Activation", "D1": "Drill 1", "D2": "Drill 2",
                "D3": "Drill 3", "TG": "The Game"}
-# Week compilation timing (Easy, 2026-11-29). The inter-clip cue is a split
-# second, NOT a title card; intro/outro are short framing slates.
-TRANSITION_S, INTRO_S, OUTRO_S = 0.30, 1.0, 0.8
+# Week compilation timing (Easy, 2026-11-29, revised same day):
+#   intro EXACTLY 1.3 s, NO outro/summary, 0.70 s cut cue between clips.
+TRANSITION_S, INTRO_S = 0.70, 1.3
+CLUB_NAME = "FC Greenfield 深圳绿茵场足球俱乐部"
+
+
+def _week_cfg():
+    try:
+        return json.loads((REPO / "tools" / "data" / "weeks.json").read_text(
+            encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def squad_of(team):
     """U12-G -> RSB, from the week registry (display only, never a key)."""
+    return _week_cfg().get("teams", {}).get(team, {}).get("group", "")
+
+
+def week_dates_label(week):
+    """W13 -> '23–24 November 2026' from weeks.json session_dates."""
+    raw = (_week_cfg().get("weeks", {}).get(week, {})
+           .get("session_dates") or {})
+    ds = sorted({str(v) for v in raw.values() if v})
     try:
-        cfg = json.loads((REPO / "tools" / "data" / "weeks.json").read_text(
-            encoding="utf-8"))
-        return cfg.get("teams", {}).get(team, {}).get("group", "")
-    except (OSError, ValueError):
+        dates = [dt.date.fromisoformat(x) for x in ds]
+    except ValueError:
+        return " / ".join(ds)
+    if not dates:
         return ""
+    # strftime's %-d is not portable to Windows; format day/month explicitly.
+    months = ("January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November", "December")
+
+    def pretty(x):
+        return "%d %s %d" % (x.day, months[x.month - 1], x.year)
+
+    a, b = dates[0], dates[-1]
+    if len(dates) == 1:
+        return pretty(a)
+    if a.year == b.year and a.month == b.month:
+        return "%d–%d %s %d" % (a.day, b.day, months[a.month - 1], a.year)
+    return "%s – %s" % (pretty(a), pretty(b))
+
+
+def topic_label(week, topic_code):
+    """'D1' -> 'Pressing the goalkeeper'.
+
+    A week can override the display name with weeks[Wnn].topic_name; otherwise
+    fall back to the curriculum registry fcg-data.json -> cycleTopics[D1].name.
+    """
+    override = (_week_cfg().get("weeks", {}).get(week, {})
+                .get("topic_name") or "").strip()
+    if override:
+        return override
+    try:
+        d = json.loads((REPO / "fcg-data.json").read_text(encoding="utf-8"))
+        return (d.get("cycleTopics", {}).get(topic_code, {}).get("name")
+                or topic_code)
+    except (OSError, ValueError):
+        return topic_code
 
 
 # --------------------------------------------------------------------------
@@ -601,12 +651,45 @@ def make_card(title, subtitle, detail, path, accent=LIME):
     return path
 
 
-def make_transition_card(path, week, team):
-    """Split-second cut cue between two player clips (Easy, 2026-11-29).
+def make_intro_card(path, week, team, topic_code):
+    """1.3 s intro (Easy, 2026-11-29): week + dates, topic, club.
 
-    At 0.3 s there is no time to read copy, so this is deliberately NOT a
-    title card: one unmistakable lime chevron on the FCG dark forest says
-    "next clip" without slowing the compilation down.
+    Exactly three pieces of information, nothing else: no clip counts, no
+    cut-cue prose, no summary. Dates are the REAL shoot dates from
+    weeks.json session_dates, and the topic name comes from the curriculum
+    registry (or the per-week override weeks[Wnn].topic_name).
+    """
+    im = Image.new("RGBA", (W, H), DARK)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, 12], fill=LIME)
+    d.rectangle([0, 0, 18, H], fill=LIME)
+    crest = _crest()
+    if crest is not None:
+        im.paste(crest, (60, 40), crest)
+        d = ImageDraw.Draw(im)
+
+    club, fc, _ = fit_text(d, CLUB_NAME, W - 340, 1, 40, 24)
+    d.text((260, 105), club[0] if club else CLUB_NAME, font=fc, fill=WHITE)
+
+    dates = week_dates_label(week)
+    headline = "%s  ·  %s" % (week, dates) if dates else week
+    hl, fh, _ = fit_text(d, headline, W - 260, 1, 88, 44)
+    d.text((110, 360), hl[0] if hl else headline, font=fh, fill=WHITE)
+
+    topic = "%s  ·  %s" % (topic_code, topic_label(week, topic_code))
+    tl, ft, _ = fit_text(d, topic, W - 260, 1, 56, 32)
+    d.text((110, 520), tl[0] if tl else topic, font=ft, fill=LIME)
+
+    d.text((110, 960), "WEEK COMPILATION", font=cjk_font(28), fill=MUTED)
+    im.save(path)
+    return path
+
+
+def make_transition_card(path, week, team):
+    """0.70 s cut cue between two player clips (Easy, 2026-11-29).
+
+    Deliberately NOT a title card: one unmistakable lime chevron on the FCG
+    dark forest says "next clip" without slowing the compilation down.
     """
     im = Image.new("RGBA", (W, H), DARK)
     d = ImageDraw.Draw(im)
@@ -722,15 +805,17 @@ def merge_windows(tags):
 
 def build_compilation(team, tags, out_dir, week, topic, crf, tmpdir,
                       transition_s=TRANSITION_S, intro_s=INTRO_S,
-                      outro_s=OUTRO_S, squad="", filename=None):
+                      squad="", filename=None):
     """A team's week compilation: player clips in session order, Drillbox out.
 
-    Hard rules (Easy, 2026-11-29):
+    Hard rules (Easy, 2026-11-29, revised):
       * Drillbox cuts NEVER appear here. Bare DRILLBOX rows were already
         dropped by load_tags(); legacy #drillbox PLAYER opt-ins are dropped
         here as well.
-      * A split-second slate between consecutive clips marks the cut. No
-        2.5 s per-clip title cards, no re-cutting from the source takes.
+      * Intro is EXACTLY 1.3 s: week + real shoot dates, topic code + name,
+        and the club name. No clip-count / cut-cue sentence.
+      * 0.70 s cut cue between consecutive clips; NO outro or end summary.
+      * No 2.5 s per-clip title cards, no re-cutting from the source takes.
 
     Every input is an already rendered <event_id>.mp4 with identical stream
     parameters (1920x1080 / 30 fps / h264 / AAC 48k stereo), so the concat is
@@ -751,11 +836,7 @@ def build_compilation(team, tags, out_dir, week, topic, crf, tmpdir,
     parts = []
     if intro_s > 0:
         png = Path(tmpdir) / "comp-intro.png"
-        make_card("%s · %s" % (week, team),
-                  "%s · WEEK COMPILATION%s" % (
-                      topic, (" · " + squad) if squad else ""),
-                  "%d player clips · Drillbox excluded · %.2f s cut cue between clips."
-                  % (len(picks), transition_s), png)
+        make_intro_card(png, week, team, topic)
         parts.append(encode_card(png, Path(tmpdir) / "comp-00-intro.mp4",
                                  intro_s, crf))
     dip = None
@@ -767,12 +848,7 @@ def build_compilation(team, tags, out_dir, week, topic, crf, tmpdir,
         parts.append(clip)
         if dip is not None and i < len(clips) - 1:
             parts.append(dip)
-    if outro_s > 0:
-        png = Path(tmpdir) / "comp-outro.png"
-        make_card("FCG", "%s · %s · END OF COMPILATION" % (week, team),
-                  "Discuss the moments with the players, then tag the next week.", png)
-        parts.append(encode_card(png, Path(tmpdir) / "comp-99-outro.mp4",
-                                 outro_s, crf))
+    # No outro card: the compilation ends on the last player clip.
 
     dst = out_dir / (filename or ("%s-week-compilation.mp4" % team))
     concat_parts(parts, dst)
@@ -852,9 +928,7 @@ def main():
     ap.add_argument("--transition", type=float, default=TRANSITION_S,
                     help="split-second cut cue between clips (0 disables)")
     ap.add_argument("--intro", type=float, default=INTRO_S,
-                    help="intro slate seconds (0 disables)")
-    ap.add_argument("--outro", type=float, default=OUTRO_S,
-                    help="outro slate seconds (0 disables)")
+                    help="intro slate seconds (spec: exactly 1.3; 0 disables)")
     ap.add_argument("--stage-json", default="",
                     help="wNN-weiyun-staging.json (defaults to tools/data/)")
     ap.add_argument("--stage-only", action="store_true",
@@ -976,7 +1050,7 @@ def main():
                                         source_root, out_dir, wk, topic,
                                         args.crf, tmp.name,
                                         transition_s=args.transition,
-                                        intro_s=args.intro, outro_s=args.outro,
+                                        intro_s=args.intro,
                                         squad=squad_of(overview_team))
             seconds, size = duration_of(ov), ov.stat().st_size
             total += size
@@ -988,7 +1062,7 @@ def main():
                 "tags": len(ov_tags), "moments": len(groups),
                 "drillbox_excluded": True,
                 "transition_s": args.transition,
-                "intro_s": args.intro, "outro_s": args.outro,
+                "intro_s": args.intro, "outro_s": 0,
                 "players": sorted({t["player"] for t in ov_tags}),
                 "windows": [{"phase": g["phase"], "start": g["start"],
                              "end": g["end"], "seconds": g["seconds"],
