@@ -14,6 +14,7 @@ Example:
 """
 import argparse
 import glob
+import hashlib
 import json
 import os
 import re
@@ -22,6 +23,14 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 TOOLS_DATA = REPO / "tools" / "data"
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def connector():
@@ -115,7 +124,7 @@ def main():
     ap.add_argument("--staging", default="")
     ap.add_argument("--out", default="")
     ap.add_argument("--replace", action="store_true",
-                    help="retire cloud copies whose size differs from the new staged file")
+                    help="retire cloud copies whose size or sha256 differs from the new staged file")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     wk = args.week.upper()
@@ -143,23 +152,33 @@ def main():
         if not p.exists():
             raise RuntimeError("Staged file missing: %s" % p)
         name, size = p.name, p.stat().st_size
+        digest = sha256_file(p)
+        prior = (old.get("overview") or {}) if key == "overview" else \
+            (old.get("files", {}).get(key) or {})
+        # A re-rendered clip can keep exactly the same byte length (e.g. a
+        # caption change that compresses to the same size). Compare the hash
+        # of the LAST uploaded local copy as well, or the stale cloud copy
+        # would survive and the user would keep watching the old caption.
+        changed = bool(prior.get("sha256")) and prior["sha256"] != digest
         found = existing.get(name)
+        stale = bool(found) and (found["size"] != size or changed)
         if args.dry_run:
             action = ("UPLOAD" if not found else
-                      "REPLACE" if found["size"] != size and args.replace else
-                      "CHANGED (no --replace)" if found["size"] != size else
+                      "REPLACE" if stale and args.replace else
+                      "CHANGED (no --replace)" if stale else
                       "exists")
             print("  %-42s %8d B  %s" % (name, size, action))
             continue
-        if found and found["size"] != size and args.replace and not args.dry_run:
-            print("  retiring superseded %s (cloud %d B != local %d B)" % (
-                name, found["size"], size))
+        if stale and args.replace:
+            why = ("cloud %d B != local %d B" % (found["size"], size)
+                   if found["size"] != size else "local content changed")
+            print("  retiring superseded %s (%s)" % (name, why))
             delete_file(u, url, headers, dir_key, found["file_id"], name)
             existing = list_files(u, url, headers, dir_key)
             found = existing.get(name)
             if found:
                 print("  NOTE: cloud copy still listed; uploading alongside it")
-        if not found or found["size"] != size:
+        if not found or stale:
             print("  uploading %s (%.1f MB)" % (name, size / 1048576))
             u.upload_file(str(p), url, headers, pdir_key=dir_key)
             existing = list_files(u, url, headers, dir_key)
@@ -167,14 +186,12 @@ def main():
             if not found:
                 raise RuntimeError("Upload finished but %s is not in the folder" % name)
         file_id = found["file_id"]
-        prior = (old.get("overview") or {}) if key == "overview" else \
-            (old.get("files", {}).get(key) or {})
         if prior.get("file_id") == file_id and prior.get("share_url"):
             link = prior["share_url"]
         else:
             link = share(u, url, headers, dir_key, file_id, name)
         rec = {"filename": name, "file_id": file_id, "size": size,
-               "share_url": link, "local": str(p)}
+               "sha256": digest, "share_url": link, "local": str(p)}
         if key == "overview":
             links["overview"] = rec
         else:

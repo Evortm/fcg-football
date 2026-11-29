@@ -324,11 +324,17 @@ def _crest():
 #               player name (bold) and topic/team/REAL SHOOT DATE (soft).
 #               No Wnn week code and no training block: parents need to see
 #               when the footage was actually filmed.
-# Bottom left : one short English sentence per ASSESSED focus point, aligned
-#               with the top panel. Cannot assess is omitted. A coach comment
-#               is appended only when present (tag comment, or a per-event
-#               override in wNN-feedback.json). No heading, no timecodes, no
-#               clip/event IDs, no "Player Moment" chip. If there is nothing
+# Bottom left : the VERBATIM focus-point sentence from the week workbook FP
+#               tab (wNN-focus.json, the same strings as the tagging website's
+#               focusLibrary) for every ASSESSED point, aligned with the top
+#               panel. Status only chooses the mark: lime check = Demonstrated,
+#               orange exclamation = Needs improvement. Never paraphrase or
+#               put the FP text into the past tense - the clip must read
+#               identically to the file. Cannot assess is omitted. Exactly ONE
+#               mark per focus point, even when its sentence wraps to two or
+#               more lines. A coach comment is appended only when present (tag
+#               comment, or a per-event override in wNN-feedback.json). No
+#               heading, no timecodes, no clip/event IDs. If there is nothing
 #               to say, the whole lower panel is omitted.
 # --------------------------------------------------------------------------
 PANEL_BG = (6, 40, 43, 214)
@@ -452,7 +458,16 @@ def fallback_sentence(age, code, kind, focus):
 
 
 def feedback_lines(tag, week):
-    """One short English sentence per assessed focus point; omit Cannot assess."""
+    """One VERBATIM focus point per assessed observation; omit Cannot assess.
+
+    The FP tab is the single source of truth: `wNN-focus.json` is extracted
+    from it and the tagging website's `focusLibrary[].desc` uses the same
+    strings. The rating (Demonstrated / Needs improvement) only decides the
+    MARK drawn next to the line - it must never rewrite the words. Curated
+    phrases in wNN-feedback.json and the past-tense fallback are used ONLY for
+    weeks that have no focus file yet, so a clip can never disagree with the
+    workbook or the tagging app (Easy, 2026-11-29).
+    """
     phrases, focus = phrase_lib(week), focus_lib(week)
     out = []
     for m in OBS_RE.finditer(tag.get("observations") or ""):
@@ -462,7 +477,8 @@ def feedback_lines(tag, week):
             continue
         kind = "needs improvement" if status.startswith("needs") else "demonstrated"
         label = "Needs improvement" if kind == "needs improvement" else "Demonstrated"
-        sentence = (phrases.get("%d|%s|%s" % (age, code, label))
+        exact = clean_text(focus.get(str(age), {}).get(FOCUS_SECTION[code], ""))
+        sentence = (exact or phrases.get("%d|%s|%s" % (age, code, label))
                     or fallback_sentence(age, code, kind, focus))
         if sentence:
             out.append({"kind": kind, "text": clean_text(sentence)})
@@ -562,12 +578,15 @@ def make_feedback_caption(tag, clip, week, path):
             d.line([(px + 26, y - 6), (right - 26, y - 6)],
                    fill=(144, 191, 29, 150), width=2)
             y += 10
-        for s in parts:
+        # ONE mark per assessed focus point, not one per wrapped line: a long
+        # FP sentence that wraps to 2 lines still means a single observation.
+        for i, s in enumerate(parts):
             if kind == "comment":
                 d.text((px + 26, y), s, font=fnt, fill=SOFT_WHITE)
                 y += 36
             else:
-                _mark(d, px + 26, y + 8, 24, kind)
+                if i == 0:
+                    _mark(d, px + 26, y + 8, 24, kind)
                 d.text((px + 66, y), s, font=fnt, fill=WHITE)
                 y += 44
     im.save(path)

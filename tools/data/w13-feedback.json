@@ -1,5 +1,5 @@
 {
-  "_comment": "W13 Track 3 feedback sentences. phrases key = <age>|<focus code>|<status>. comments key = event_id, an extra coach sentence shown only when the tag has no free comment. Written from the FP tab focus text in w13-focus.json, never from internal codes. 'Cannot assess' is never listed - the renderer omits those points. Weeks without this file fall back to a light past-tense rewrite of the FP text.",
+  "_comment": "W13 Track 3 feedback config. Since 2026-11-29 the caption renders the VERBATIM focus text from w13-focus.json (identical to the FP tab and tagging website focusLibrary); the rating only chooses the mark. The phrases map below is retained ONLY as a fallback for weeks that have no focus file - it is no longer used for W13. comments key = event_id, an extra coach sentence shown only when the tag has no free comment. 'Cannot assess' is never listed - the renderer omits those points.",
   "week": "W13",
   "source": "tools/data/w13-focus.json (W13-2026Fall FP tab, current-topic column)",
   "comments": {
