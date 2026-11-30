@@ -72,6 +72,22 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
+  /* Rebuild a two-line EN/中文 button: the English line stays the label the
+     app logic works with, Chinese is display-only. Used for dynamic labels
+     such as "Clear 3 tags". */
+  function setBilingualLabel(btn, en, zh) {
+    btn.innerHTML = "";
+    var line = document.createElement("span");
+    line.className = "btn-en";
+    line.textContent = en;
+    var sub = document.createElement("small");
+    sub.setAttribute("lang", "zh-CN");
+    sub.textContent = zh;
+    btn.appendChild(line);
+    btn.appendChild(sub);
+    btn.setAttribute("aria-label", en + " " + zh);
+  }
+
   var el = {
     video: $("#video"),
     fallback: $("#videoFallback"),
@@ -1162,11 +1178,11 @@
      open a fresh form for the next player. No schema, export or storage change. */
   function saveAndSameTime() {
     if (state.mode === "drillbox") {
-      toast("Same time is for tagging several players on one repetition.", "bad");
+      toast("Same time is for tagging several players on one repetition. · 同一时段用于给同一回合的多名球员打标签", "bad");
       return;
     }
     if (state.start === null || state.end === null) {
-      showError("Mark a start and end first, then tag another player on the same repetition.");
+      showError("Mark a start and end first, then tag another player on the same repetition. · 请先标记起点和终点，再给同一回合的下一位球员打标签。");
       return;
     }
     var start = state.start, end = state.end;
@@ -1177,7 +1193,7 @@
     state.end = end;
     resetForm(true);
     el.playerSearch.focus();
-    toast("Same repetition kept — choose the next player.", "good");
+    toast("Same repetition kept — choose the next player. · 已保留同一时段，请选择下一位球员", "good");
   }
 
   function deleteEvent(id) {
@@ -1375,8 +1391,8 @@
       var undo = hasUndo();
       el.clearTagsBtn.disabled = n === 0 && !undo;
       el.clearTagsBtn.title = n
-        ? "Erase saved tags from this device so you can start a fresh tagging round"
-        : (undo ? "Undo the last Clear" : "No saved tags to clear");
+        ? "Erase saved tags from this device so you can start a fresh tagging round · 清除本机保存的标签，开始新一轮打标签"
+        : (undo ? "Undo the last Clear · 撤销上次清除" : "No saved tags to clear · 暂无可清除的标签");
       if (!n && !undo && el.clearPanel) toggleClearPanel(false);
       else if (el.clearPanel && !el.clearPanel.hidden) updateClearPanel();
     }
@@ -1419,7 +1435,7 @@
     var snap = clearBackupSnapshot();
     if (!snap || !snap.store || !Array.isArray(snap.store.events)
         || !snap.store.events.length) {
-      toast("No cleared tags to restore on this device.", "bad");
+      toast("No cleared tags to restore on this device. · 本机没有可恢复的标签", "bad");
       return;
     }
     store.events = C.mergeEvents(store.events, snap.store.events);
@@ -1427,7 +1443,8 @@
     saveStore();
     renderEvents();
     updateClearPanel();
-    toast("Restored " + snap.store.events.length + " tags.", "good");
+    toast("Restored " + snap.store.events.length + " tags. · 已恢复 "
+      + snap.store.events.length + " 个标签", "good");
   }
 
   function clearScope() {
@@ -1447,7 +1464,8 @@
     el.clearScopeWeek.textContent = WEEK_ID;
     el.clearWeekCount.textContent = String(all);
     el.clearClipCount.textContent = String(mine);
-    el.clearConfirm.textContent = "Clear " + n + (n === 1 ? " tag" : " tags");
+    setBilingualLabel(el.clearConfirm,
+      "Clear " + n + (n === 1 ? " tag" : " tags"), "清除 " + n + " 个标签");
     el.clearConfirm.disabled = n === 0;
     el.clearBackup.disabled = all === 0;
     var snap = clearBackupSnapshot();
@@ -1456,7 +1474,8 @@
     if (undo) {
       var at = String(snap.clearedAt || "").slice(0, 16).replace("T", " ");
       el.clearRestore.title = "Put back " + snap.store.events.length
-        + " tags from the last Clear" + (at ? " (" + at + ")" : "");
+        + " tags from the last Clear" + (at ? " (" + at + ")" : "")
+        + " · 恢复上次清除的 " + snap.store.events.length + " 个标签";
     }
     return { scope: scope, count: n };
   }
@@ -1477,7 +1496,7 @@
 
   function clearTags() {
     var target = updateClearPanel();
-    if (!target.count) { toast("No tags to clear.", "bad"); return; }
+    if (!target.count) { toast("No tags to clear. · 没有可清除的标签", "bad"); return; }
     var snap = snapshot();
     var name = backupJson("tagging-ui-trial-before-clear");
     try {
@@ -1497,7 +1516,7 @@
     renderEvents();
     toggleClearPanel(false);
     toast("Cleared " + target.count + (target.count === 1 ? " tag" : " tags")
-      + " · backup " + name, "good");
+      + " · 已清除 " + target.count + " 个标签 · backup " + name, "good");
   }
 
   /* ------------------------------------------------------------ replay */

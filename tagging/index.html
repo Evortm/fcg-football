@@ -6,14 +6,14 @@
 <title>FCG · W13 D1 team tagging</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/fcg-logo.png" type="image/png">
-<link rel="stylesheet" href="assets/fcg-tokens.css?v=20261130-zh1">
-<link rel="stylesheet" href="assets/app.css?v=20261130-zh1">
-<link rel="stylesheet" href="assets/mobile.css?v=20261130-zh1">
+<link rel="stylesheet" href="assets/fcg-tokens.css?v=20261130-zh2">
+<link rel="stylesheet" href="assets/app.css?v=20261130-zh2">
+<link rel="stylesheet" href="assets/mobile.css?v=20261130-zh2">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <img class="crest" src="assets/fcg-logo.png?v=20261130-zh1" alt="FCG crest">
+    <img class="crest" src="assets/fcg-logo.png?v=20261130-zh2" alt="FCG crest">
     <div class="titles">
       <h1>FCG · Player tagging</h1>
       <p id="clipSubtitle">—</p>
@@ -161,7 +161,7 @@
       <div class="combo">
         <input id="playerSearch" type="text" placeholder="Search name or player ID…" autocomplete="off" spellcheck="false"
                role="combobox" aria-expanded="false" aria-controls="playerList" aria-autocomplete="list">
-        <button class="combo-clear" id="clearPlayer" type="button" aria-label="Clear player" hidden>×</button>
+        <button class="combo-clear" id="clearPlayer" type="button" aria-label="Clear player / 清空球员" hidden>×</button>
         <div class="combo-list" id="playerList" role="listbox" hidden></div>
       </div>
       <p class="hint" id="playerHint">Roster —</p>
@@ -193,11 +193,12 @@
         <button type="button" data-status="Confirmed" aria-pressed="false">Confirmed</button>
       </div>
       <div class="form-actions">
-        <button class="btn ghost" id="clearForm" type="button">Clear</button>
+        <button class="btn ghost bilingual" id="clearForm" type="button"
+                title="Clear the current form · 清空当前表单"><span class="btn-en">Clear</span><small lang="zh-CN">清空表单</small></button>
         <button class="btn primary" id="saveBtn" type="button"><span class="btn-en">Save tag</span><small lang="zh-CN">保存标签</small></button>
       </div>
-      <button class="btn ghost same-time" id="sameTimeBtn" type="button"
-              title="Save this tag, then tag another player on the same repetition with the same start and end">Same time, different player</button>
+      <button class="btn ghost same-time bilingual" id="sameTimeBtn" type="button"
+              title="Save this tag, then tag another player on the same repetition with the same start and end · 保存后保留起止点，继续给同一回合的下一位球员打标签"><span class="btn-en">Same time, different player</span><small lang="zh-CN">同一时段 · 换一位球员</small></button>
       <button class="link danger" id="deleteBtn" type="button" hidden>Delete this tag</button>
       <p class="form-error" id="formError" role="alert" hidden></p>
     </div>
@@ -210,33 +211,39 @@
       <div class="events-tools">
         <input id="filter" type="search" placeholder="Filter tags…" autocomplete="off">
         <button class="btn small ghost" id="verifyAll" type="button" title="Seek every tag and compare timestamps">Check replay</button>
-        <button class="btn small ghost clear-tags-btn" id="clearTags" type="button"
+        <button class="btn small ghost clear-tags-btn bilingual" id="clearTags" type="button"
                 aria-haspopup="true" aria-expanded="false"
-                title="Erase saved tags from this device so you can start a fresh tagging round">Clear</button>
+                title="Erase saved tags from this device so you can start a fresh tagging round · 清除本机保存的标签，开始新一轮打标签"><span class="btn-en">Clear</span><small lang="zh-CN">清除标签</small></button>
       </div>
     </div>
 
     <!-- Clear is deliberately two-step: the panel states exactly what will be
          removed, downloads a backup first, and never touches the weekfile or
          any published video. -->
-    <div class="clear-panel" id="clearPanel" role="group" aria-label="Clear saved tags" hidden>
+    <div class="clear-panel" id="clearPanel" role="group" aria-label="Clear saved tags / 清除已存标签" hidden>
       <div class="clear-panel-head">
-        <strong>Clear saved tags</strong>
+        <strong>Clear saved tags <small lang="zh-CN">清除已存标签</small></strong>
         <span id="clearWeekName">this week</span>
       </div>
       <p>Removes tags stored on <b>this device</b> only. The weekfile &gt; Tags sheet and any published videos stay as they are. A backup JSON is downloaded automatically before clearing, and a copy is kept here so you can undo the clear.</p>
+      <p class="clear-panel-zh" lang="zh-CN">仅清除<b>本设备</b>上保存的标签，周文件 Tags 表和已发布的视频都不会改动。清除前会自动下载一份 JSON 备份，并在此保留一份副本，方便撤销。</p>
       <div class="clear-scope">
         <label><input type="radio" name="clearScope" value="week" checked>
-          All clips of <span id="clearScopeWeek">W13</span> — <b id="clearWeekCount">0</b> tags</label>
+          <span class="clear-scope-text">All clips of <span id="clearScopeWeek">W13</span> — <b id="clearWeekCount">0</b> tags
+            <small lang="zh-CN">本周全部片段</small></span></label>
         <label><input type="radio" name="clearScope" value="clip">
-          This clip only — <b id="clearClipCount">0</b> tags</label>
+          <span class="clear-scope-text">This clip only — <b id="clearClipCount">0</b> tags
+            <small lang="zh-CN">仅当前片段</small></span></label>
       </div>
       <div class="clear-actions">
-        <button class="btn small ghost" id="clearBackup" type="button">Download backup</button>
-        <button class="btn small ghost" id="clearRestore" type="button" hidden
-                title="Put back the tags from the last Clear on this device">Undo last clear</button>
-        <button class="btn small ghost" id="clearCancel" type="button">Cancel</button>
-        <button class="btn small danger" id="clearConfirm" type="button">Clear tags</button>
+        <button class="btn small ghost bilingual" id="clearBackup" type="button"
+                title="Download a JSON backup of the saved tags · 下载标签 JSON 备份"><span class="btn-en">Download backup</span><small lang="zh-CN">下载备份</small></button>
+        <button class="btn small ghost bilingual" id="clearRestore" type="button" hidden
+                title="Put back the tags from the last Clear on this device · 恢复上次清除的标签"><span class="btn-en">Undo last clear</span><small lang="zh-CN">撤销上次清除</small></button>
+        <button class="btn small ghost bilingual" id="clearCancel" type="button"
+                title="Cancel · 取消"><span class="btn-en">Cancel</span><small lang="zh-CN">取消</small></button>
+        <button class="btn small danger bilingual" id="clearConfirm" type="button"
+                title="Clear the selected tags · 清除所选标签"><span class="btn-en">Clear tags</span><small lang="zh-CN">清除标签</small></button>
       </div>
     </div>
 
@@ -285,12 +292,12 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
-<script src="data/pilot-data.js?v=20261130-zh1"></script>
-<script src="data/weeks.js?v=20261130-zh1"></script>
+<script src="data/pilot-data.js?v=20261130-zh2"></script>
+<script src="data/weeks.js?v=20261130-zh2"></script>
 <script src="data/w13-data.js?v=20261129-fix1"></script>
-<script src="data/reviewers.js?v=20261130-zh1"></script>
-<script src="assets/core.js?v=20261130-zh1"></script>
-<script src="assets/app.js?v=20261130-zh1"></script>
-<script src="assets/mobile.js?v=20261130-zh1"></script>
+<script src="data/reviewers.js?v=20261130-zh2"></script>
+<script src="assets/core.js?v=20261130-zh2"></script>
+<script src="assets/app.js?v=20261130-zh2"></script>
+<script src="assets/mobile.js?v=20261130-zh2"></script>
 </body>
 </html>

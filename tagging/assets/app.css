@@ -100,16 +100,17 @@ button:disabled, input:disabled, select:disabled { opacity: .5; cursor: not-allo
 .btn.primary:hover { background: var(--fcg-accent-hover); border-color: var(--fcg-accent-hover); }
 
 /* Bilingual action buttons: English on top, a smaller Chinese line below.
-   Only these four controls get the two-line layout; other .btn controls keep
-   their single-row appearance. */
-#setStart, #setEnd, #saveBtn {
+   Only controls marked .bilingual (plus the three original ones) get the
+   two-line layout; other .btn controls keep their single-row appearance. */
+#setStart, #setEnd, #saveBtn, .btn.bilingual {
   flex-direction: column; gap: 1px; line-height: 1.15;
   padding-top: 4px; padding-bottom: 4px;
 }
 #setStart, #setEnd { position: relative; }
-#setStart small, #setEnd small, #saveBtn small {
+#setStart small, #setEnd small, #saveBtn small, .btn.bilingual small {
   display: block; font-size: 10.5px; font-weight: 600; line-height: 1.2; opacity: .85;
 }
+.btn.bilingual.small { font-size: 12.5px; }
 #saveBtn small { opacity: .9; }
 #setStart kbd, #setEnd kbd {
   position: absolute; top: 2px; right: 4px; min-width: 0; padding: 0 3px;
@@ -528,6 +529,9 @@ textarea:hover { border-color: var(--fcg-border-strong); }
     color: var(--fcg-accent-ink);
   }
   .tagform .form-footer .same-time:focus-visible { outline-color: var(--fcg-action-orange-hover); }
+  /* Keep the EN/中文 two-line padding even though the grid rule above sets
+     a shorthand padding on this button. */
+  .tagform .form-footer .same-time.bilingual { padding: 4px 10px; }
   .tagform .form-footer .form-actions {
     grid-column: 2; grid-row: 1;
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -682,8 +686,20 @@ textarea:hover { border-color: var(--fcg-border-strong); }
 .clear-panel b { color: var(--fcg-text); }
 .clear-panel-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--fcg-text); font-size: 14px; }
 .clear-panel-head span { color: var(--fcg-text-muted); font-family: var(--fcg-mono); font-size: 12px; }
+.clear-panel-head strong small { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.3; color: var(--fcg-text-muted); }
+/* The Chinese explanation mirrors the English paragraph above it so coaches
+   can read the destructive-action warning in either language. */
+.clear-panel p.clear-panel-zh { margin: -6px 0 12px; font-size: 12.5px; line-height: 1.6; color: var(--fcg-text-muted); }
+.clear-panel p.clear-panel-zh b { color: var(--fcg-text); }
 .clear-scope { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .clear-scope label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+/* English sentence stays one flowing line; only the Chinese translation
+   drops to a second line. A flex column here would split every word. */
+.clear-scope-text { display: block; line-height: 1.35; }
+.clear-scope-text small {
+  display: block; font-size: 11.5px; font-weight: 600;
+  line-height: 1.35; color: var(--fcg-text-muted);
+}
 .clear-scope input { width: 16px; height: 16px; margin: 0; accent-color: var(--fcg-accent); }
 .clear-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .clear-actions .btn[hidden] { display: none; }
