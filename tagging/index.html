@@ -6,14 +6,14 @@
 <title>FCG · W13 D1 team tagging</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/fcg-logo.png" type="image/png">
-<link rel="stylesheet" href="assets/fcg-tokens.css?v=20261128-ui2">
-<link rel="stylesheet" href="assets/app.css?v=20261128-ui2">
-<link rel="stylesheet" href="assets/mobile.css?v=20261128-ui2">
+<link rel="stylesheet" href="assets/fcg-tokens.css?v=20261130-zh1">
+<link rel="stylesheet" href="assets/app.css?v=20261130-zh1">
+<link rel="stylesheet" href="assets/mobile.css?v=20261130-zh1">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <img class="crest" src="assets/fcg-logo.png?v=20261128-ui2" alt="FCG crest">
+    <img class="crest" src="assets/fcg-logo.png?v=20261130-zh1" alt="FCG crest">
     <div class="titles">
       <h1>FCG · Player tagging</h1>
       <p id="clipSubtitle">—</p>
@@ -110,8 +110,8 @@
       </div>
       <div class="marker-actions">
         <button class="icon-btn phone-second" id="secondBack" type="button" title="Back five seconds" aria-label="Back five seconds">−5s</button>
-        <button class="btn small" id="setStart" type="button">Set start <kbd>S</kbd></button>
-        <button class="btn small" id="setEnd" type="button">Set end <kbd>E</kbd></button>
+        <button class="btn small" id="setStart" type="button"><span class="btn-en">Set start</span><small lang="zh-CN">标记起点</small><kbd>S</kbd></button>
+        <button class="btn small" id="setEnd" type="button"><span class="btn-en">Set end</span><small lang="zh-CN">标记终点</small><kbd>E</kbd></button>
         <button class="icon-btn phone-second" id="secondForward" type="button" title="Forward five seconds" aria-label="Forward five seconds">+5s</button>
       </div>
     </div>
@@ -141,9 +141,9 @@
       <div class="head-actions">
         <div class="mode-switch" id="modeSwitch" role="group" aria-label="Tag type">
           <button type="button" data-mode="player" aria-pressed="true"
-                  title="给单个球员打标签：选人、评估观察点、写评语。">Player tag<small>球员标签</small></button>
+                  title="给单个球员打标签：选人、评估观察点、写评语。">Player tag<small lang="zh-CN">球员标签</small></button>
           <button type="button" data-mode="drillbox" aria-pressed="false"
-                  title="只标记一段至少 20 秒的示范窗口，不需要选球员。">Drillbox<small>示范片段</small></button>
+                  title="只标记一段至少 20 秒的示范窗口，不需要选球员。">Drillbox<small lang="zh-CN">示范片段</small></button>
         </div>
       </div>
     </div>
@@ -170,7 +170,7 @@
     <div class="group obs-group">
       <div class="group-top">
         <span class="group-label">Observations</span>
-        <button class="link" id="fillRest" type="button" hidden>Reset all to Cannot assess</button>
+        <button class="link" id="fillRest" type="button" hidden>Reset all to Cannot assess <small lang="zh-CN">全部重置为无法评估</small></button>
       </div>
       <div class="obs" id="obs" role="group" aria-label="Observations"><!-- one row per clip focus point, built by the app --></div>
     </div>
@@ -194,7 +194,7 @@
       </div>
       <div class="form-actions">
         <button class="btn ghost" id="clearForm" type="button">Clear</button>
-        <button class="btn primary" id="saveBtn" type="button">Save tag</button>
+        <button class="btn primary" id="saveBtn" type="button"><span class="btn-en">Save tag</span><small lang="zh-CN">保存标签</small></button>
       </div>
       <button class="btn ghost same-time" id="sameTimeBtn" type="button"
               title="Save this tag, then tag another player on the same repetition with the same start and end">Same time, different player</button>
@@ -285,12 +285,12 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
-<script src="data/pilot-data.js?v=20261128-ui2"></script>
-<script src="data/weeks.js?v=20261128-ui2"></script>
+<script src="data/pilot-data.js?v=20261130-zh1"></script>
+<script src="data/weeks.js?v=20261130-zh1"></script>
 <script src="data/w13-data.js?v=20261129-fix1"></script>
-<script src="data/reviewers.js?v=20261128-ui2"></script>
-<script src="assets/core.js?v=20261128-ui2"></script>
-<script src="assets/app.js?v=20261128-ui2"></script>
-<script src="assets/mobile.js?v=20261128-ui2"></script>
+<script src="data/reviewers.js?v=20261130-zh1"></script>
+<script src="assets/core.js?v=20261130-zh1"></script>
+<script src="assets/app.js?v=20261130-zh1"></script>
+<script src="assets/mobile.js?v=20261130-zh1"></script>
 </body>
 </html>

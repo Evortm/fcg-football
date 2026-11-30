@@ -8,6 +8,19 @@
   var REVIEWERS = window.FCG_REVIEWERS || [];
   var REVIEWER_ALIASES = window.FCG_REVIEWER_ALIASES || {};
   var DRILLBOX_MIN_SECONDS = C.DRILLBOX_MIN_SECONDS;
+  /* Bilingual labels. The English string stays the stored/exported value;
+     Chinese is only a second line in the button, so weekfile rows are unchanged. */
+  var RATING_ZH = {
+    "Demonstrated": "已展现",
+    "Needs improvement": "需改进",
+    "Cannot assess": "无法评估"
+  };
+  var SAVE_ZH = {
+    "Update Drillbox": "更新示范片段",
+    "Update tag": "更新标签",
+    "Save Drillbox example": "保存示范片段",
+    "Save tag": "保存标签"
+  };
   var WEEKS = window.FCG_WEEKS || {
     defaultWeek: "W11",
     weeks: [{ id: "W11", short: "W11 · A7", label: "W11 · A7 (pilot)", topic: "A7" }]
@@ -339,7 +352,15 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.dataset.value = value;
-        btn.textContent = value;
+        var en = document.createElement("span");
+        en.className = "rate-en";
+        en.textContent = value;
+        var zh = document.createElement("small");
+        zh.setAttribute("lang", "zh-CN");
+        zh.textContent = RATING_ZH[value] || "";
+        btn.appendChild(en);
+        btn.appendChild(zh);
+        btn.title = value + (RATING_ZH[value] ? " · " + RATING_ZH[value] : "");
         btn.addEventListener("click", function () { setRating(code, value); });
         rate.appendChild(btn);
       });
@@ -585,9 +606,10 @@
       var btn = row[0], has = row[1], text = has ? fmt(row[2]) : "";
       btn.classList.toggle("stamped", has);
       btn.dataset.time = text;
-      btn.setAttribute("aria-label", has
+      var markZh = row[3] === "start" ? "起点" : "终点";
+      btn.setAttribute("aria-label", (has
         ? "Set " + row[3] + " marker, currently " + text
-        : "Set " + row[3] + " marker");
+        : "Set " + row[3] + " marker") + " · " + markZh);
     });
     el.segStart.textContent = hasStart ? fmt(state.start) : "—";
     el.segEnd.textContent = hasEnd ? fmt(state.end) : "—";
@@ -914,12 +936,23 @@
      Tags sheet can tell the two apart without a 19th column. */
   function updateSaveButton() {
     var drillbox = state.mode === "drillbox";
-    el.saveBtn.textContent = state.editing
+    var label = state.editing
       ? (drillbox ? "Update Drillbox" : "Update tag")
       : (drillbox ? "Save Drillbox example" : "Save tag");
-    el.saveBtn.title = drillbox
+    var zh = SAVE_ZH[label] || "保存标签";
+    el.saveBtn.innerHTML = "";
+    var en = document.createElement("span");
+    en.className = "btn-en";
+    en.textContent = label;
+    var sub = document.createElement("small");
+    sub.setAttribute("lang", "zh-CN");
+    sub.textContent = zh;
+    el.saveBtn.appendChild(en);
+    el.saveBtn.appendChild(sub);
+    el.saveBtn.setAttribute("aria-label", label + " " + zh);
+    el.saveBtn.title = (drillbox
       ? "Save a window of at least 20 s as the Drillbox example for " + clipCell(V.id).cell
-      : "Save this player tag with its ratings and comment";
+      : "Save this player tag with its ratings and comment") + " · " + zh;
   }
 
   function applyMode() {
