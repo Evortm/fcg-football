@@ -513,40 +513,8 @@ def _mark(d, x, y, size, kind):
                    x + size * .45 + r, y + size * .78 + r], fill=ORANGE)
 
 
-def make_feedback_caption(tag, clip, week, path):
-    """New Track 3 look: crest + name panel, and assessed-focus feedback panel."""
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    name = tag.get("player") or "Unknown player"
-    shoot_date = clip_date(clip, week)
-    meta = " · ".join(p for p in (clip.get("topic", ""), tag.get("team", ""),
-                                  shoot_date) if p)
-
-    # --- top left: crest next to a compact dark-forest panel ---------------
-    f_name, f_meta = bold_cjk(42), latin(24)
-    LEFT, TOP, CREST_H, PANEL_Y, PANEL_H = 56, 46, 150, 48, 132
-    crest = crest_asset()
-    crest_w = 126
-    if crest is not None:
-        crest_w = round(crest.width * CREST_H / crest.height)
-        im.alpha_composite(crest.resize((crest_w, CREST_H), Image.LANCZOS), (LEFT, TOP))
-    px = LEFT + crest_w + 22
-    tx = px + 54
-    text_w = max(d.textbbox((0, 0), name, font=f_name)[2],
-                 d.textbbox((0, 0), meta, font=f_meta)[2])
-    d.rounded_rectangle([px, PANEL_Y, tx + text_w + 30, PANEL_Y + PANEL_H],
-                        radius=18, fill=PANEL_BG)
-    d.rectangle([px + 26, PANEL_Y + 22, px + 29, PANEL_Y + PANEL_H - 22],
-                fill=PANEL_RULE)
-    d.text((tx, PANEL_Y + 20), name, font=f_name, fill=WHITE)
-    d.text((tx, PANEL_Y + 82), meta, font=f_meta, fill=SOFT_WHITE)
-
-    # --- bottom left: feedback only ---------------------------------------
-    blocks = [dict(line) for line in feedback_lines(tag, week)]
-    comment = (tag.get("words")
-               or clean_text(comment_lib(week).get(tag.get("event_id"), "")))
-    if comment:
-        blocks.append({"kind": "comment", "text": comment})
+def draw_feedback_blocks(d, im, blocks, px, path):
+    """Shared lower-left panel: one mark per assessed focus point."""
     if not blocks:
         im.save(path)
         return path
@@ -591,6 +559,128 @@ def make_feedback_caption(tag, clip, week, path):
                 y += 44
     im.save(path)
     return path
+
+
+def short_name(tag):
+    return (clean_text(tag.get("player")) or "Player").split()[0]
+
+
+def group_feedback_blocks(tags, week):
+    """Distinct feedback lines for a shared window.
+
+    A line assessed identically by EVERY player in the group appears once,
+    unprefixed. A line that only some players have is prefixed with their
+    short names so the caption never claims an assessment for the wrong kid.
+    Coach comments are always attributed.
+    """
+    all_names = [short_name(t) for t in tags]
+    found = {}
+    for t in tags:
+        lines = [dict(l) for l in feedback_lines(t, week)]
+        comment = (t.get("words")
+                   or clean_text(comment_lib(week).get(t.get("event_id"), "")))
+        if comment:
+            lines.append({"kind": "comment", "text": comment})
+        for ln in lines:
+            key = (ln["kind"], ln["text"])
+            found.setdefault(key, []).append(short_name(t))
+    blocks = []
+    for (kind, text), names in found.items():
+        names = list(dict.fromkeys(names))
+        shared = len(names) == len(set(all_names)) and set(names) == set(all_names)
+        label = "" if shared and kind != "comment" else "%s: " % ", ".join(names)
+        blocks.append({"kind": kind, "text": clean_text(label + text)})
+    return blocks
+
+
+def make_group_caption(tags, clip, week, path):
+    """Caption for tags sharing the EXACT same window: all names together.
+
+    Used only by the week compilation; the individual Weiyun player clips
+    keep their own single-player caption.
+    """
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    names = [clean_text(t.get("player") or "Unknown player") for t in tags]
+    shoot_date = clip_date(clip, week)
+    meta = " · ".join(p for p in (clip.get("topic", ""), tags[0].get("team", ""),
+                                  shoot_date) if p)
+    meta += " · %d PLAYERS" % len(tags)
+
+    LEFT, TOP, CREST_H, PANEL_Y = 56, 46, 150, 48
+    crest = crest_asset()
+    crest_w = 126
+    if crest is not None:
+        crest_w = round(crest.width * CREST_H / crest.height)
+        im.alpha_composite(crest.resize((crest_w, CREST_H), Image.LANCZOS),
+                           (LEFT, TOP))
+    px = LEFT + crest_w + 22
+    tx = px + 54
+    avail_name = W - tx - 70
+
+    joined = "  ·  ".join(names)
+    name_lines, f_name = [joined], bold_cjk(42)
+    for size in (42, 38, 34, 30, 27, 24):
+        f_name = bold_cjk(size)
+        if d.textbbox((0, 0), joined, font=f_name)[2] <= avail_name:
+            break
+    else:
+        f_name = bold_cjk(30)
+        half = (len(names) + 1) // 2
+        name_lines = ["  ·  ".join(names[:half]), "  ·  ".join(names[half:])]
+    f_meta = latin(24)
+    width = max(max(d.textbbox((0, 0), s, font=f_name)[2] for s in name_lines),
+                d.textbbox((0, 0), meta, font=f_meta)[2])
+    panel_h = 132 + (len(name_lines) - 1) * 48
+    d.rounded_rectangle([px, PANEL_Y, tx + width + 30, PANEL_Y + panel_h],
+                        radius=18, fill=PANEL_BG)
+    d.rectangle([px + 26, PANEL_Y + 22, px + 29, PANEL_Y + panel_h - 22],
+                fill=PANEL_RULE)
+    y = PANEL_Y + 20
+    for s in name_lines:
+        d.text((tx, y), s, font=f_name, fill=WHITE)
+        y += 48
+    d.text((tx, PANEL_Y + panel_h - 52), meta, font=f_meta, fill=SOFT_WHITE)
+
+    return draw_feedback_blocks(d, im, group_feedback_blocks(tags, week),
+                                px, path)
+
+
+def make_feedback_caption(tag, clip, week, path):
+    """New Track 3 look: crest + name panel, and assessed-focus feedback panel."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    name = tag.get("player") or "Unknown player"
+    shoot_date = clip_date(clip, week)
+    meta = " · ".join(p for p in (clip.get("topic", ""), tag.get("team", ""),
+                                  shoot_date) if p)
+
+    # --- top left: crest next to a compact dark-forest panel ---------------
+    f_name, f_meta = bold_cjk(42), latin(24)
+    LEFT, TOP, CREST_H, PANEL_Y, PANEL_H = 56, 46, 150, 48, 132
+    crest = crest_asset()
+    crest_w = 126
+    if crest is not None:
+        crest_w = round(crest.width * CREST_H / crest.height)
+        im.alpha_composite(crest.resize((crest_w, CREST_H), Image.LANCZOS), (LEFT, TOP))
+    px = LEFT + crest_w + 22
+    tx = px + 54
+    text_w = max(d.textbbox((0, 0), name, font=f_name)[2],
+                 d.textbbox((0, 0), meta, font=f_meta)[2])
+    d.rounded_rectangle([px, PANEL_Y, tx + text_w + 30, PANEL_Y + PANEL_H],
+                        radius=18, fill=PANEL_BG)
+    d.rectangle([px + 26, PANEL_Y + 22, px + 29, PANEL_Y + PANEL_H - 22],
+                fill=PANEL_RULE)
+    d.text((tx, PANEL_Y + 20), name, font=f_name, fill=WHITE)
+    d.text((tx, PANEL_Y + 82), meta, font=f_meta, fill=SOFT_WHITE)
+
+    # --- bottom left: feedback only ---------------------------------------
+    blocks = [dict(line) for line in feedback_lines(tag, week)]
+    comment = (tag.get("words")
+               or clean_text(comment_lib(week).get(tag.get("event_id"), "")))
+    if comment:
+        blocks.append({"kind": "comment", "text": comment})
+    return draw_feedback_blocks(d, im, blocks, px, path)
 
 
 def make_moment_caption(tag, clip, week, path):
@@ -822,9 +912,29 @@ def merge_windows(tags):
     return groups
 
 
+def compilation_groups(tags):
+    """Group tags pointing at the EXACT SAME window of the SAME take.
+
+    Only strict identity merges: overlapping or nested-but-different windows
+    are separate moments and stay separate clips in the compilation.
+    """
+    by = defaultdict(list)
+    for t in tags:
+        by[(t["video_id"], round(t["start"], 3), round(t["end"], 3))].append(t)
+    groups = []
+    for (video_id, start, end), items in by.items():
+        items.sort(key=lambda t: t["event_id"])
+        groups.append({"video_id": video_id, "start": start, "end": end,
+                       "tags": items})
+    groups.sort(key=lambda g: (PHASE_ORDER.get(g["tags"][0]["phase"], 9),
+                               g["start"], g["tags"][0]["event_id"]))
+    return groups
+
+
 def build_compilation(team, tags, out_dir, week, topic, crf, tmpdir,
                       transition_s=TRANSITION_S, intro_s=INTRO_S,
-                      squad="", filename=None):
+                      squad="", filename=None, dataset=None, source_root=None,
+                      merge_identical=True):
     """A team's week compilation: player clips in session order, Drillbox out.
 
     Hard rules (Easy, 2026-11-29, revised):
@@ -839,6 +949,12 @@ def build_compilation(team, tags, out_dir, week, topic, crf, tmpdir,
     Every input is an already rendered <event_id>.mp4 with identical stream
     parameters (1920x1080 / 30 fps / h264 / AAC 48k stereo), so the concat is
     a stream copy: lossless and seconds, not minutes.
+
+    IDENTICAL WINDOWS (Easy, 2026-12-01): when several players are tagged on
+    the exact same take/window, the footage plays ONCE. A group clip is cut
+    from the source with all names in one caption and deduped feedback; the
+    individual single-player clips are untouched (they still go to Weiyun).
+    Pass merge_identical=False to keep the old one-clip-per-tag behaviour.
     """
     picks = [t for t in tags
              if t["team"] == team and not t["drillbox"]
@@ -847,7 +963,35 @@ def build_compilation(team, tags, out_dir, week, topic, crf, tmpdir,
                               t["event_id"]))
     if not picks:
         raise RuntimeError("No non-Drillbox Track 3 clips for %s / %s" % (week, team))
-    clips = [out_dir / ("%s.mp4" % t["event_id"]) for t in picks]
+
+    groups = (compilation_groups(picks) if merge_identical else
+              [{"video_id": t["video_id"], "start": t["start"],
+                "end": t["end"], "tags": [t]} for t in picks])
+    clips = []
+    for i, g in enumerate(groups, 1):
+        items = g["tags"]
+        first = items[0]
+        if len(items) == 1:
+            clips.append(out_dir / ("%s.mp4" % first["event_id"]))
+            continue
+        if dataset is None or source_root is None:
+            raise RuntimeError("merging identical windows needs --data/--source "
+                               "(dataset + CURRENT takes)")
+        key = "|".join([g["video_id"], str(g["start"]), str(g["end"])]
+                       + sorted(t["event_id"] for t in items))
+        clip_path = out_dir / ("GROUP-%s.mp4"
+                               % hashlib.sha1(key.encode("utf-8")).hexdigest()[:12])
+        caption = Path(tmpdir) / ("comp-group-%02d.png" % i)
+        clip = dict(dataset[g["video_id"]], topic=topic)
+        make_group_caption(items, clip, week, caption)
+        src_name = first.get("source") or dataset[g["video_id"]]["source_name"]
+        src = Path(source_root) / src_name
+        if not src.exists():
+            raise RuntimeError("CURRENT is missing source take: %s" % src)
+        print("  GROUP %d: %s — %d players, one %.2fs cut"
+              % (i, g["video_id"], len(items), first["seconds"]))
+        encode_moment(src, clip_path, g["start"], first["seconds"], caption, crf)
+        clips.append(clip_path)
     missing = [str(p) for p in clips if not p.exists()]
     if missing:
         raise RuntimeError("rendered moments missing:\n  " + "\n  ".join(missing))
@@ -871,18 +1015,20 @@ def build_compilation(team, tags, out_dir, week, topic, crf, tmpdir,
 
     dst = out_dir / (filename or ("%s-week-compilation.mp4" % team))
     concat_parts(parts, dst)
-    return dst, picks
+    summary = [{"phase": g["tags"][0]["phase"], "start": g["start"],
+                "end": g["end"], "seconds": g["tags"][0]["seconds"],
+                "players": [t["player"] for t in g["tags"]],
+                "video_id": g["video_id"], "tags": len(g["tags"]),
+                "merged": len(g["tags"]) > 1} for g in groups]
+    return dst, summary
 
 
 def build_overview(team, tags, dataset, source_root, out_dir, week, topic,
                    crf, tmpdir, **kw):
     """Backward-compatible entry point; a week overview IS the compilation."""
-    dst, picks = build_compilation(team, tags, out_dir, week, topic, crf,
-                                   tmpdir, **kw)
-    groups = [{"phase": t["phase"], "start": t["start"], "end": t["end"],
-               "seconds": t["seconds"], "players": [t["player"]],
-               "video_id": t["video_id"], "tags": 1} for t in picks]
-    return dst, groups
+    return build_compilation(team, tags, out_dir, week, topic, crf,
+                             tmpdir, dataset=dataset, source_root=source_root,
+                             **kw)
 
 
 # --------------------------------------------------------------------------
@@ -957,6 +1103,9 @@ def main():
                          "compilation from the already rendered clips")
     ap.add_argument("--style", choices=("feedback", "plate"), default="feedback",
                     help="moment caption: feedback panels (default) or the legacy crest plate")
+    ap.add_argument("--keep-duplicates", action="store_true",
+                    help="compilation: do NOT merge tags with identical windows "
+                         "(default: one clip per identical window, all names together)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     caption_fn = make_feedback_caption if args.style == "feedback" else make_moment_caption
@@ -1000,6 +1149,14 @@ def main():
                and not t["drillbox"]] if overview_team else []
     ov_tags.sort(key=lambda t: (PHASE_ORDER.get(t["phase"], 9), t["start"],
                                 t["event_id"]))
+    if ov_tags:
+        gs = compilation_groups(ov_tags) if not args.keep_duplicates else None
+        if gs:
+            print("IDENTICAL WINDOWS -> %d clip(s) from %d tags%s"
+                  % (len(gs), len(ov_tags),
+                     " | " + ", ".join("%d players @ %.1f–%.1fs" %
+                                      (len(g["tags"]), g["start"], g["end"])
+                                      for g in gs) if len(gs) < len(ov_tags) else ""))
     print("COMPILATION %s (%s) | %d player clips | Drillbox excluded "
           "(bare rows dropped at load, %d #drillbox player opt-ins dropped)"
           " | %.2f s transition | %s"
@@ -1070,7 +1227,8 @@ def main():
                                         args.crf, tmp.name,
                                         transition_s=args.transition,
                                         intro_s=args.intro,
-                                        squad=squad_of(overview_team))
+                                        squad=squad_of(overview_team),
+                                        merge_identical=not args.keep_duplicates)
             seconds, size = duration_of(ov), ov.stat().st_size
             total += size
             manifest["overviews"]["%s/%s" % (wk, overview_team)] = {
@@ -1079,6 +1237,7 @@ def main():
                 "file": "%s/%s" % (wk, ov.name), "sha": sha(ov),
                 "seconds": round(seconds, 2), "bytes": size,
                 "tags": len(ov_tags), "moments": len(groups),
+                "merged_windows": sum(1 for g in groups if g.get("merged")),
                 "drillbox_excluded": True,
                 "transition_s": args.transition,
                 "intro_s": args.intro, "outro_s": 0,

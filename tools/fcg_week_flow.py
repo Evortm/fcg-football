@@ -959,9 +959,15 @@ def cmd_tags(cfg, week, args):
     return out
 
 
+def canon_team(team):
+    """U9-G and U09-G are the same team: datasets use the padded form."""
+    m = re.fullmatch(r"\s*U0?(\d+)-([A-Z])\s*", team or "", re.I)
+    return "U%02d-%s" % (int(m.group(1)), m.group(2).upper()) if m else (team or "").strip()
+
+
 def team_of(video_id):
     m = re.search(r"-U(\d+)([A-Z])-", video_id or "")
-    return "U%d-%s" % (int(m.group(1)), m.group(2)) if m else ""
+    return "U%02d-%s" % (int(m.group(1)), m.group(2)) if m else ""
 
 
 def cmd_moments(cfg, week, args):
@@ -975,6 +981,7 @@ def cmd_moments(cfg, week, args):
     w = resolve_week(cfg, week)
     tags_csv = cmd_tags(cfg, week, args)
     links_path = TOOLS_DATA / ("%s-weiyun-links.json" % week.lower())
+    overview = canon_team(args.overview)
 
     if not getattr(args, "links_only", False):
         track3_root = Path(cfg.get("track3_root") or (REPO.parent / "track3-staging"))
@@ -982,9 +989,11 @@ def cmd_moments(cfg, week, args):
                  "--week", week, "--tags", str(tags_csv),
                  "--data", str(TAG_DATA / ("%s-data.js" % week.lower())),
                  "--source", str(Path(cfg["source_root"]) / "CURRENT"),
-                 "--overview", args.overview, "--out", str(track3_root / "rendered"),
+                 "--overview", overview, "--out", str(track3_root / "rendered"),
                  "--transition", str(args.transition),
                  "--intro", str(args.intro)]
+        if getattr(args, "keep_duplicates", False):
+            build.append("--keep-duplicates")
         if args.dry_run:
             build.append("--dry-run")
         elif getattr(args, "stage_only", False):
@@ -1065,8 +1074,8 @@ def cmd_moments(cfg, week, args):
             put(row, 18, "", "")
         # A bare Drillbox row is not part of the week compilation.
         if (ov.get("share_url") and not bare
-                and team_of(video_id) == args.overview):
-            put(row, 19, "%s compilation ☁" % args.overview, ov["share_url"])
+                and team_of(video_id) == overview):
+            put(row, 19, "%s compilation ☁" % overview, ov["share_url"])
             ov_links += 1
         else:
             put(row, 19, "", "")
@@ -1106,6 +1115,8 @@ def main():
                     help="moments: stage already-rendered clips for Weiyun")
     ap.add_argument("--compilation-only", action="store_true",
                     help="moments: rebuild the week compilation from rendered clips")
+    ap.add_argument("--keep-duplicates", action="store_true",
+                    help="moments: keep one clip per tag even when windows are identical")
     ap.add_argument("--transition", type=float, default=0.70,
                     help="moments: cut cue between clips (0 disables)")
     ap.add_argument("--intro", type=float, default=1.3,

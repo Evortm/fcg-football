@@ -63,6 +63,11 @@ def main():
     ap.add_argument("--crf", type=int, default=28)
     ap.add_argument("--tags", default="")
     ap.add_argument("--data", default="")
+    ap.add_argument("--source", default="",
+                    help="CURRENT takes (defaults to SesVid/CURRENT); needed "
+                         "to cut one merged clip for identical windows")
+    ap.add_argument("--keep-duplicates", action="store_true",
+                    help="do NOT merge tags with identical windows")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -98,17 +103,29 @@ def main():
     print("  intro %.2f s | %s | %s · %s"
           % (args.intro, M.CLUB_NAME, wk, M.week_dates_label(wk)))
     print("  topic %s · %s" % (topic, M.topic_label(wk, topic)))
-    print("  %d player clips, %.2f s cut cue, NO outro/summary"
-          % (len(picks), args.transition))
+    groups = (M.compilation_groups(picks) if not args.keep_duplicates else
+              [{"video_id": t["video_id"], "start": t["start"],
+                "end": t["end"], "tags": [t]} for t in picks])
+    merged = sum(1 for g in groups if len(g["tags"]) > 1)
+    print("  %d clip(s) from %d player tags (%d identical windows merged), "
+          "%.2f s cut cue, NO outro/summary"
+          % (len(groups), len(picks), merged, args.transition))
     total = 0.0
-    for i, t in enumerate(picks, 1):
-        p = out_dir / ("%s.mp4" % t["event_id"])
-        sec = M.duration_of(p) if p.exists() else 0.0
+    for i, g in enumerate(groups, 1):
+        first = g["tags"][0]
+        if len(g["tags"]) == 1:
+            p = out_dir / ("%s.mp4" % first["event_id"])
+            sec = M.duration_of(p) if p.exists() else first["seconds"]
+            label = first["player"]
+            note = "" if p.exists() else "   [MISSING RENDER]"
+        else:
+            sec = first["seconds"]
+            label = " + ".join(t["player"] for t in g["tags"])
+            note = "   [ONE CUT / ALL NAMES]"
         total += sec
         print("  %2d. %-8s %-18s %6.2fs  %s%s"
-              % (i, t["phase"], t["t_start"], sec, t["player"],
-                 "" if p.exists() else "   [MISSING RENDER]"))
-    expected = args.intro + total + max(0, len(picks) - 1) * args.transition
+              % (i, first["phase"], first["t_start"], sec, label, note))
+    expected = args.intro + total + max(0, len(groups) - 1) * args.transition
     print("  expected runtime ~ %.2f s (%.2f s of footage, no outro)"
           % (expected, total))
     if args.dry_run:
@@ -125,7 +142,9 @@ def main():
         dst, used = M.build_compilation(
             team, tags, out_dir, wk, topic, args.crf, tmp.name,
             transition_s=args.transition, intro_s=args.intro,
-            squad=squad)
+            squad=squad, dataset=dataset,
+            source_root=Path(args.source) if args.source else M.DEFAULT_SOURCE,
+            merge_identical=not args.keep_duplicates)
     finally:
         tmp.cleanup()
     seconds = M.duration_of(dst)
