@@ -1,7 +1,7 @@
 {
   "week": "W14",
   "topic": "A1",
-  "source": "W14-2026Fall · FP tab (qpi42q) · current-topic column",
+  "source": "Easy-pasted W14/A1 FP text (2026-12-01, 32/32 verbatim). Weekfile FP tab was reverted to D1 at 14:27; this file is authoritative until the FP column is restored.",
   "file_id": "DvYPeXAWmmBK",
   "sheet_id": "qpi42q",
   "sections": {
@@ -9,6 +9,12 @@
     "Actions -": "without-ball-out",
     "Teamwork": "teamwork",
     "Agility / Endurance": "agility-endurance"
+  },
+  "labels": {
+    "passing": "Actions with ball · Passing",
+    "without-ball-out": "Actions without ball · Actions +",
+    "teamwork": "Communication · Technical communication",
+    "agility-endurance": "Physical development · Goalkeeper"
   },
   "focus": {
     "5": {

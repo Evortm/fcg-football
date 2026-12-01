@@ -257,21 +257,33 @@ def focus_path(week, focus_file=None):
 def cmd_focus(cfg, week, args):
     """Read the four weekly focus points per age from the week workbook FP tab.
 
-    Column F (`D1` in W13) mirrors the CURRENT topic of the FP matrix. Its
-    section headers (Passing / Actions - / Teamwork / Agility / Endurance)
-    delimit the four standard building blocks; each U5..U12 row holds that
-    week's actual text. This is the single source of truth for tagging focus.
+    Column F (`D1` in W13, `A1` in W14) mirrors the CURRENT topic of the FP
+    matrix. Its section headers delimit the four SELECTED building blocks and
+    are week-specific (W13: Passing / Actions - / Teamwork / Agility /
+    Endurance; W14: Passing / Actions + / Technical communication /
+    Goalkeeper). Each U5..U12 row holds that week's actual text. The displayed
+    label is also week-specific (column A category + column F header), while
+    the four rating codes PA/OB/TW/AE stay fixed. Single source of truth.
     """
     w = resolve_week(cfg, week)
     sid = w.get("fp_sheet") or sheet_by_name(w["file_id"], "FP")
     if not sid:
         raise RuntimeError("Week %s has no FP tab" % week)
     rows = grid(w["file_id"], sid, 0, FP_ROWS, 0, 7)
-    section, by_age = None, {}
+    header = rows[0][5].strip() if rows and len(rows[0]) > 5 else ""
+    topic = (w.get("topic") or "").upper()
+    if topic and header and header.upper().split()[0] != topic:
+        raise RuntimeError(
+            "FP tab header is %r but %s expects topic %s - refusing to "
+            "overwrite the week's focus file. Restore the current-topic "
+            "column first." % (header, week, topic))
+    section, by_age, labels = None, {}, {}
     for row in rows:
         cell = lambda i: (row[i].strip() if i < len(row) else "")
         if cell(5) in FP_SECTION_ALIASES and not cell(4):
             section = FP_SECTION_ALIASES[cell(5)]
+            cat = cell(0)
+            labels[section] = (cat + " · " + cell(5)) if cat else cell(5)
             continue
         m = re.fullmatch(r"U(\d+)", cell(4))
         if section and m and cell(5):
@@ -288,12 +300,15 @@ def cmd_focus(cfg, week, args):
         "file_id": w["file_id"],
         "sheet_id": sid,
         "sections": FP_SECTIONS,
+        "labels": labels,
         "focus": {str(a): ages[a] for a in sorted(ages)},
     }
     p = focus_path(week, w.get("focus_file"))
     p.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print("FOCUS %s | %d ages x %d = %d focus points -> %s" %
           (week, len(ages), len(FOCUS), len(ages) * len(FOCUS), p.name))
+    for fid, _, generic in FOCUS:
+        print("  %-3s %s" % (fid, labels.get(fid, generic)))
     for a in sorted(ages):
         print("  U%-2d %s" % (a, " | ".join(ages[a][f] for f, _, _ in FOCUS)))
 
@@ -309,10 +324,11 @@ def focus_library(topic, topic_file, week, focus_file=None):
     fp = focus_path(week, focus_file)
     if fp.exists():
         src = json.loads(fp.read_text(encoding="utf-8"))
+        week_labels = src.get("labels") or {}
         for age, texts in sorted(((int(a), t) for a, t in src["focus"].items())):
             for fid, suffix, label in FOCUS:
                 out.append({"code": "%sU%d%s" % (topic, age, suffix),
-                            "label": label,
+                            "label": week_labels.get(fid, label),
                             "topic": "%s · %s · U%d" % (topic, week, age),
                             "desc": texts.get(fid, "")})
         return out
