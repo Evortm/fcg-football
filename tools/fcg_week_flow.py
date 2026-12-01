@@ -74,6 +74,14 @@ FOCUS = (("passing", "PA", "Actions with ball · Passing"),
 # The FP tab marks the four weekly focus blocks in the current-topic column.
 FP_SECTIONS = {"Passing": "passing", "Actions -": "without-ball-out",
                "Teamwork": "teamwork", "Agility / Endurance": "agility-endurance"}
+# Each topic selects four blocks from the FP matrix and may rename them
+# (W14/A1 uses Actions +, Technical communication, Goalkeeper). The four
+# rating codes PA/OB/TW/AE stay fixed; only the header text changes.
+FP_SECTION_ALIASES = dict(FP_SECTIONS, **{
+    "Actions +": "without-ball-out",
+    "Technical communication": "teamwork",
+    "Goalkeeper": "agility-endurance",
+})
 FP_ROWS = 122
 
 
@@ -262,8 +270,8 @@ def cmd_focus(cfg, week, args):
     section, by_age = None, {}
     for row in rows:
         cell = lambda i: (row[i].strip() if i < len(row) else "")
-        if cell(5) in FP_SECTIONS and not cell(4):
-            section = FP_SECTIONS[cell(5)]
+        if cell(5) in FP_SECTION_ALIASES and not cell(4):
+            section = FP_SECTION_ALIASES[cell(5)]
             continue
         m = re.fullmatch(r"U(\d+)", cell(4))
         if section and m and cell(5):

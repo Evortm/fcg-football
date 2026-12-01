@@ -1,0 +1,63 @@
+{
+  "week": "W14",
+  "topic": "A1",
+  "source": "W14-2026Fall · FP tab (qpi42q) · current-topic column",
+  "file_id": "DvYPeXAWmmBK",
+  "sheet_id": "qpi42q",
+  "sections": {
+    "Passing": "passing",
+    "Actions -": "without-ball-out",
+    "Teamwork": "teamwork",
+    "Agility / Endurance": "agility-endurance"
+  },
+  "focus": {
+    "5": {
+      "passing": "Kicking the ball with the inside foot.",
+      "without-ball-out": "Move away from teammates to spread out.",
+      "teamwork": "Encourages teammates and celebrates effort.",
+      "agility-endurance": "Roll the ball as a goalkeeper."
+    },
+    "6": {
+      "passing": "Pass to a free teammate with enough speed for the ball to reach them.",
+      "without-ball-out": "Spread out and turn to face the ball.",
+      "teamwork": "Call for the ball and point to where you want it.",
+      "agility-endurance": "Look up. Pass to a free teammate or dribble into space."
+    },
+    "7": {
+      "passing": "Pass to a free teammate so they can control the ball.",
+      "without-ball-out": "Defenders: Move wide quickly and face the ball. Midfielder: Move into a clear lane for a forward pass.",
+      "teamwork": "Call for the ball and show the player with the ball where you’re open.",
+      "agility-endurance": "Find the free defender or midfielder. Dribble forward if there’s space."
+    },
+    "8": {
+      "passing": "Pass to a free teammate so they can control the ball and play forward.",
+      "without-ball-out": "Defenders: Move wide quickly and face the ball. Midfielder: Move into a clear lane for a forward pass.",
+      "teamwork": "Call for the ball and show the player with the ball where you’re open.",
+      "agility-endurance": "Find the free defender or midfielder. Use another option if the pass is blocked."
+    },
+    "9": {
+      "passing": "Pass to the free teammate's foot away from the opponent so they can play forward.",
+      "without-ball-out": "Defenders: Move wide quickly and face the ball. Midfielder: Move into a clear lane for a forward pass.",
+      "teamwork": "Show where you are available. Tell your teammate when they have time or an opponent is close.",
+      "agility-endurance": "Find the free defender or midfielder. Stay open for the return pass."
+    },
+    "10": {
+      "passing": "Pass to the free teammate's foot away from the opponent so they can play forward.",
+      "without-ball-out": "Defenders: Get wide fast and face the ball. Midfielder: Find a clear forward passing lane. Wingers: Stay low and wide in build-up.",
+      "teamwork": "Show where you are available. Tell your teammate when they have time or an opponent is close.",
+      "agility-endurance": "Find the free defender or midfielder. Stay open for the return pass."
+    },
+    "11": {
+      "passing": "When the lane opens, play a forward pass your teammate can use right away.",
+      "without-ball-out": "Defenders: Get wide fast and face the ball. Midfielder: Find a clear forward passing lane. Wingers: Stay low and wide in build-up.",
+      "teamwork": "Show where you’re open. Call early, guide the next play, and call again if pressure changes.",
+      "agility-endurance": "Read the pressure and find the free defender or midfielder. Show for the return. Switch to the other defender if the lane closes."
+    },
+    "12": {
+      "passing": "When the lane opens, play a forward pass your teammate can use right away.",
+      "without-ball-out": "Defenders: Get wide fast and face the ball. Midfielder: Find a clear forward passing lane. Wingers: Stay low and wide in build-up.",
+      "teamwork": "Show where you’re open. Call early, guide the next play, and call again if pressure changes.",
+      "agility-endurance": "Read the pressure and find the free defender or midfielder. Show for the return. Switch to the other defender if the lane closes."
+    }
+  }
+}
