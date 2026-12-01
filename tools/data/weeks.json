@@ -55,7 +55,7 @@
       "state": "active", "title": "W14-2026Fall", "queue": "TAG W14",
       "topic": "A1", "topic_name": "Start from GK", "topic_code": "A1F",
       "day_tag": null, "week_folder": "A1-W14",
-      "session_dates": {"MON": "2026-11-30"},
+      "session_dates": {"MON": "2026-11-30", "TUE": "2026-12-01"},
       "report_detail": "A1-W14", "report_compact": "A1-W14-NEW",
       "fp_sheet": "qpi42q", "focus_file": "w14-focus.json",
       "media_dir": "w14", "clip_name": "W14-{topic}-{drill}-{stem}-{day}.mp4",
