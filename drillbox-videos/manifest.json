@@ -217,9 +217,36 @@
         "OBJECTIVE",
         "SUCCESS"
       ]
+    },
+    "A1/U9/ACT": {
+      "url": "/drillbox-videos/A1/U9/ACT/video.mp4?v=3816900e",
+      "seconds": 31.37,
+      "bytes": 6016394,
+      "source": "U9-ACT.mp4",
+      "start": 17.748,
+      "updated": "2026-12-01",
+      "tag": "EVT-A1FU09GACTMON-W14A1-0001",
+      "tag_window": [
+        "00:17.748",
+        "00:49.082"
+      ],
+      "overlay": "cards",
+      "filming_date": "30 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
     }
   },
   "weeks": [
+    {
+      "week": "W14",
+      "topic": "A1",
+      "cells": 1,
+      "bytes": 6016394,
+      "updated": "2026-12-01"
+    },
     {
       "week": "W13",
       "topic": "D1",
@@ -235,5 +262,5 @@
       "updated": "2026-11-23"
     }
   ],
-  "updated": "2026-11-29T10:47:18"
+  "updated": "2026-12-01T17:23:30"
 }
