@@ -659,8 +659,13 @@ def cmd_data(cfg, week, args):
         m = re.search(r'(<script src="data/[^"]+")', it)
         ver = re.search(r"\?v=([^\"]+)", m.group(1)) if m else None
         q = "?v=" + (ver.group(1) if ver else "20261126-flow")
-        anchor = '<script src="assets/core.js"'
-        it = it.replace(anchor, '<script src="%s%s"></script>\n' % (tag, q) + anchor)
+        # The core.js tag carries a ?v= cache buster, so match the whole src
+        # attribute instead of a literal that ends right after "core.js".
+        anchor = re.search(r'<script src="assets/core\.js[^"]*"', it)
+        if not anchor:
+            raise RuntimeError("assets/core.js script tag not found in tagging/index.html")
+        it = (it[:anchor.start()] + '<script src="%s%s"></script>\n' % (tag, q)
+              + it[anchor.start():])
         ip.write_text(it, encoding="utf-8")
     print("wrote tagging/data/%s-data.js (%d clips)" % (week.lower(), len(clips)))
 
