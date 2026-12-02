@@ -7,5 +7,14 @@
     "success": "All players can pass technically correct, inside foot with angle and intensity.",
     "status": "Pass 通过",
     "source": "fcg-portal/data/drills.js -> A1 | U9 activation (W14/A1)"
+  },
+  "U11:ACT": {
+    "team": "U11-G",
+    "phase": "ACT",
+    "drill": "Passing Gates",
+    "objective": "Players try to play clean passes through the Passing Gates with a big step, inside foot and balance.",
+    "success": "All players can pass technically correct, inside foot with angle and intensity.",
+    "status": "Pass 通过",
+    "source": "fcg-portal/data/drills.js -> A1 | U11 activation (W14/A1)"
   }
 }
