@@ -938,18 +938,24 @@ def cmd_report(cfg, week, args):
 # --------------------------------------------------------------------------
 # tags: refresh the local copy of the week workbook Tags tab
 # --------------------------------------------------------------------------
-def cmd_tags(cfg, week, args):
+def cmd_tags(cfg, week, args, team="", out_path=None):
     """The tagging app's 18-column A-R paste -> tools/data/wNN-tags-tab.csv.
 
     build_drillbox.py reads this file and cuts only the #drillbox rows. Nothing
     is written back to Tencent Docs here; the sheet stays the source of truth.
+    With `team` the CSV is scoped to one team's tags for a partial Track 3 run.
     """
     w = resolve_week(cfg, week)
     rows = grid(w["file_id"], w["tags"], 0, 200, 0, 18)
     rows = [r[:18] for r in rows if any(str(v).strip() for v in r)]
     if not rows:
         raise RuntimeError("Tags tab is empty for %s" % week)
-    out = TOOLS_DATA / ("%s-tags-tab.csv" % week.lower())
+    if team:
+        rows = [rows[0]] + [r for r in rows[1:]
+                            if canon_team(team_of(r[1])) == team]
+        if len(rows) == 1:
+            raise RuntimeError("No tags for team %s in %s" % (team, week))
+    out = Path(out_path) if out_path else TOOLS_DATA / ("%s-tags-tab.csv" % week.lower())
     with out.open("w", encoding="utf-8", newline="") as f:
         csv.writer(f, lineterminator="\n").writerows(rows)
     opted = sum(1 for r in rows[1:] if len(r) > 13
@@ -970,6 +976,28 @@ def team_of(video_id):
     return "U%02d-%s" % (int(m.group(1)), m.group(2)) if m else ""
 
 
+def resolve_team(cfg, text):
+    """Accept a team code (U11-G) OR a squad code (JUV -> U11-G)."""
+    t = canon_team(text)
+    teams = cfg.get("teams") or {}
+    if t in teams:
+        return t
+    for code, meta in teams.items():
+        if str((meta or {}).get("group", "")).upper() == str(text or "").strip().upper():
+            return canon_team(code)
+    return t
+
+
+def team_slug(team):
+    return re.sub(r"[^A-Za-z0-9]+", "-", team).strip("-").lower() or "team"
+
+
+def compilation_team(filename):
+    """W14-U09G-WEEK-COMPILATION.mp4 -> U09-G (seeds the legacy overview map)."""
+    m = re.search(r"-U(\d+)([A-Z])-WEEK-COMPILATION", filename or "", re.I)
+    return "U%02d-%s" % (int(m.group(1)), m.group(2).upper()) if m else ""
+
+
 def cmd_moments(cfg, week, args):
     """Track 3 -> WEIYUN. Player-tagged moments are NEVER published on Pages.
 
@@ -979,9 +1007,24 @@ def cmd_moments(cfg, week, args):
     #drillbox rows keep their website Drillbox link; they are not Track 3.
     """
     w = resolve_week(cfg, week)
-    tags_csv = cmd_tags(cfg, week, args)
-    links_path = TOOLS_DATA / ("%s-weiyun-links.json" % week.lower())
-    overview = canon_team(args.overview)
+    # --team scopes the whole chain to one squad's tags (e.g. JUV/U11-G), so a
+    # freshly tagged team can be rendered without re-rendering or unlinking
+    # the teams that were already delivered earlier in the week.
+    team = resolve_team(cfg, getattr(args, "team", "") or "")
+    overview = canon_team(args.overview or team or "U11-G")
+    slug = team_slug(team)
+    main_links_path = TOOLS_DATA / ("%s-weiyun-links.json" % week.lower())
+    links_path = (TOOLS_DATA / ("%s-%s-weiyun-links.json" % (week.lower(), slug))
+                  if team else main_links_path)
+    stage_json = TOOLS_DATA / ("%s-%s-weiyun-staging.json" % (week.lower(), slug)) \
+        if team else TOOLS_DATA / ("%s-weiyun-staging.json" % week.lower())
+    tags_csv = cmd_tags(
+        cfg, week, args, team=team,
+        out_path=(TOOLS_DATA / ("%s-%s-tags-tab.csv" % (week.lower(), slug))
+                  if team else None))
+    if team:
+        print("SCOPE --team %s | overview %s | tags %s | links %s"
+              % (team, overview, tags_csv.name, links_path.name))
 
     if not getattr(args, "links_only", False):
         track3_root = Path(cfg.get("track3_root") or (REPO.parent / "track3-staging"))
@@ -990,6 +1033,7 @@ def cmd_moments(cfg, week, args):
                  "--data", str(TAG_DATA / ("%s-data.js" % week.lower())),
                  "--source", str(Path(cfg["source_root"]) / "CURRENT"),
                  "--overview", overview, "--out", str(track3_root / "rendered"),
+                 "--stage-json", str(stage_json),
                  "--transition", str(args.transition),
                  "--intro", str(args.intro)]
         if getattr(args, "keep_duplicates", False):
@@ -1009,7 +1053,8 @@ def cmd_moments(cfg, week, args):
         if args.dry_run:
             return
         up = [sys.executable, str(REPO / "tools" / "upload_moments_weiyun.py"),
-              "--week", week, "--replace"]
+              "--week", week, "--replace",
+              "--staging", str(stage_json), "--out", str(links_path)]
         if w.get("weiyun_dir_key"):
             up += ["--dir-key", w["weiyun_dir_key"]]
         parent = (w.get("weiyun_parent_dir_key") or
@@ -1020,6 +1065,29 @@ def cmd_moments(cfg, week, args):
         subprocess.run(up, check=True)
 
     links = json.loads(links_path.read_text(encoding="utf-8"))
+    if team:
+        # Merge this team's records into the week-wide link store. `overviews`
+        # is keyed by team so two squads can each keep their own compilation
+        # (W14: U09-G and U11-G). Older single-overview files are seeded from
+        # their compilation filename, never discarded.
+        main = (json.loads(main_links_path.read_text(encoding="utf-8"))
+                if main_links_path.exists() else {})
+        main.setdefault("files", {}).update(links.get("files") or {})
+        ov_map = dict(main.get("overviews") or {})
+        if not ov_map and main.get("overview"):
+            prev = compilation_team((main["overview"] or {}).get("filename", ""))
+            if prev:
+                ov_map[prev] = main["overview"]
+        if links.get("overview"):
+            ov_map[team] = links["overview"]
+        main["overviews"] = ov_map
+        for k in ("dir_key", "parent_dir_key", "folder_share_url"):
+            if links.get(k):
+                main[k] = links[k]
+        main["week"] = week
+        main_links_path.write_text(json.dumps(main, indent=2, ensure_ascii=False) + "\n",
+                                   encoding="utf-8")
+        links = main
     base = "https://" + (REPO / "CNAME").read_text(encoding="utf-8").strip()
     db_by_tag = {}
     db_path = REPO / "drillbox-videos" / "manifest.json"
@@ -1049,15 +1117,23 @@ def cmd_moments(cfg, week, args):
             call("set_link", dict(p, url=url))
 
     folder = links.get("folder_share_url", "")
-    ov = links.get("overview") or {}
+    # Per-team compilation links: a week can deliver several squads one at a
+    # time. A legacy single `overview` record belongs to --overview's team.
+    ov_map = dict(links.get("overviews") or {})
+    if not ov_map and links.get("overview"):
+        ov_map[overview] = links["overview"]
     put(0, 18, "clip (Weiyun / Drillbox)")
     put(0, 19, "week compilation (Weiyun)")
     put(0, 20, "all %s clips (Weiyun)" % week, folder)
     weiyun_links = db_links = ov_links = 0
     for row, event_id, c in rows:
+        video_id = c.get(1) or ""
+        row_team = canon_team(team_of(video_id))
+        if team and row_team != team:
+            # Partial run: leave already-delivered teams' S/T cells alone.
+            continue
         bare = (c.get(2) or "").strip().upper() == "DRILLBOX"
         drillbox = bool(re.search(r"(^|\s)#drillbox\b", c.get(13) or "", re.I))
-        video_id = c.get(1) or ""
         rec = (links.get("files") or {}).get(event_id) or {}
         # A bare Drillbox row is Track 2 ONLY: keep its website link even when
         # a re-tagged player clip happens to reuse the same event_id.
@@ -1072,10 +1148,11 @@ def cmd_moments(cfg, week, args):
             db_links += 1
         else:
             put(row, 18, "", "")
-        # A bare Drillbox row is not part of the week compilation.
-        if (ov.get("share_url") and not bare
-                and team_of(video_id) == overview):
-            put(row, 19, "%s compilation ☁" % overview, ov["share_url"])
+        # A bare Drillbox row is not part of the week compilation. Each team
+        # gets its OWN compilation link, never another squad's.
+        ov = ov_map.get(row_team) or {}
+        if ov.get("share_url") and not bare:
+            put(row, 19, "%s compilation ☁" % row_team, ov["share_url"])
             ov_links += 1
         else:
             put(row, 19, "", "")
@@ -1107,8 +1184,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=["weeks", "status", "tags", "moments", "focus",
                                         "data", "clean", "restore", "queue", "report", "all"])
-    ap.add_argument("--overview", default="U11-G",
-                    help="moments: team to build the week compilation for")
+    ap.add_argument("--overview", default="",
+                    help="moments: team to build the week compilation for "
+                         "(defaults to --team, else U11-G)")
+    ap.add_argument("--team", default="",
+                    help="moments: render ONLY this team's tags (team code U11-G "
+                         "or squad code JUV); keeps other teams' links untouched")
     ap.add_argument("--links-only", action="store_true",
                     help="moments: only rewrite the Tags tab links (no render/upload)")
     ap.add_argument("--stage-only", action="store_true",
