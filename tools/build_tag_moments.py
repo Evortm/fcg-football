@@ -1039,8 +1039,13 @@ def safe_slug(text):
     return s or "Player"
 
 
-def write_staging(wk, tags, overview_team, out_dir, stage_json):
-    """Copy non-Drillbox moments + overview to readable Weiyun filenames."""
+def write_staging(wk, tags, overview_team, out_dir, stage_json, only=None):
+    """Copy non-Drillbox moments + overview to readable Weiyun filenames.
+
+    `only` is the set of newly rendered event_ids for a --new-only run. Every
+    tag still consumes a slot in `used` so readable names stay deterministic,
+    but only the newly rendered clips are copied into the staging manifest.
+    """
     stage_dir = WEIYUN_ROOT / wk
     stage_dir.mkdir(parents=True, exist_ok=True)
     used, mapping = set(), {}
@@ -1057,6 +1062,8 @@ def write_staging(wk, tags, overview_team, out_dir, stage_json):
         while name in used:
             name, n = "%s-%d.mp4" % (base, n), n + 1
         used.add(name)
+        if only is not None and t["event_id"] not in only:
+            continue
         dst = stage_dir / name
         if dst.resolve() != src.resolve():
             shutil.copy2(src, dst)
@@ -1101,6 +1108,9 @@ def main():
     ap.add_argument("--compilation-only", action="store_true",
                     help="skip the per-tag render loop; rebuild the week "
                          "compilation from the already rendered clips")
+    ap.add_argument("--new-only", action="store_true",
+                    help="skip tags whose rendered clip already matches the "
+                         "manifest; stage only newly rendered moments")
     ap.add_argument("--style", choices=("feedback", "plate"), default="feedback",
                     help="moment caption: feedback panels (default) or the legacy crest plate")
     ap.add_argument("--keep-duplicates", action="store_true",
@@ -1189,9 +1199,22 @@ def main():
 
     tmp = tempfile.TemporaryDirectory(prefix="fcg-moments-")
     total = 0
+    new_ids = set()
     try:
         for i, t in enumerate([] if args.compilation_only else tags, 1):
             dst = out_dir / ("%s.mp4" % t["event_id"])
+            prev = manifest["entries"].get(t["event_id"])
+            unchanged = bool(
+                args.new_only and dst.exists() and prev
+                and prev.get("video_id") == t["video_id"]
+                and prev.get("player_id") == t["player_id"]
+                and abs(float(prev.get("start", -1)) - t["start"]) < 0.01
+                and abs(float(prev.get("seconds", -1)) - t["seconds"]) < 0.05
+                and (prev.get("comment") or "") == (t["comment"] or ""))
+            if unchanged:
+                print("  [skip %2d/%d] %-42s already rendered" %
+                      (i, len(tags), t["event_id"]))
+                continue
             caption = Path(tmp.name) / ("caption-%02d.png" % i)
             # Full clip metadata lets the caption resolve the real shoot date;
             # topic stays the short code for both caption styles.
@@ -1217,6 +1240,7 @@ def main():
                 "plate": "Track3-BG.png" if _plate() is not None else "classic",
                 "updated": dt.date.today().isoformat(),
             }
+            new_ids.add(t["event_id"])
             print("       -> %.1f s, %.1f MB" % (seconds, size / 1048576))
 
         if ov_tags:
@@ -1261,7 +1285,8 @@ def main():
                              encoding="utf-8")
     print("total %.1f MB in %s | manifest -> %s"
           % (total / 1048576, out_dir, manifest_path))
-    write_staging(wk, tags, overview_team, out_dir, stage_json)
+    write_staging(wk, tags, overview_team, out_dir, stage_json,
+                  only=new_ids if args.new_only else None)
 
 
 if __name__ == "__main__":

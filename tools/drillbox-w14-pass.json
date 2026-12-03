@@ -16,5 +16,77 @@
     "success": "All players can pass technically correct, inside foot with angle and intensity.",
     "status": "Pass 通过",
     "source": "fcg-portal/data/drills.js -> A1 | U11 activation (W14/A1)"
+  },
+  "U7:D2": {
+    "team": "U07-G",
+    "phase": "D2",
+    "drill": "3v2 from GK > 3V3 SSG",
+    "objective": "Start the 3v2 from the goalkeeper, then continue into a 3v3 small-sided game.",
+    "success": "Players keep the steering wheel active all the time.",
+    "status": "Pass 通过",
+    "source": "fcg-portal/data/drills.js -> A1 | U7 drill2 (W14/A1)"
+  },
+  "U9:D1": {
+    "team": "U09-G",
+    "phase": "D1",
+    "drill": "2v1-3v3",
+    "objective": "Play out of pressure and move the ball forward faster to create a 2v1 with the midfielder.",
+    "success": "The team creates a 2v1 with the midfielder and scores more goals.",
+    "status": "Pass 通过",
+    "source": "fcg-portal/data/drills.js -> A1 | U9 drill2 (W14/A1)"
+  },
+  "U9:D2": {
+    "team": "U09-G",
+    "phase": "D2",
+    "drill": "Build up from GK with 3 zone",
+    "objective": "Build up from the goalkeeper with a split pass past the two defenders into zone 2.",
+    "success": "Players complete the three-zone build-up from the goalkeeper.",
+    "status": "Pass 通过",
+    "source": "fcg-portal/data/drills.js -> A1 | U9 drill3 (W14/A1)"
+  },
+  "U11:D1": {
+    "team": "U11-G",
+    "phase": "D1",
+    "drill": "1v1 for CD",
+    "objective": "Centre-defenders learn to get out of pressure with dribbling, scanning and decision-making in a 1v1.",
+    "success": "Centre-defenders get out of pressure in 6 of 10 repetitions.",
+    "status": "Pass 通过",
+    "source": "fcg-portal/data/drills.js -> A1 | U11 drill1 (W14/A1)"
+  },
+  "U11:D2": {
+    "team": "U11-G",
+    "phase": "D2",
+    "drill": "6v5 SSG",
+    "objective": "Build up from the goalkeeper and cross the marked zone to score by finding the +1 player.",
+    "success": "The team can enter the opponent half by finding the +1.",
+    "status": "Pass 通过",
+    "source": "fcg-portal/data/drills.js -> A1 | U11 drill2 (W14/A1)"
+  },
+  "U12:ACT": {
+    "team": "U12-G",
+    "phase": "ACT",
+    "drill": "Passing Gates",
+    "objective": "Players try to play clean passes through the Passing Gates with a big step, inside foot and balance.",
+    "success": "All players can pass technically correct, inside foot with angle and intensity.",
+    "status": "Pass 通过",
+    "source": "fcg-portal/data/drills.js -> A1 | U12 activation (W14/A1)"
+  },
+  "U12:D1": {
+    "team": "U12-G",
+    "phase": "D1",
+    "drill": "1v1 for CD",
+    "objective": "Centre-defenders learn to get out of pressure with dribbling, scanning and decision-making in a 1v1.",
+    "success": "Centre-defenders get out of pressure in 6 of 10 repetitions.",
+    "status": "Pass 通过",
+    "source": "fcg-portal/data/drills.js -> A1 | U12 drill1 (W14/A1)"
+  },
+  "U12:D2": {
+    "team": "U12-G",
+    "phase": "D2",
+    "drill": "6v5 SSG",
+    "objective": "Build up from the goalkeeper and cross the marked zone to score by finding the +1 player.",
+    "success": "The team can enter the opponent half by finding the +1.",
+    "status": "Pass 通过",
+    "source": "fcg-portal/data/drills.js -> A1 | U12 drill2 (W14/A1)"
   }
 }

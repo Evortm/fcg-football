@@ -257,15 +257,175 @@
         "OBJECTIVE",
         "SUCCESS"
       ]
+    },
+    "A1/U11/D1": {
+      "url": "/drillbox-videos/A1/U11/D1/video.mp4?v=a2334d86",
+      "seconds": 26.43,
+      "bytes": 2206148,
+      "source": "U11-D1.mp4",
+      "start": 22.117,
+      "updated": "2026-12-03",
+      "tag": "EVT-A1FU11GD1MON-W14A1-0003",
+      "tag_window": [
+        "00:22.117",
+        "00:48.521"
+      ],
+      "overlay": "cards",
+      "filming_date": "30 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "A1/U11/D2": {
+      "url": "/drillbox-videos/A1/U11/D2/video.mp4?v=3cb4a0bc",
+      "seconds": 26.2,
+      "bytes": 3600038,
+      "source": "U11-D2.mp4",
+      "start": 125.159,
+      "updated": "2026-12-03",
+      "tag": "EVT-A1FU11GD2MON-W14A1-0003",
+      "tag_window": [
+        "02:05.159",
+        "02:31.330"
+      ],
+      "overlay": "cards",
+      "filming_date": "30 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "A1/U12/ACT": {
+      "url": "/drillbox-videos/A1/U12/ACT/video.mp4?v=60af1db9",
+      "seconds": 21.13,
+      "bytes": 2311904,
+      "source": "U12-ACT.mp4",
+      "start": 1.743,
+      "updated": "2026-12-03",
+      "tag": "EVT-A1FU12GACTMON-W14A1-0001",
+      "tag_window": [
+        "00:01.743",
+        "00:22.873"
+      ],
+      "overlay": "cards",
+      "filming_date": "30 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "A1/U12/D1": {
+      "url": "/drillbox-videos/A1/U12/D1/video.mp4?v=68539f5f",
+      "seconds": 20.6,
+      "bytes": 2558285,
+      "source": "U12-D1.mp4",
+      "start": 63.107,
+      "updated": "2026-12-03",
+      "tag": "EVT-A1FU12GD1MON-W14A1-0002",
+      "tag_window": [
+        "01:03.107",
+        "01:23.679"
+      ],
+      "overlay": "cards",
+      "filming_date": "30 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "A1/U12/D2": {
+      "url": "/drillbox-videos/A1/U12/D2/video.mp4?v=b59d4913",
+      "seconds": 29.4,
+      "bytes": 6512149,
+      "source": "U12-D2.mp4",
+      "start": 0.168,
+      "updated": "2026-12-03",
+      "tag": "EVT-A1FU12GD2MON-W14A1-0001",
+      "tag_window": [
+        "00:00.168",
+        "00:29.553"
+      ],
+      "overlay": "cards",
+      "filming_date": "30 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "A1/U7/D2": {
+      "url": "/drillbox-videos/A1/U7/D2/video.mp4?v=f18fabdd",
+      "seconds": 20.75,
+      "bytes": 1529966,
+      "source": "U7-D2.mp4",
+      "start": 159.072,
+      "updated": "2026-12-03",
+      "tag": "EVT-A1FU07GD2MON-W14A1-0001",
+      "tag_window": [
+        "02:39.072",
+        "03:00.813"
+      ],
+      "overlay": "cards",
+      "filming_date": "30 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "A1/U9/D1": {
+      "url": "/drillbox-videos/A1/U9/D1/video.mp4?v=5ceae58f",
+      "seconds": 30.63,
+      "bytes": 4132072,
+      "source": "U9-D1.mp4",
+      "start": 129.02,
+      "updated": "2026-12-03",
+      "tag": "EVT-A1FU09GD1MON-W14A1-0001",
+      "tag_window": [
+        "02:09.020",
+        "02:39.643"
+      ],
+      "overlay": "cards",
+      "filming_date": "30 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "A1/U9/D2": {
+      "url": "/drillbox-videos/A1/U9/D2/video.mp4?v=b16371c4",
+      "seconds": 21.33,
+      "bytes": 2746527,
+      "source": "U9-D2.mp4",
+      "start": 129.812,
+      "updated": "2026-12-03",
+      "tag": "EVT-A1FU09GD2MON-W14A1-0004",
+      "tag_window": [
+        "02:09.812",
+        "02:31.131"
+      ],
+      "overlay": "cards",
+      "filming_date": "30 Nov 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
     }
   },
   "weeks": [
     {
       "week": "W14",
       "topic": "A1",
-      "cells": 2,
-      "bytes": 8190547,
-      "updated": "2026-12-02"
+      "cells": 10,
+      "bytes": 33787636,
+      "updated": "2026-12-03"
     },
     {
       "week": "W13",
@@ -282,5 +442,5 @@
       "updated": "2026-11-23"
     }
   ],
-  "updated": "2026-12-02T14:43:18"
+  "updated": "2026-12-03T13:24:18"
 }
