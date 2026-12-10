@@ -6,14 +6,14 @@
 <title>FCG · W13 D1 team tagging</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/fcg-logo.png" type="image/png">
-<link rel="stylesheet" href="assets/fcg-tokens.css?v=20261210-w15g">
-<link rel="stylesheet" href="assets/app.css?v=20261210-w15g">
-<link rel="stylesheet" href="assets/mobile.css?v=20261210-w15g">
+<link rel="stylesheet" href="assets/fcg-tokens.css?v=20261210-w15h">
+<link rel="stylesheet" href="assets/app.css?v=20261210-w15h">
+<link rel="stylesheet" href="assets/mobile.css?v=20261210-w15h">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <img class="crest" src="assets/fcg-logo.png?v=20261210-w15g" alt="FCG crest">
+    <img class="crest" src="assets/fcg-logo.png?v=20261210-w15h" alt="FCG crest">
     <div class="titles">
       <h1>FCG · Player tagging</h1>
       <p id="clipSubtitle">—</p>
@@ -254,12 +254,8 @@
     <div class="tl-legend" id="teamlistLegend"></div>
     <p class="tl-note">Players + numbers = this clip's W15 List · AGI = List M · – = none · CA = Cannot assess · OUT = not in this drill · ＋ = club roster, not signed up</p>
     <!-- Easy, 2026-12-10: a kid who did not sign up for this session must still
-         be taggable. ONE dropdown carries the whole club roster (Players!B,
-         300+ keys). The search box only filters that dropdown. -->
+         be taggable. ONE native dropdown carries the whole club roster. -->
     <div class="tl-add" id="teamlistAdd" hidden>
-      <label for="offListSelect">＋ Not on list</label>
-      <input id="offListSearch" type="search" placeholder="Search club players…"
-             autocomplete="off" aria-label="Search all club players">
       <select id="offListSelect" aria-label="Add a club player who is not on this session's list"></select>
     </div>
     <div class="tl-grid-head" id="teamlistHead"></div>
@@ -337,7 +333,7 @@
         <li><span class="num">1</span><span>Choose the reviewer name and a mode: <strong>Player tag</strong> or <strong>Drillbox</strong>.</span></li>
         <li><span class="num">2</span><span>Mark start (<kbd>S</kbd>) and end (<kbd>E</kbd>).</span></li>
         <li><span class="num">3</span><span><strong>Drillbox:</strong> just a 20 s+ window — no player, ratings or comment. Save it.</span></li>
-        <li><span class="num">4</span><span><strong>Player tag:</strong> choose a rating (CA or 1–5) in a player's dropdown in the Teamlist, add a comment below the ratings, then Save tag. A player who is not on this session's list? Pick him in <strong>＋ Not on list</strong> (all club players) — he gets a ＋ row with no List average, and the tag still stores his roster key.</span></li>
+        <li><span class="num">4</span><span><strong>Player tag:</strong> choose a rating (CA or 1–5) in a player's dropdown in the Teamlist, add a comment below the ratings, then Save tag. A player who is not on this session's list? Pick him in the <strong>＋ Add player</strong> dropdown (all club players) — he gets a ＋ row with no List average, and the tag still stores his roster key.</span></li>
         <li><span class="num">5</span><span>Replay, press <strong>Export 导出</strong>, then paste into weekfile &gt; Tags.</span></li>
       </ol>
       <p class="guardrail">Manual observation only — no automatic judgments, scores or training use. Unknown identity is allowed; never guess.</p>
@@ -354,18 +350,18 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
-<script src="data/pilot-data.js?v=20261210-w15g"></script>
-<script src="data/weeks.js?v=20261210-w15g"></script>
-<script src="data/w13-data.js?v=20261210-w15g"></script>
-<script src="data/w14-data.js?v=20261210-w15g"></script>
-<script src="data/reviewers.js?v=20261210-w15g"></script>
-<script src="data/drill-text.js?v=20261210-w15g"></script>
+<script src="data/pilot-data.js?v=20261210-w15h"></script>
+<script src="data/weeks.js?v=20261210-w15h"></script>
+<script src="data/w13-data.js?v=20261210-w15h"></script>
+<script src="data/w14-data.js?v=20261210-w15h"></script>
+<script src="data/reviewers.js?v=20261210-w15h"></script>
+<script src="data/drill-text.js?v=20261210-w15h"></script>
 <script src="data/teamlist-w15.js?v=w15-834736a502"></script>
 <!-- Club-wide Players roster: the "not on the list" dropdown source. -->
 <script src="data/players.js?v=players-9e2e5a88e9"></script>
-<script src="data/w15-data.js?v=20261210-w15g"></script>
-<script src="assets/core.js?v=20261210-w15g"></script>
-<script src="assets/app.js?v=20261210-w15g"></script>
-<script src="assets/mobile.js?v=20261210-w15g"></script>
+<script src="data/w15-data.js?v=20261210-w15h"></script>
+<script src="assets/core.js?v=20261210-w15h"></script>
+<script src="assets/app.js?v=20261210-w15h"></script>
+<script src="assets/mobile.js?v=20261210-w15h"></script>
 </body>
 </html>

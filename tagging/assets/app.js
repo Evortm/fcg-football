@@ -197,7 +197,6 @@
     teamlistFocusWrap: $("#teamlistFocusWrap"),
     teamlistFocus: $("#teamlistFocus"),
     teamlistAdd: $("#teamlistAdd"),
-    offListSearch: $("#offListSearch"),
     offListSelect: $("#offListSelect"),
     clipSubtitle: $("#clipSubtitle"),
     videoIdLabel: $("#videoIdLabel"),
@@ -641,10 +640,6 @@
     }
     return ROSTER_INDEX[id] || null;
   }
-  function rosterSearchText(rp) {
-    return (rp.id + " " + rp.nickname + " " + rp.cn + " " + rp.year + " " +
-            rp.team + " " + rp.group).toLowerCase();
-  }
   function rosterLabel(rp) {
     var bits = [rp.nickname + (rp.cn ? " " + rp.cn : ""), rp.year];
     var club = [rp.team, rp.group].filter(Boolean).join("/");
@@ -765,13 +760,11 @@
     });
   }
 
-  /* One dropdown for every club player. The search box only filters the
-     options — it never writes anything. Rebuilding 339 <option>s per keystroke
-     is cheap and keeps a plain native select (no library, no new dependency). */
+  /* ONE native select for every club player. Native type-ahead/search works on
+     a <select>, so no extra filter input is needed (no library, no dependency). */
   var UNKNOWN_OPTION = "__unknown__";
-  function renderOffListOptions(query) {
+  function renderOffListOptions() {
     if (!el.offListSelect) return;
-    var q = String(query || "").trim().toLowerCase();
     var sel = el.offListSelect;
     sel.innerHTML = "";
     var ph = document.createElement("option");
@@ -780,23 +773,13 @@
       ? "＋ Add player · " + ROSTER.count + " in club roster…"
       : "Club roster not loaded";
     sel.appendChild(ph);
-    var hits = 0;
     rosterPlayers().forEach(function (rp) {
-      if (q && rosterSearchText(rp).indexOf(q) < 0) return;
-      hits += 1;
       var o = document.createElement("option");
       o.value = rp.id;
       o.textContent = rosterLabel(rp);
       if (rp.inactive) o.className = "inactive";
       sel.appendChild(o);
     });
-    if (q && !hits) {
-      var none = document.createElement("option");
-      none.value = "";
-      none.disabled = true;
-      none.textContent = "No club player matches “" + q + "”";
-      sel.appendChild(none);
-    }
     /* Safety valve for a guest/trial who is not in the roster at all. */
     var unk = document.createElement("option");
     unk.value = UNKNOWN_OPTION;
@@ -804,11 +787,6 @@
     sel.appendChild(unk);
     sel.value = "";
     sel.disabled = !ROSTER;
-    if (el.offListSearch) {
-      el.offListSearch.placeholder = ROSTER
-        ? "Search " + ROSTER.count + " players…" : "Roster unavailable";
-      el.offListSearch.disabled = !ROSTER;
-    }
   }
 
   function addOffListPlayer(id) {
@@ -846,15 +824,10 @@
 
   function initOffList() {
     if (!el.offListSelect) return;
-    renderOffListOptions("");
+    renderOffListOptions();
     el.offListSelect.addEventListener("change", function () {
       addOffListPlayer(el.offListSelect.value);
     });
-    if (el.offListSearch) {
-      el.offListSearch.addEventListener("input", function () {
-        renderOffListOptions(el.offListSearch.value);
-      });
-    }
   }
 
   function renderTeamlist() {

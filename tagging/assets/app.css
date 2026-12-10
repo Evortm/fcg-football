@@ -1078,27 +1078,18 @@ body.ctx-mode .teamlist .card-head { margin-bottom: 8px; }
   margin: 3px 0 5px; font-size: 9.5px; letter-spacing: .02em;
   color: var(--fcg-text-muted);
 }
-/* "＋ Not on list": ONE club-wide dropdown plus a filter box. Compact enough
-   to sit directly above the player grid without stealing a line of video. */
+/* ONE club-wide "＋ Add player" dropdown above the grid; native select search
+   (type-ahead) is enough — no separate filter box needed. */
 .tl-add {
   display: flex; align-items: center; gap: 6px;
   margin: 0 0 6px; min-width: 0;
 }
-.tl-add label {
-  flex: 0 0 auto; font-size: 9.5px; font-weight: 700;
-  letter-spacing: .04em; text-transform: uppercase;
-  color: var(--fcg-text-muted); white-space: nowrap;
-}
-.tl-add input[type="search"],
 .tl-add select {
-  height: 23px; min-width: 0; padding: 0 5px;
+  flex: 1 1 auto; width: 100%; height: 23px; min-width: 0; padding: 0 5px;
   border: 1px solid var(--fcg-border); border-radius: 4px;
   background: var(--fcg-surface); color: var(--fcg-text); font-size: 11px;
 }
-.tl-add input[type="search"] { flex: 1 1 88px; }
-.tl-add select { flex: 1 1 170px; }
 .tl-add select option.inactive { color: var(--fcg-text-muted); }
-.tl-add input[type="search"]::placeholder { font-size: 10.5px; }
 /* Off-list rows: marked, removable, and visually separate from the List kids. */
 .tl-who { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .tl-who .tl-name { flex: 1 1 auto; min-width: 0; }
