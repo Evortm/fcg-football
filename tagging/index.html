@@ -6,14 +6,14 @@
 <title>FCG · W13 D1 team tagging</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/fcg-logo.png" type="image/png">
-<link rel="stylesheet" href="assets/fcg-tokens.css?v=20261210-w15i">
-<link rel="stylesheet" href="assets/app.css?v=20261210-w15i">
-<link rel="stylesheet" href="assets/mobile.css?v=20261210-w15i">
+<link rel="stylesheet" href="assets/fcg-tokens.css?v=20261210-w15j">
+<link rel="stylesheet" href="assets/app.css?v=20261210-w15j">
+<link rel="stylesheet" href="assets/mobile.css?v=20261210-w15j">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <img class="crest" src="assets/fcg-logo.png?v=20261210-w15i" alt="FCG crest">
+    <img class="crest" src="assets/fcg-logo.png?v=20261210-w15j" alt="FCG crest">
     <div class="titles">
       <h1>FCG · Player tagging</h1>
       <p id="clipSubtitle">—</p>
@@ -322,6 +322,8 @@
     <div class="store-note">
       <span id="storeNote">Saved on this device</span>
       <span class="sep">·</span>
+      <span id="tagSyncStatus" class="sync-status sync-wait" hidden>☁ Connecting to TRACK 1…</span>
+      <span class="sep">·</span>
       <button class="link" id="copyCsv" type="button">Copy rows for weekfile → Tags</button>
     </div>
   </section>
@@ -334,7 +336,7 @@
         <li><span class="num">2</span><span>Mark start (<kbd>S</kbd>) and end (<kbd>E</kbd>).</span></li>
         <li><span class="num">3</span><span><strong>Drillbox:</strong> just a 20 s+ window — no player, ratings or comment. Save it.</span></li>
         <li><span class="num">4</span><span><strong>Player tag:</strong> choose a rating (CA or 1–5) in a player's dropdown in the Teamlist, add a comment below the ratings, then Save tag. A player who is not on this session's list? Pick him in the <strong>＋ Add player</strong> dropdown (all club players) — he gets a ＋ row with no List average, and the tag still stores his roster key.</span></li>
-        <li><span class="num">5</span><span>Replay, press <strong>Export 导出</strong>, then paste into weekfile &gt; Tags.</span></li>
+        <li><span class="num">5</span><span>Every Save tag also goes to the shared TRACK 1 database automatically (the <strong>☁ status</strong> above the button). Tags stay on this device too, so working offline is fine — queued writes upload when the connection returns. Replay, press <strong>Export 导出</strong>, then paste into weekfile &gt; Tags.</span></li>
       </ol>
       <p class="guardrail">Manual observation only — no automatic judgments, scores or training use. Unknown identity is allowed; never guess.</p>
       <div class="help-exports">
@@ -350,18 +352,18 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
-<script src="data/pilot-data.js?v=20261210-w15i"></script>
-<script src="data/weeks.js?v=20261210-w15i"></script>
-<script src="data/w13-data.js?v=20261210-w15i"></script>
-<script src="data/w14-data.js?v=20261210-w15i"></script>
-<script src="data/reviewers.js?v=20261210-w15i"></script>
-<script src="data/drill-text.js?v=20261210-w15i"></script>
+<script src="data/pilot-data.js?v=20261210-w15j"></script>
+<script src="data/weeks.js?v=20261210-w15j"></script>
+<script src="data/w13-data.js?v=20261210-w15j"></script>
+<script src="data/w14-data.js?v=20261210-w15j"></script>
+<script src="data/reviewers.js?v=20261210-w15j"></script>
+<script src="data/drill-text.js?v=20261210-w15j"></script>
 <script src="data/teamlist-w15.js?v=w15-834736a502"></script>
 <!-- Club-wide Players roster: the "not on the list" dropdown source. -->
 <script src="data/players.js?v=players-9e2e5a88e9"></script>
-<script src="data/w15-data.js?v=20261210-w15i"></script>
-<script src="assets/core.js?v=20261210-w15i"></script>
-<script src="assets/app.js?v=20261210-w15i"></script>
-<script src="assets/mobile.js?v=20261210-w15i"></script>
+<script src="data/w15-data.js?v=20261210-w15j"></script>
+<script src="assets/core.js?v=20261210-w15j"></script>
+<script src="assets/app.js?v=20261210-w15j"></script>
+<script src="assets/mobile.js?v=20261210-w15j"></script>
 </body>
 </html>

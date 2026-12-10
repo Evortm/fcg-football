@@ -169,6 +169,7 @@
     clearRestore: $("#clearRestore"),
     clearCancel: $("#clearCancel"),
     storeNote: $("#storeNote"),
+    tagSyncStatus: $("#tagSyncStatus"),
     toast: $("#toast"),
     exportBtn: $("#exportBtn"),
     importFile: $("#importFile"),
@@ -281,6 +282,269 @@
     }
     renderStoreNote();
   }
+
+  /* ------------------------------------------- shared TRACK 1 tag sync ---
+     GitHub Pages is static and cannot accept writes. TRACK 1 does have the
+     shared WorkBuddy cloud DB, but its publishable key only accepts requests
+     whose Origin is EXACTLY that host. A hidden relay page served from TRACK 1
+     does the writing for us over postMessage. localStorage stays the primary
+     store, so tagging keeps working offline; failed writes queue and retry.
+     week + topic partition the table so W15/A2 never mixes with W14/A1. */
+  var TAGS_RELAY_URL = "https://fcg-w15-ratings.app.workbuddy.host/tags-relay.html?sharecode=XL2NZY7V2G";
+  var TAGS_PROTO = "fcg-tags-relay/v1";
+  var TAGS_TOMB_KEY = STORE_KEY + ".cloudTombstones";
+  var TAGS_RELAY_ORIGINS = ["https://fcg-w15-ratings.app.workbuddy.host", "null", "file://"];
+  var tagSync = {
+    enabled: true, ready: false, frame: null, seq: 0,
+    waiting: {}, pending: {}, inflight: {}, pulling: false,
+    backfilled: false, error: "", tombstones: readSyncJson(TAGS_TOMB_KEY, {})
+  };
+  var flushTimer = null;
+
+  function readSyncJson(key, fallback) {
+    try {
+      var raw = JSON.parse(localStorage.getItem(key) || "null");
+      return raw && typeof raw === "object" ? raw : fallback;
+    } catch (err) { return fallback; }
+  }
+  function writeTombstones() {
+    try { localStorage.setItem(TAGS_TOMB_KEY, JSON.stringify(tagSync.tombstones)); }
+    catch (err) { /* private mode: tombstones live for this page view */ }
+  }
+  function syncWeek() { return WEEK_ID; }
+  function syncTopic() { return String(WEEK_META.topic || DATA.topic || ""); }
+
+  function updateTagSyncStatus() {
+    if (!el.tagSyncStatus) return;
+    /* The plain W14 screen stays exactly as it was: no extra footer badge.
+       Its tags still sync quietly, partitioned by week + topic. */
+    if (!tagSync.enabled || WEEK_ID !== "W15") {
+      el.tagSyncStatus.hidden = true;
+      return;
+    }
+    el.tagSyncStatus.hidden = false;
+    var queued = Object.keys(tagSync.pending).length;
+    var text, cls;
+    if (tagSync.error) { text = "☁ Sync error — retrying"; cls = "sync-bad"; }
+    else if (queued) { text = "☁ Offline · " + queued + " queued"; cls = "sync-wait"; }
+    else if (!tagSync.ready) { text = "☁ Connecting to TRACK 1…"; cls = "sync-wait"; }
+    else { text = "☁ Saved online · TRACK 1"; cls = "sync-ok"; }
+    el.tagSyncStatus.textContent = text;
+    el.tagSyncStatus.className = "sync-status " + cls;
+    el.tagSyncStatus.title = "Tags auto-save to the shared TRACK 1 database. " +
+      (tagSync.ready ? "Connected" : "Not connected") + " · " + queued +
+      " write(s) waiting. Local tags are always kept on this device.";
+  }
+
+  function relaySend(action, data, cb) {
+    if (!tagSync.frame || !tagSync.frame.contentWindow) return null;
+    var id = ++tagSync.seq;
+    var msg = { proto: TAGS_PROTO, v: 1, id: id, action: action,
+                week: syncWeek(), topic: syncTopic() };
+    Object.keys(data || {}).forEach(function (k) { msg[k] = data[k]; });
+    tagSync.waiting[id] = cb || null;
+    try { tagSync.frame.contentWindow.postMessage(msg, "*"); }
+    catch (err) {
+      delete tagSync.waiting[id];
+      tagSync.error = "relay unreachable";
+      updateTagSyncStatus();
+      if (cb) cb({ ok: false, error: "relay unreachable" });
+      return id;
+    }
+    setTimeout(function () {
+      if (!Object.prototype.hasOwnProperty.call(tagSync.waiting, id)) return;
+      var late = tagSync.waiting[id];
+      delete tagSync.waiting[id];
+      tagSync.error = "relay timeout";
+      updateTagSyncStatus();
+      if (late) late({ ok: false, error: "relay timeout" });
+    }, 12000);
+    return id;
+  }
+
+  function handleRelayData(data) {
+    if (!data || data.proto !== TAGS_PROTO || data.v !== 1) return;
+    if (data.type === "ready") {
+      tagSync.ready = true;
+      tagSync.error = "";
+      updateTagSyncStatus();
+      pullTags();
+      flushPending();
+      return;
+    }
+    if (data.type !== "reply" ||
+        !Object.prototype.hasOwnProperty.call(tagSync.waiting, data.id)) return;
+    var cb = tagSync.waiting[data.id];
+    delete tagSync.waiting[data.id];
+    tagSync.error = data.ok ? "" : String(data.error || "relay error");
+    if (cb) { try { cb(data); } catch (err) {} }
+    updateTagSyncStatus();
+  }
+
+  /* A delete cannot physically remove a cloud row (RLS grants no DELETE), so
+     it is a tombstone: the row stays with deleted=true and a newer timestamp.
+     Tombstones are mirrored on this device so a later pull cannot resurrect
+     an intentionally removed tag. */
+  function applyCloudRows(rows) {
+    var live = [], tombChanged = false, week = syncWeek(), topic = syncTopic();
+    rows.forEach(function (row) {
+      if (!row || !row.event_id) return;
+      if (String(row.week) !== week || String(row.topic) !== topic) return;
+      if (row.deleted) {
+        var stamp = String(row.updated_at || "");
+        if (!tagSync.tombstones[row.event_id] || tagSync.tombstones[row.event_id] < stamp) {
+          tagSync.tombstones[row.event_id] = stamp;
+          tombChanged = true;
+        }
+      } else if (row.payload && row.payload.event_id) {
+        live.push(row.payload);
+      }
+    });
+    if (tombChanged) writeTombstones();
+    if (!live.length && !tombChanged) return;
+    var merged = C.mergeEvents(store.events, live).filter(function (ev) {
+      var gone = tagSync.tombstones[ev.event_id];
+      return !gone || String(ev.updated_at || "") > String(gone);
+    });
+    var unchanged = merged.length === store.events.length && live.every(function (ev) {
+      return store.events.some(function (local) {
+        return local.event_id === ev.event_id && local.updated_at === ev.updated_at;
+      });
+    });
+    if (unchanged) return;
+    store.events = merged;
+    /* Merge (never replace) seqs: Clear deliberately keeps high-water marks so
+       a fresh tag can never reuse an event ID that already existed. */
+    var rebuilt = C.normalizeStore({ events: store.events }).seqs;
+    Object.keys(rebuilt).forEach(function (k) {
+      store.seqs[k] = Math.max(Number(store.seqs[k]) || 0, rebuilt[k]);
+    });
+    saveStore();
+    renderEvents();
+  }
+
+  /* First successful pull: upload tags already sitting on this device from
+     before auto-save existed, plus any local edit that is newer than its row. */
+  function backfillLocal(rows) {
+    var seen = {};
+    rows.forEach(function (row) { if (row && row.event_id) seen[row.event_id] = row; });
+    store.events.forEach(function (ev) {
+      var row = seen[ev.event_id];
+      if (!row || row.deleted ||
+          String(row.updated_at || "") < String(ev.updated_at || "")) queueUpsert(ev);
+    });
+  }
+
+  function pullTags() {
+    if (!tagSync.ready || tagSync.pulling) return;
+    tagSync.pulling = true;
+    relaySend("pull", {}, function (res) {
+      tagSync.pulling = false;
+      if (!res.ok) return;
+      var rows = Array.isArray(res.rows) ? res.rows : [];
+      applyCloudRows(rows);
+      if (!tagSync.backfilled) { tagSync.backfilled = true; backfillLocal(rows); }
+      flushPending();
+    });
+  }
+
+  function queueUpsert(ev) {
+    if (!ev || !ev.event_id) return;
+    if (tagSync.tombstones[ev.event_id]) {
+      delete tagSync.tombstones[ev.event_id];
+      writeTombstones();
+    }
+    tagSync.pending[ev.event_id] = { kind: "upsert", ev: ev };
+    updateTagSyncStatus();
+    scheduleFlush();
+  }
+
+  function queueDelete(ids) {
+    var at = new Date().toISOString(), changed = false;
+    (ids || []).forEach(function (id) {
+      if (!id) return;
+      tagSync.tombstones[id] = at;
+      tagSync.pending[id] = { kind: "delete", id: id, at: at };
+      changed = true;
+    });
+    if (!changed) return;
+    writeTombstones();
+    updateTagSyncStatus();
+    scheduleFlush();
+  }
+
+  function scheduleFlush() {
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = setTimeout(function () { flushTimer = null; flushPending(); }, 300);
+  }
+
+  function flushPending() {
+    if (!tagSync.ready) return;
+    Object.keys(tagSync.pending).forEach(function (id) {
+      if (tagSync.inflight[id]) return;
+      var item = tagSync.pending[id];
+      tagSync.inflight[id] = true;
+      var payload = item.kind === "upsert"
+        ? { events: [item.ev] } : { ids: [item.id], at: item.at };
+      relaySend(item.kind, payload, function (res) {
+        delete tagSync.inflight[id];
+        if (res.ok && tagSync.pending[id] === item) delete tagSync.pending[id];
+        updateTagSyncStatus();
+        if (tagSync.pending[id] && tagSync.pending[id] !== item) scheduleFlush();
+      });
+    });
+  }
+
+  function initTagSync() {
+    /* A local file:// preview has no relay; keep the UI clean there. Tests can
+       point FCG_TAGS_RELAY_URL at a local stub to exercise the protocol. */
+    tagSync.enabled = !(location.protocol === "file:" && !window.FCG_TAGS_RELAY_URL);
+    if (!tagSync.enabled) { updateTagSyncStatus(); return; }
+    var frame = document.createElement("iframe");
+    frame.id = "tagsRelay";
+    frame.title = "FCG tags sync";
+    frame.setAttribute("aria-hidden", "true");
+    frame.tabIndex = -1;
+    frame.style.display = "none";
+    frame.src = window.FCG_TAGS_RELAY_URL || TAGS_RELAY_URL;
+    document.body.appendChild(frame);
+    tagSync.frame = frame;
+    window.addEventListener("message", function (e) {
+      if (!tagSync.frame || e.source !== tagSync.frame.contentWindow) return;
+      /* The real relay is same-host; a local test stub has an opaque origin. */
+      if (!window.FCG_TAGS_RELAY_URL && TAGS_RELAY_ORIGINS.indexOf(e.origin) < 0) return;
+      handleRelayData(e.data);
+    });
+    updateTagSyncStatus();
+    setTimeout(function () {
+      if (tagSync.ready || !el.tagSyncStatus || WEEK_ID !== "W15") return;
+      el.tagSyncStatus.textContent = "☁ Sync off — open TRACK 1 once";
+      el.tagSyncStatus.title = "Cannot reach the TRACK 1 relay. Open the shared " +
+        "TRACK 1 link once in this browser, then refresh. Local tags are safe.";
+    }, 10000);
+    setInterval(function () {
+      if (tagSync.ready) { pullTags(); flushPending(); }
+      else updateTagSyncStatus();
+    }, 15000);
+    window.addEventListener("online", function () {
+      if (tagSync.ready) { pullTags(); flushPending(); }
+    });
+  }
+
+  /* Small public hook for the headless UI tests and for debugging in the
+     console. Never used by the tagging flow itself. */
+  window.FCG_TAG_SYNC = {
+    receive: handleRelayData,
+    pull: pullTags,
+    flush: flushPending,
+    upsert: queueUpsert,
+    remove: queueDelete,
+    state: function () {
+      return { enabled: tagSync.enabled, ready: tagSync.ready,
+               pending: Object.keys(tagSync.pending).length,
+               error: tagSync.error, tombstones: tagSync.tombstones };
+    }
+  };
 
   function eventsOfClip(clip) {
     return store.events.filter(function (ev) { return ev.video_id === (clip || V).id; });
@@ -1834,6 +2098,7 @@
     store.mode = state.mode;
     store.events.sort(function (a, b) { return String(b.event_id).localeCompare(String(a.event_id)); });
     saveStore();
+    queueUpsert(ev);          /* auto-save to the shared TRACK 1 database */
     renderEvents();
     resetForm(true);
     toast((existing ? "Updated " : "Saved ") + ev.event_id
@@ -1872,18 +2137,22 @@
     if (!window.confirm("Delete " + ev.event_id + "? This cannot be undone in the app.")) return;
     store.events = store.events.filter(function (item) { return item.event_id !== id; });
     saveStore();
+    queueDelete([id]);       /* tombstone in the shared TRACK 1 database */
     renderEvents();
     if (state.editing === id) resetForm(true);
     toast("Deleted " + id, "good");
   }
 
   function toggleStatus(id) {
+    var updated = null;
     store.events = store.events.map(function (ev) {
       if (ev.event_id !== id) return ev;
       var next = ev.confirmation === "Confirmed" ? "Draft" : "Confirmed";
-      return Object.assign({}, ev, { confirmation: next, updated_at: new Date().toISOString() });
+      updated = Object.assign({}, ev, { confirmation: next, updated_at: new Date().toISOString() });
+      return updated;
     });
     saveStore();
+    if (updated) queueUpsert(updated);
     renderEvents();
   }
 
@@ -2112,6 +2381,12 @@
     store.events = C.mergeEvents(store.events, snap.store.events);
     store.seqs = C.normalizeStore({ events: store.events, seqs: snap.store.seqs }).seqs;
     saveStore();
+    /* Upload the MERGED result, never the older backup row: another coach may
+       have edited the same tag while it was cleared on this device. */
+    var restored = {};
+    snap.store.events.forEach(function (ev) { restored[ev.event_id] = 1; });
+    store.events.filter(function (ev) { return restored[ev.event_id]; })
+      .forEach(queueUpsert);
     renderEvents();
     updateClearPanel();
     toast("Restored " + snap.store.events.length + " tags. · 已恢复 "
@@ -2175,6 +2450,9 @@
         clearedAt: new Date().toISOString(), scope: target.scope, store: snap
       }));
     } catch (err) { /* the downloaded JSON remains the fallback */ }
+    var removed = store.events.filter(function (ev) {
+      return target.scope !== "clip" || ev.video_id === V.id;
+    }).map(function (ev) { return ev.event_id; });
     store.events = target.scope === "clip"
       ? store.events.filter(function (ev) { return ev.video_id !== V.id; })
       : [];
@@ -2183,6 +2461,7 @@
     state.editing = null;
     el.filter.value = "";
     saveStore();
+    queueDelete(removed);    /* also clear them from the shared TRACK 1 table */
     resetForm(false);
     renderEvents();
     toggleClearPanel(false);
@@ -2292,6 +2571,11 @@
         store.events = C.mergeEvents(store.events, incoming);
         store.seqs = C.normalizeStore({ events: store.events }).seqs;
         saveStore();
+        /* An imported backup is also a source of tags: push the merged rows. */
+        var imported = {};
+        incoming.forEach(function (ev) { imported[ev.event_id] = 1; });
+        store.events.filter(function (ev) { return imported[ev.event_id]; })
+          .forEach(queueUpsert);
         renderEvents();
         toast("Imported " + incoming.length + " tags (merged by event ID).", "good");
       } catch (err) {
@@ -2349,6 +2633,7 @@
     renderDrillContext();
     renderTeamlist();
     initOffList();      /* the club-wide "not on the list" dropdown */
+    initTagSync();      /* hidden TRACK 1 relay: auto-save every tag */
     applyCtxLayout();
     el.teamlistFocus.addEventListener("change", function () {
       var ctx = drillContext();
