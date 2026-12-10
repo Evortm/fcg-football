@@ -640,8 +640,18 @@
     }
     return ROSTER_INDEX[id] || null;
   }
+  /* The weekfile key (Players!B / List!B) is the only unambiguous identity:
+     year + nickname + Chinese name. One clip can hold two "Leo"s — even two
+     with the same birth year — so every place a player is picked shows this
+     exact key instead of a bare nickname. */
+  function playerKeyLabel(p) {
+    if (!p) return "";
+    if (/^\d{4}-.+-.+/.test(p.id || "")) return p.id;
+    return [p.year, p.nickname, p.cn].filter(Boolean).join("-") ||
+      p.nickname || "";
+  }
   function rosterLabel(rp) {
-    var bits = [rp.nickname + (rp.cn ? " " + rp.cn : ""), rp.year];
+    var bits = [playerKeyLabel(rp)];
     var club = [rp.team, rp.group].filter(Boolean).join("/");
     if (club) bits.push(club);
     if (rp.inactive) bits.push("Pause/Quit");
@@ -804,7 +814,7 @@
     var onList = list ? list.players.filter(function (p) { return p.id === id; })[0] : null;
     if (onList) {
       pickTeamlistPlayer(onList);
-      toast(rp.nickname + " is already on this session's List — selected.", "good");
+      toast(playerKeyLabel(rp) + " is already on this session's List — selected.", "good");
       return;
     }
     if (state.offListIds.indexOf(id) < 0) {
@@ -818,7 +828,7 @@
       return r.dataset.playerId === id;
     })[0];
     if (row) row.scrollIntoView({ block: "nearest" });
-    toast(rp.nickname + " added — not signed up for this List session. " +
+    toast(playerKeyLabel(rp) + " added — not signed up for this List session. " +
           "No List average; the tag still saves the roster key " + rp.id, "good");
   }
 
@@ -914,8 +924,8 @@
       who.type = "button";
       who.className = "tl-name";
       who.title = (extra ? "Not signed up for this session · club roster key " : "") +
-        p.id + " · " + p.cn + " · " + p.team + " / " + p.group;
-      who.textContent = (extra ? "＋ " : "") + p.nickname;
+        playerKeyLabel(p) + " · " + p.team + " / " + p.group;
+      who.textContent = (extra ? "＋ " : "") + playerKeyLabel(p);
       who.addEventListener("click", function () {
         pickTeamlistPlayer(p);
       });
@@ -926,7 +936,7 @@
         rm.type = "button";
         rm.className = "tl-remove";
         rm.textContent = "×";
-        rm.title = "Remove " + p.nickname + " from this tag list (saved tags stay)";
+        rm.title = "Remove " + playerKeyLabel(p) + " from this tag list (saved tags stay)";
         rm.setAttribute("aria-label", rm.title);
         rm.addEventListener("click", function (ev) {
           ev.stopPropagation();
@@ -943,7 +953,7 @@
         var avgEl = document.createElement("span");
         avgEl.className = "tl-avg" + (avg === null ? " none" : "");
         avgEl.textContent = avg === null ? "–" : avg.toFixed(1);
-        avgEl.title = p.nickname + " · " + c.label +
+        avgEl.title = playerKeyLabel(p) + " · " + c.label +
           (extra ? " · not signed up for this List session"
                  : (avg === null ? " · no List average yet"
                                 : " · W15 List average " + avg.toFixed(1)));
@@ -951,9 +961,9 @@
         var sel = document.createElement("select");
         sel.className = "tl-rate" + (c.active ? "" : " out");
         sel.dataset.field = c.code;
-        sel.setAttribute("aria-label", p.nickname + " · " + c.short + " · " +
+        sel.setAttribute("aria-label", playerKeyLabel(p) + " · " + c.short + " · " +
           (c.active ? "new rating" : "out of scope for this drill"));
-        sel.title = p.nickname + " · " + c.label +
+        sel.title = playerKeyLabel(p) + " · " + c.label +
           " · List avg " + (avg === null ? "not recorded" : avg.toFixed(1)) +
           (c.active ? " · CA / 1–5" : " · OUT — not assessed in this drill");
         if (!c.active) {
@@ -979,7 +989,7 @@
             /* Capture first: picking the player re-renders every select. */
             pickTeamlistPlayer(p);
             setRating(c.code, chosen);
-            toast(p.nickname + " · " + c.short + " = " + chosen +
+            toast(playerKeyLabel(p) + " · " + c.short + " = " + chosen +
                   " · add the comment, then Save tag", "good");
           });
         }
