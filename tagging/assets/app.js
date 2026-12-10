@@ -388,6 +388,28 @@
              revision: DRILL_TEXT.revision, teamlist: TEAMLIST };
   }
 
+  /* Easy, 2026-12-10: "Take the right players. And the right scores:
+     List!M:M is the score for AGI". Every W15 clip is mapped to ONE List
+     session by group + shoot day/time, so the players AND their four FP
+     averages belong to the same training session as the video. Shared HB
+     sessions are filtered to the clip's own group; a single-group JX session
+     keeps its guests. Scores come from List G/I/K/M, M = agility-endurance. */
+  function currentTeamlist() {
+    var ctx = drillContext();
+    if (!ctx) return null;
+    var tl = ctx.teamlist;
+    var code = V && tl.clipSessions ? tl.clipSessions[V.id] : null;
+    var session = code && tl.sessions ? tl.sessions[code] : null;
+    if (!session || !session.players || !session.players.length) {
+      return { session: tl.session, players: tl.players || [] };
+    }
+    var group = (V && V.group) || tl.group;
+    var players = session.keepsGuests
+      ? session.players
+      : session.players.filter(function (p) { return p.group === group; });
+    return { session: session.session || code, players: players };
+  }
+
   function contextFocus() {
     var ctx = drillContext();
     return ctx ? ctx.cell.focus : null;
@@ -569,9 +591,9 @@
   }
 
   function teamlistPlayer(id) {
-    var ctx = drillContext();
-    if (!ctx) return null;
-    return ctx.teamlist.players.filter(function (p) { return p.id === id; })[0] || null;
+    var list = currentTeamlist();
+    if (!list) return null;
+    return list.players.filter(function (p) { return p.id === id; })[0] || null;
   }
 
   /* One dropdown per Focus point instead of six boxes. "Cannot assess" is the
@@ -674,6 +696,8 @@
     el.teamlistPanel.hidden = false;
     var cf = ctx.cell.focus;
     var cols = teamlistColumns();
+    var list = currentTeamlist();
+    var players = list ? list.players : [];
     /* No "Rate focus" dropdown, no hint line, no description card: one line
        per player, one compact select per Weeklijst FP column. */
     el.teamlistFocusWrap.hidden = true;
@@ -685,8 +709,9 @@
       o.value = f.id; o.textContent = f.label;
       el.teamlistFocus.appendChild(o);
     });
-    el.teamlistCount.textContent = String(ctx.teamlist.players.length);
-    el.teamlistSession.textContent = ctx.week + " · " + ctx.teamlist.session;
+    el.teamlistCount.textContent = String(players.length);
+    el.teamlistSession.textContent = ctx.week + " · " +
+      (list ? list.session : ctx.teamlist.session);
 
     /* Legend: only the FPs that may actually be assessed in this drill. */
     el.teamlistLegend.innerHTML = "";
@@ -722,7 +747,7 @@
 
     renderTeamlistFpDesc();
     el.teamlistBody.innerHTML = "";
-    ctx.teamlist.players.forEach(function (p) {
+    players.forEach(function (p) {
       var row = document.createElement("div");
       row.className = "tl-row";
       row.dataset.playerId = p.id;
@@ -746,8 +771,8 @@
         avgEl.className = "tl-avg" + (avg === null ? " none" : "");
         avgEl.textContent = avg === null ? "–" : avg.toFixed(1);
         avgEl.title = p.nickname + " · " + c.label +
-          (avg === null ? " · no Weeklijst average yet"
-                        : " · W15 Weeklijst average " + avg.toFixed(1));
+          (avg === null ? " · no List average yet"
+                        : " · W15 List average " + avg.toFixed(1));
         cell.appendChild(avgEl);
         var sel = document.createElement("select");
         sel.className = "tl-rate" + (c.active ? "" : " out");
@@ -755,7 +780,7 @@
         sel.setAttribute("aria-label", p.nickname + " · " + c.short + " · " +
           (c.active ? "new rating" : "out of scope for this drill"));
         sel.title = p.nickname + " · " + c.label +
-          " · Weeklijst avg " + (avg === null ? "not recorded" : avg.toFixed(1)) +
+          " · List avg " + (avg === null ? "not recorded" : avg.toFixed(1)) +
           (c.active ? " · CA / 1–5" : " · OUT — not assessed in this drill");
         if (!c.active) {
           /* Opted out: visible but locked, never written to the tag. */
@@ -873,6 +898,7 @@
     initTicks();
     initCutMarks();
     resetForm(false);
+    renderTeamlist();   /* right players + scores for THIS clip's List session */
     renderEvents();
     updateClock();
     setPlayIcon();
