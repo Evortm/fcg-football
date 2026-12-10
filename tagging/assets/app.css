@@ -1078,6 +1078,38 @@ body.ctx-mode .teamlist .card-head { margin-bottom: 8px; }
   margin: 3px 0 5px; font-size: 9.5px; letter-spacing: .02em;
   color: var(--fcg-text-muted);
 }
+/* "＋ Not on list": ONE club-wide dropdown plus a filter box. Compact enough
+   to sit directly above the player grid without stealing a line of video. */
+.tl-add {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 6px; min-width: 0;
+}
+.tl-add label {
+  flex: 0 0 auto; font-size: 9.5px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: var(--fcg-text-muted); white-space: nowrap;
+}
+.tl-add input[type="search"],
+.tl-add select {
+  height: 23px; min-width: 0; padding: 0 5px;
+  border: 1px solid var(--fcg-border); border-radius: 4px;
+  background: var(--fcg-surface); color: var(--fcg-text); font-size: 11px;
+}
+.tl-add input[type="search"] { flex: 1 1 88px; }
+.tl-add select { flex: 1 1 170px; }
+.tl-add select option.inactive { color: var(--fcg-text-muted); }
+.tl-add input[type="search"]::placeholder { font-size: 10.5px; }
+/* Off-list rows: marked, removable, and visually separate from the List kids. */
+.tl-who { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.tl-who .tl-name { flex: 1 1 auto; min-width: 0; }
+.tl-remove {
+  flex: 0 0 auto; width: 16px; height: 16px; padding: 0;
+  border: 0; border-radius: 3px; background: transparent;
+  color: var(--fcg-text-muted); font-size: 13px; line-height: 1; cursor: pointer;
+}
+.tl-remove:hover { background: var(--fcg-hover); color: var(--fcg-accent); }
+.tl-row.off-list { box-shadow: inset 2px 0 0 var(--fcg-accent); }
+body.ctx-mode .tl-row.off-list .tl-name { color: var(--fcg-accent); }
 .tl-legend-line b {
   display: inline-block; margin-right: 5px; padding: 0 4px;
   border-radius: 3px; background: var(--fcg-accent); color: var(--fcg-accent-ink);
