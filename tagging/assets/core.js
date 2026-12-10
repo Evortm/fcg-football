@@ -6,7 +6,12 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var RATINGS = ["Demonstrated", "Needs improvement", "Cannot assess"];
+  /* Excel-style star ratings, 1-5 in 0.5 steps, are stored as their numeric
+     string ("3.5") in the same observations cell. Legacy qualitative values
+     stay valid so old tags, CSV imports and the weekfile never break. */
+  var STAR_VALUES = [];
+  for (var s = 1; s <= 5; s += 0.5) STAR_VALUES.push(String(s));
+  var RATINGS = ["Demonstrated", "Needs improvement", "Cannot assess"].concat(STAR_VALUES);
   var CONFIRMATIONS = ["Draft", "Confirmed"];
   var UNKNOWN = "UNKNOWN";
   var COMMENT_MAX = 500;
@@ -326,6 +331,8 @@
 
   return {
     RATINGS: RATINGS,
+    STAR_VALUES: STAR_VALUES,
+    isStarRating: function (value) { return STAR_VALUES.indexOf(String(value)) >= 0; },
     CONFIRMATIONS: CONFIRMATIONS,
     UNKNOWN: UNKNOWN,
     COMMENT_MAX: COMMENT_MAX,

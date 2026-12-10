@@ -148,6 +148,122 @@ kbd {
   padding: 16px; min-width: 0;
 }
 .events, .help { grid-column: 1 / -1; }
+/* Drill context under the video, daily teamlist on the right. */
+.stage { grid-column: 1; grid-row: 1; }
+.tagform { grid-column: 2; grid-row: 1; }
+.drill-context { grid-column: 1; grid-row: 2; }
+.teamlist { grid-column: 2; grid-row: 2; }
+.events { grid-row: 3; }
+.help { grid-row: 4; }
+.pill {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--fcg-border); background: var(--fcg-surface);
+  font-size: 11.5px; color: var(--fcg-text-muted);
+}
+.drill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.drill-block {
+  padding: 12px 14px; border: 1px solid var(--fcg-border);
+  border-radius: var(--fcg-radius-control); background: var(--fcg-surface);
+}
+.drill-block h3 {
+  margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--fcg-accent);
+}
+.drill-block p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--fcg-text); }
+.drill-block.focus-block { grid-column: 1 / -1; }
+.drill-focus { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; }
+.drill-focus + .drill-focus { border-top: 1px solid var(--fcg-line-subtle); }
+.drill-focus strong { font-size: 12.5px; font-weight: 600; color: var(--fcg-text-secondary); }
+.drill-focus span { font-size: 13px; line-height: 1.45; color: var(--fcg-text); }
+.teamlist-focus { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.teamlist-focus label { font-size: 12px; color: var(--fcg-text-muted); }
+.teamlist-focus select {
+  flex: 1; min-width: 0; height: 34px; padding: 0 8px;
+  border: 1px solid var(--fcg-border); border-radius: var(--fcg-radius-control);
+  background: var(--fcg-surface); color: var(--fcg-text); font-size: 12.5px;
+}
+.teamlist-body { margin-top: 8px; max-height: 560px; overflow-y: auto; }
+.tl-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center; gap: 8px; padding: 6px 8px;
+  border-bottom: 1px solid var(--fcg-line-subtle);
+}
+.tl-row.picked { background: var(--fcg-hover); border-radius: var(--fcg-radius-control); }
+.tl-name {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  min-width: 0; padding: 2px 0; border: 0; background: transparent;
+  color: var(--fcg-text); text-align: left; cursor: pointer;
+}
+.tl-name strong { font-size: 13px; font-weight: 600; }
+.tl-name small { font-size: 11px; color: var(--fcg-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tl-score { display: flex; flex-direction: column; align-items: center; min-width: 48px; }
+.tl-score strong { font-size: 16px; color: var(--fcg-accent); line-height: 1.1; }
+.tl-score small { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--fcg-text-muted); }
+/* One compact rating dropdown per Weeklijst FP column. */
+.tl-rate {
+  width: 100%; height: 24px; padding: 0 2px;
+  border: 1px solid var(--fcg-border-strong); border-radius: 4px;
+  background: var(--fcg-surface); color: var(--fcg-text-secondary);
+  font-family: var(--fcg-mono); font-size: 11px; font-weight: 700;
+  text-align: center; cursor: pointer;
+}
+.tl-rate:hover { border-color: var(--fcg-accent); color: var(--fcg-accent); }
+.tl-rate.rated {
+  border-color: var(--fcg-accent); background: var(--fcg-accent);
+  color: var(--fcg-accent-ink);
+}
+.tl-rate.out { opacity: .4; border-style: dashed; cursor: not-allowed; }
+.tl-rate option { background: var(--fcg-card); color: var(--fcg-text); font-size: 12px; }
+/* 0.5-step star picker in the form: 10 compact buttons, 5 per row. */
+.rate.stars { grid-template-columns: repeat(5, 1fr); }
+.rate.stars .star-btn {
+  padding: 4px 2px; min-height: 36px; gap: 0; color: var(--fcg-text-secondary);
+}
+.rate.stars .star-btn::before { display: none; }
+.rate.stars .star-btn .star-glyph { font-size: 13px; line-height: 1.1; letter-spacing: -1px; }
+.rate.stars .star-btn small { font-size: 10px; opacity: .8; }
+.rate.stars .star-btn[aria-pressed="true"] {
+  border-color: var(--fcg-accent); color: var(--fcg-accent);
+}
+.obs-row .obs-label { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; color: var(--fcg-text-muted); }
+/* Easy, 2026-12-10 — Objective right under Set start / Set end. */
+.objective-strip {
+  display: flex; align-items: baseline; gap: 10px; margin-top: 10px;
+  padding: 8px 12px; border-left: 3px solid var(--fcg-accent);
+  border-radius: 0 var(--fcg-radius-control) var(--fcg-radius-control) 0;
+  background: var(--fcg-surface);
+}
+.objective-strip .os-label {
+  flex: 0 0 auto; font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--fcg-accent);
+}
+.objective-strip .os-text { font-size: 13px; line-height: 1.45; color: var(--fcg-text); }
+/* The Success card now holds one block only, and never stretches to the
+   height of the tall Teamlist beside it. */
+.drill-context { align-self: start; }
+.drill-context .drill-grid { grid-template-columns: 1fr; }
+.fp-heading {
+  margin: 0 0 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--fcg-accent);
+}
+/* Assess descriptions are read-only here; the 1–5 rating happens in the Teamlist. */
+.obs-row.fp-desc {
+  padding: 8px 10px; border: 1px solid var(--fcg-border);
+  border-radius: var(--fcg-radius-control); background: var(--fcg-surface);
+}
+.obs-row.fp-desc .obs-name { font-size: 13px; line-height: 1.45; color: var(--fcg-text); }
+.obs-row.fp-desc .obs-label { color: var(--fcg-accent); font-weight: 600; }
+/* One-line Assess cue directly above the numbered rating boxes. */
+.teamlist-fp {
+  margin: 0 0 8px; padding: 7px 10px; border-left: 3px solid var(--fcg-accent);
+  border-radius: 0 var(--fcg-radius-control) var(--fcg-radius-control) 0;
+  background: var(--fcg-surface); font-size: 12.5px; line-height: 1.45;
+  color: var(--fcg-text);
+}
+.teamlist-fp b {
+  display: block; margin-bottom: 2px; font-size: 10.5px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--fcg-accent);
+}
 /* Laptop: the Clip card and the tagging form must be exactly the same height
    (the grid already stretches them). The shortcut line is anchored to the
    bottom of the Clip card, so any leftover space reads as a footer instead of
@@ -261,7 +377,10 @@ kbd {
 }
 .time-read { display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .time-main { display: flex; align-items: baseline; gap: 6px; }
-.time-source { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--fcg-text-muted); text-transform: uppercase; letter-spacing: .03em; }
+/* Retired on every view (W14 included): the seek timer already carries the
+   live clock. Nodes stay in the DOM because app.js still writes #sourceNow
+   and #recLabel on every timeupdate. */
+.time-source { display: none !important; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--fcg-text-muted); text-transform: uppercase; letter-spacing: .03em; }
 .time-source code { font-size: 12px; font-weight: 600; color: var(--fcg-text-secondary); letter-spacing: 0; }
 .time-source .rec { padding: 1px 6px; border-radius: 4px; background: var(--fcg-hover); border: 1px solid var(--fcg-border); font-size: 11px; color: var(--fcg-text-secondary); }
 .time-read code { font-size: 16px; }
@@ -738,6 +857,7 @@ tbody tr.editing { background: var(--fcg-status-warn-surface); }
 .chip.demo { background: var(--fcg-status-good-surface); color: var(--fcg-status-good); border-color: var(--fcg-status-good-line); }
 .chip.need { background: var(--fcg-status-warn-surface); color: var(--fcg-status-warn); border-color: var(--fcg-status-warn-line); }
 .chip.na { background: var(--fcg-status-neutral-surface); color: var(--fcg-status-neutral); border-color: var(--fcg-status-neutral-line); }
+.chip.star { background: var(--fcg-hover); color: var(--fcg-accent); border-color: var(--fcg-accent); }
 /* "Not rated" is neutral, never a negative rating. */
 .chip.none { background: transparent; color: var(--fcg-text-muted); border: 1px dashed var(--fcg-border); }
 
@@ -848,6 +968,9 @@ tbody tr.editing { background: var(--fcg-status-warn-surface); }
 @media (max-width: 1080px) {
   .layout { grid-template-columns: 1fr; padding: 16px 16px 32px; }
   .events, .help { grid-column: auto; }
+  .stage, .tagform, .drill-context, .teamlist, .events, .help { grid-column: auto; grid-row: auto; }
+  .drill-grid { grid-template-columns: 1fr; }
+  .teamlist-body { max-height: 420px; }
   .help ol { grid-template-columns: 1fr 1fr; }
   .topbar { flex-wrap: wrap; padding: 12px 16px; gap: 12px; }
   .top-actions { width: 100%; justify-content: space-between; }
@@ -865,3 +988,150 @@ tbody tr.editing { background: var(--fcg-status-warn-surface); }
   .form-actions .btn { flex: 1; }
   .events-tools input { width: 150px; }
 }
+
+/* ===========================================================================
+   A2 / W15 compact player-tagging workspace  (Easy, 2026-12-10)
+   ?ctx=a2-u6-act only. The plain W14 URL keeps its original layout because
+   all of these rules are scoped to body.ctx-mode (set by applyCtxLayout).
+   Goal: one line per player, everyone visible, nothing wasted.
+   =========================================================================== */
+
+/* The "SOURCE — REC 1" row is now hidden globally (see .time-source above);
+   the seek timer already carries the clock. No ctx-mode exception left. */
+
+/* Objective and Success: two stacked one-line strips. In the A2/W15 layout
+   they are moved into .tl-top at the top of the right-hand Teamlist card. */
+body.ctx-mode .objective-strip { margin-top: 6px; padding: 4px 10px; }
+body.ctx-mode .objective-strip + .objective-strip { margin-top: 3px; }
+body.ctx-mode .os-label { flex: 0 0 64px; font-size: 10px; }
+body.ctx-mode .os-text { font-size: 12px; line-height: 1.35; }
+/* Top-right control stack: strips first, then the three actions. */
+.tl-top { margin-bottom: 8px; }
+body.ctx-mode .tl-top .objective-strip { margin-top: 0; padding: 3px 8px; }
+body.ctx-mode .tl-top .objective-strip + .objective-strip { margin-top: 3px; }
+body.ctx-mode .tl-top .stage-actions { margin-top: 6px; }
+
+/* Three tag actions directly below Set start / Set end, one compact row. */
+.stage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.stage-actions .btn {
+  min-height: 26px; padding: 3px 11px; font-size: 11.5px;
+  flex-direction: row; gap: 0; line-height: 1.2;
+}
+/* #saveBtn and .bilingual carry ID / equal-specificity two-line rules
+   elsewhere in this file; restate them with a stronger selector. */
+.stage-actions .btn small,
+.stage-actions #saveBtn small { display: none; }
+.stage-actions #saveBtn {
+  flex-direction: row; gap: 0; line-height: 1.2; padding: 3px 14px;
+}
+.stage-actions .same-time {
+  flex-basis: auto; border-style: solid;
+  border-color: var(--fcg-action-orange); background: var(--fcg-action-orange);
+  color: var(--fcg-accent-ink); font-weight: 700;
+}
+.stage-actions .same-time:hover {
+  background: var(--fcg-action-orange-hover); border-color: var(--fcg-action-orange-hover);
+}
+body[data-tag-mode="drillbox"] .stage-actions .same-time { display: none; }
+/* Shortcut line anchors to the bottom of the stretched video card, so the
+   left column reads as one full-height panel instead of ending early. */
+body.ctx-mode .keys { margin-top: auto; padding-top: 8px; font-size: 11.5px; }
+
+/* Left column: video only. Right column: the whole tagging cluster at the
+   top, with the thin mode/status bar directly beneath it. The video card
+   spans both rows and stretches, so both columns end at the same height —
+   no empty rectangle under the Teamlist. */
+@media (min-width: 1081px) {
+  body.ctx-mode .stage { grid-column: 1; grid-row: 1 / span 2; }
+  body.ctx-mode .teamlist { grid-column: 2; grid-row: 1; align-self: start; }
+  body.ctx-mode .tagform { grid-column: 2; grid-row: 2; align-self: start; }
+  body.ctx-mode .drill-context { display: none !important; }
+  body.ctx-mode .events { grid-column: 1 / -1; grid-row: 3; }
+  body.ctx-mode .help { grid-column: 1 / -1; grid-row: 4; }
+}
+
+/* The right-hand form no longer repeats the Assess descriptions: they are
+   the compact legend above the option columns. Only mode + status remain. */
+/* The right-hand form is now a thin status bar instead of an empty card. */
+body.ctx-mode .obs-group { display: none !important; }
+body.ctx-mode .tagform {
+  flex-direction: row; align-items: center; gap: 10px; padding: 8px 12px;
+}
+body.ctx-mode .tagform > .card-head { margin: 0; }
+body.ctx-mode .tagform .form-footer {
+  display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto;
+  margin: 0; padding-top: 0;
+}
+body.ctx-mode .tagform .form-error { flex-basis: auto; padding: 4px 8px; }
+body.ctx-mode .tagform .form-footer .form-actions:empty { display: none; }
+body.ctx-mode .confirm button { min-height: 28px; padding: 3px 10px; font-size: 11.5px; }
+
+/* Teamlist card: no dropdown, no hint, no description card. */
+body.ctx-mode .teamlist .card-head { margin-bottom: 8px; }
+.tl-legend { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.tl-legend-line {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  font-size: 10.5px; line-height: 1.3; color: var(--fcg-text-secondary);
+  overflow: hidden; white-space: normal;
+}
+.tl-note {
+  margin: 3px 0 5px; font-size: 9.5px; letter-spacing: .02em;
+  color: var(--fcg-text-muted);
+}
+.tl-legend-line b {
+  display: inline-block; margin-right: 5px; padding: 0 4px;
+  border-radius: 3px; background: var(--fcg-accent); color: var(--fcg-accent-ink);
+  font-size: 9.5px; font-weight: 700; letter-spacing: .04em;
+}
+.tl-legend-line strong { font-size: 10.5px; font-weight: 700; color: var(--fcg-text); }
+
+/* One grid template shared by the header and every player row. */
+.tl-grid-head,
+body.ctx-mode .tl-row {
+  display: grid; align-items: center; gap: 6px;
+  padding: 2px 4px; min-width: 340px;
+}
+.tl-grid-head {
+  border-bottom: 1px solid var(--fcg-border-strong);
+  font-size: 9.5px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--fcg-text-muted);
+}
+.tl-grid-head .tl-col { text-align: center; }
+/* Weeklijst columns outside "Focus points · Assess" are opted out. */
+.tl-grid-head .tl-col.out { opacity: .4; text-decoration: line-through; }
+body.ctx-mode .teamlist-body { max-height: none; overflow-y: visible; overflow-x: auto; margin-top: 0; }
+body.ctx-mode .tl-row { border-bottom: 1px solid var(--fcg-line-subtle); }
+body.ctx-mode .tl-row.picked { background: var(--fcg-hover); border-radius: var(--fcg-radius-control); }
+body.ctx-mode .tl-name {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0; padding: 0; border: 0; background: transparent; text-align: left;
+  color: var(--fcg-text); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+body.ctx-mode .tl-name:hover { color: var(--fcg-accent); }
+body.ctx-mode .tl-score {
+  display: block; text-align: center; font-family: var(--fcg-mono);
+  font-size: 12px; font-weight: 700; color: var(--fcg-accent);
+}
+/* W15 Weeklijst average per FP, directly left of that FP's rating control.
+   A missing average is a dim dash — never another FP's score. */
+.tl-cell { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.tl-avg {
+  flex: 0 0 20px; text-align: right;
+  font: 700 10px/1 var(--fcg-mono); font-variant-numeric: tabular-nums;
+  color: var(--fcg-text-secondary);
+}
+.tl-avg.none { color: var(--fcg-text-muted); opacity: .55; }
+.tl-cell.out .tl-avg { opacity: .4; }
+.tl-cell .tl-rate { flex: 1 1 auto; width: auto; min-width: 0; }
+/* Compact density for the one-line A2/W15 workspace. */
+body.ctx-mode .tl-rate { height: 20px; padding: 0 1px; border-radius: 3px; font-size: 10.5px; }
+body.ctx-mode .tl-rate.out { color: var(--fcg-text-muted); }
+
+/* Comment: directly below the ratings, 2-3 lines only. */
+body.ctx-mode .teamlist .comment-group { margin-top: 10px; }
+body.ctx-mode .teamlist .comment-group .group-label { font-size: 11.5px; }
+body.ctx-mode .teamlist .comment-group textarea {
+  height: 62px; min-height: 0; margin-top: 4px; padding: 6px 9px;
+  font-size: 12.5px; line-height: 1.35; resize: vertical; flex: 0 0 auto;
+}
+body.ctx-mode .teamlist .comment-group .counter { margin-top: 2px; font-size: 10.5px; }

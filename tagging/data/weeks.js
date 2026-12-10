@@ -1,6 +1,13 @@
 window.FCG_WEEKS = {
-  "defaultWeek": "W14",
+  "defaultWeek": "W15",
   "weeks": [
+    {
+      "id": "W15",
+      "short": "W15 - A2",
+      "label": "W15 - A2 (current)",
+      "topic": "A2",
+      "file": "w15-data.js"
+    },
     {
       "id": "W14",
       "short": "W14 · A1",

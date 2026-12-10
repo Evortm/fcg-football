@@ -62,7 +62,7 @@
       "weiyun_parent_dir_key": "1b0a7d04af7d0732cccace42eed02a10",
       "weiyun_note": "A1 folder created 2026-12-01; uploader finds/creates W14 under it."
     },
-    "W15": {"state": "planned", "title": "W15-2026Fall", "queue": "TAG W15", "topic": null, "topic_code": null, "day_tag": null, "week_folder": null, "media_dir": "w15", "clip_name": "W15-{topic}-{drill}-{stem}-{day}.mp4"},
+    "W15": {"state": "active", "title": "W15-2026Fall", "queue": "TAG W15", "topic": "A2", "topic_name": "Inside turn", "topic_code": "A2F", "topic_file": "a2-data.json", "day_tag": null, "week_folder": "A2-W15", "media_dir": "w15", "clip_name": "W15-{topic}-{drill}-{stem}-{day}.mp4"},
     "W16": {"state": "planned", "title": "W16-2026Fall", "queue": "TAG W16", "topic": null, "topic_code": null, "day_tag": null, "week_folder": null, "media_dir": "w16", "clip_name": "W16-{topic}-{drill}-{stem}-{day}.mp4"},
     "W17": {"state": "planned", "title": "W17-2026Fall", "queue": "TAG W17", "topic": null, "topic_code": null, "day_tag": null, "week_folder": null, "media_dir": "w17", "clip_name": "W17-{topic}-{drill}-{stem}-{day}.mp4"},
     "W18": {"state": "planned", "title": "W18-2026Fall", "queue": "TAG W18", "topic": null, "topic_code": null, "day_tag": null, "week_folder": null, "media_dir": "w18", "clip_name": "W18-{topic}-{drill}-{stem}-{day}.mp4"},
