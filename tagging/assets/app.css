@@ -298,8 +298,8 @@ kbd {
 
 /* ------------------------------------------- W15 live review gate / feedback */
 .review-panel {
-  display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;
-  padding: 10px 12px; border: 1px solid var(--fcg-status-good-line);
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  padding: 7px 10px; border: 1px solid var(--fcg-status-good-line);
   border-radius: var(--fcg-radius-control);
   background: var(--fcg-status-good-surface);
 }
@@ -309,28 +309,23 @@ kbd {
 }
 .review-panel[hidden] { display: none; }
 .review-avg {
-  flex: 0 0 auto; min-width: 86px; padding: 7px 10px; text-align: center;
+  flex: 0 0 auto; min-width: 80px; padding: 5px 9px; text-align: center;
   border-radius: var(--fcg-radius-control);
   background: var(--fcg-card); border: 1px solid var(--fcg-border);
-  font: 700 15px/1.2 var(--fcg-mono); color: var(--fcg-accent);
+  font: 700 14px/1.2 var(--fcg-mono); color: var(--fcg-accent);
 }
 .review-panel[data-gate="locked"] .review-avg { color: var(--fcg-status-warn); }
 .review-body { min-width: 0; flex: 1 1 auto; }
-.review-scores {
-  display: flex; flex-wrap: wrap; gap: 4px 14px;
-  font: 600 11.5px/1.5 var(--fcg-mono); color: var(--fcg-text-secondary);
-}
-.review-scores span { white-space: nowrap; }
 .review-remark {
-  margin-top: 6px; font-size: 13px; line-height: 1.45;
+  margin-top: 3px; font-size: 12.5px; line-height: 1.4;
   color: var(--fcg-text); white-space: pre-wrap;
 }
 .review-remark[hidden], .review-hint:empty, .review-link[hidden] { display: none; }
 .review-remark::before { content: "COACH · "; font-size: 11px; font-weight: 700;
   letter-spacing: .06em; color: var(--fcg-status-warn); }
-.review-hint { margin-top: 5px; font-size: 12px; line-height: 1.45;
-  color: var(--fcg-text-secondary); }
-.review-link { display: inline-block; margin-top: 6px; font-size: 12px;
+.review-hint { font-size: 12px; line-height: 1.35; font-weight: 700;
+  letter-spacing: .03em; color: var(--fcg-text-secondary); }
+.review-link { flex: 0 0 auto; font-size: 12px;
   font-weight: 700; color: var(--fcg-accent); text-decoration: underline; }
 /* A locked clip stays watchable, but the tag form cannot be operated. */
 body.clip-locked #tagForm, body.clip-locked .stage-actions {

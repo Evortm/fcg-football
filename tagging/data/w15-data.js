@@ -242,14 +242,14 @@ window.FCG_W15 = {
         "2015-Wonaldo-吴纳多",
         "2015-Yiang-李奕昂"
       ],
-      "title": "U12-G / RSB · D2 · TO RATE",
+      "title": "U12-G / RSB · D2 · AVG 2.88",
       "status": "Shot 待评分",
-      "rating": "",
+      "rating": "2.88",
       "remark": "",
       "source_name": "U12-D2.mp4",
       "duration": 182.13,
       "size": 10045374,
-      "origin": "W15 A2 · THU 18:09 take · Shot 待评分 · TO RATE",
+      "origin": "W15 A2 · THU 18:09 take · Shot 待评分 · AVG 2.88",
       "focus": [
         "A2U12PA",
         "A2U12OB",
@@ -259,15 +259,15 @@ window.FCG_W15 = {
       "shotDay": "THU",
       "shotTime": "18:09",
       "idDay": "THU",
-      "phaseLabel": "D2 · TO RATE",
+      "phaseLabel": "D2 · AVG 2.88",
       "boardStatus": "Shot",
       "reviewKey": "U12|drill2",
-      "reviewAvg": null,
+      "reviewAvg": 2.88,
       "reviewScores": [
-        0,
-        0,
-        0,
-        0
+        2.5,
+        3.5,
+        2.5,
+        3
       ],
       "reviewRemark": "",
       "reviewTake": "9b28127906f8612d",
@@ -426,14 +426,14 @@ window.FCG_W15 = {
         "2016-Xiaobei-隆子毅",
         "2015-Yoyo-赵奕凯"
       ],
-      "title": "U11-G / JUV · D1 · TO RATE",
+      "title": "U11-G / JUV · D1 · AVG 3.50",
       "status": "Shot 待评分",
-      "rating": "",
+      "rating": "3.5",
       "remark": "",
       "source_name": "U11-D1.mp4",
       "duration": 186.1,
       "size": 18319871,
-      "origin": "W15 A2 · THU 17：40 take · Shot 待评分 · TO RATE",
+      "origin": "W15 A2 · THU 17：40 take · Shot 待评分 · AVG 3.50",
       "focus": [
         "A2U11PA",
         "A2U11OB",
@@ -443,19 +443,19 @@ window.FCG_W15 = {
       "shotDay": "THU",
       "shotTime": "17：40",
       "idDay": "THU",
-      "phaseLabel": "D1 · TO RATE",
+      "phaseLabel": "D1 · AVG 3.50",
       "boardStatus": "Shot",
       "reviewKey": "U11|drill1",
-      "reviewAvg": null,
+      "reviewAvg": 3.5,
       "reviewScores": [
-        0,
-        0,
-        0,
-        0
+        4,
+        3,
+        3.5,
+        3.5
       ],
       "reviewRemark": "",
       "reviewTake": "86030ea17423a17f",
-      "gate": "locked"
+      "gate": "open"
     },
     {
       "id": "VID-FCG-A2F-D2-U11G-TUE-01",
@@ -767,14 +767,14 @@ window.FCG_W15 = {
         "2017-Simon-张夏蒙",
         "2017-Zayn-王俊煜"
       ],
-      "title": "U10-G / GAL · D2 · TO RATE",
+      "title": "U10-G / GAL · D2 · AVG 3.50",
       "status": "Shot 待评分",
-      "rating": "",
+      "rating": "3.5",
       "remark": "",
       "source_name": "U10-D2.mp4",
       "duration": 187.5,
       "size": 8652109,
-      "origin": "W15 A2 · THU 18:00 take · Shot 待评分 · TO RATE",
+      "origin": "W15 A2 · THU 18:00 take · Shot 待评分 · AVG 3.50",
       "focus": [
         "A2U10PA",
         "A2U10OB",
@@ -784,19 +784,19 @@ window.FCG_W15 = {
       "shotDay": "THU",
       "shotTime": "18:00",
       "idDay": "THU",
-      "phaseLabel": "D2 · TO RATE",
+      "phaseLabel": "D2 · AVG 3.50",
       "boardStatus": "Shot",
       "reviewKey": "U10|drill2",
-      "reviewAvg": null,
+      "reviewAvg": 3.5,
       "reviewScores": [
-        0,
-        0,
-        0,
-        0
+        3.5,
+        3.5,
+        3.5,
+        3.5
       ],
       "reviewRemark": "",
       "reviewTake": "9b307b11552e0717",
-      "gate": "locked"
+      "gate": "open"
     },
     {
       "id": "VID-FCG-A2F-ACT-U09G-THU-01",
@@ -849,14 +849,14 @@ window.FCG_W15 = {
         "2018-Steven-莫云哲",
         "2017-Susie-詹家怡"
       ],
-      "title": "U09-G / BEN · ACT · TO RATE",
+      "title": "U09-G / BEN · ACT · AVG 3.50",
       "status": "Shot 待评分",
-      "rating": "",
+      "rating": "3.5",
       "remark": "",
       "source_name": "U9-ACT.mp4",
       "duration": 180.1,
       "size": 8293519,
-      "origin": "W15 A2 · THU 19:00 take · Shot 待评分 · TO RATE",
+      "origin": "W15 A2 · THU 19:00 take · Shot 待评分 · AVG 3.50",
       "focus": [
         "A2U9PA",
         "A2U9OB",
@@ -866,19 +866,19 @@ window.FCG_W15 = {
       "shotDay": "THU",
       "shotTime": "19:00",
       "idDay": "THU",
-      "phaseLabel": "ACT · TO RATE",
+      "phaseLabel": "ACT · AVG 3.50",
       "boardStatus": "Shot",
       "reviewKey": "U9|activation",
-      "reviewAvg": null,
+      "reviewAvg": 3.5,
       "reviewScores": [
-        0,
-        0,
-        0,
-        0
+        3,
+        4,
+        4,
+        3
       ],
       "reviewRemark": "",
       "reviewTake": "bbbfed7acc4e91c5",
-      "gate": "locked"
+      "gate": "open"
     },
     {
       "id": "VID-FCG-A2F-D1-U09G-TUE-01",
@@ -3366,7 +3366,7 @@ window.FCG_W15 = {
   "defaultClip": "VID-FCG-A2F-ACT-U12G-TUE-01",
   "gateThreshold": 3.0,
   "ratingsUrl": "https://fcg-w15-ratings.app.workbuddy.host/?sharecode=XL2NZY7V2G",
-  "reviewUpdatedAt": "2026-12-11T10:29:40+08:00",
+  "reviewUpdatedAt": "2026-12-11T12:13:12+08:00",
   "footageEpoch": "7803b2528399aff4"
 };
 (function () {

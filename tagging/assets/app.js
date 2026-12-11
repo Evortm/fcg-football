@@ -113,7 +113,6 @@
     clipNote: $("#clipNote"),
     reviewPanel: $("#reviewPanel"),
     reviewAvg: $("#reviewAvg"),
-    reviewScores: $("#reviewScores"),
     reviewRemark: $("#reviewRemark"),
     reviewHint: $("#reviewHint"),
     reviewLink: $("#reviewLink"),
@@ -1338,20 +1337,11 @@
     el.reviewPanel.hidden = false;
     el.reviewPanel.dataset.gate = locked ? "locked" : "open";
     el.reviewAvg.textContent = a == null ? "TO RATE" : "AVG " + a.toFixed(2);
-    var names = ["Organization", "Learning time", "Focus points", "Inspire & engage"];
-    var scores = V.reviewScores || [];
-    el.reviewScores.innerHTML = "";
-    names.forEach(function (name, i) {
-      var span = document.createElement("span");
-      span.textContent = name + " " + (scores[i] == null ? "—" : scores[i]);
-      el.reviewScores.appendChild(span);
-    });
     var remark = (V.reviewRemark || V.remark || "").trim();
     el.reviewRemark.textContent = remark;
     el.reviewRemark.hidden = !remark;
-    el.reviewHint.textContent = locked ? gateMessage(V)
-      : "TAGGING OPEN · " + (V.reviewTake ? "current take " + V.reviewTake + " · " : "") +
-        "rated on WATCH & RATE" + (DATA.reviewUpdatedAt ? " · " + DATA.reviewUpdatedAt.slice(0, 16).replace("T", " ") : "");
+    el.reviewHint.textContent = !locked ? "TAGGING OPEN"
+      : (a == null ? "TO RATE" : "LOCKED · AVG below " + gateThreshold().toFixed(1));
     el.reviewLink.hidden = !(locked && DATA.ratingsUrl);
     if (DATA.ratingsUrl) el.reviewLink.href = DATA.ratingsUrl;
     document.body.classList.toggle("clip-locked", locked);
