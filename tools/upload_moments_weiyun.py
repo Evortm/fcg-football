@@ -180,7 +180,12 @@ def main():
                 print("  NOTE: cloud copy still listed; uploading alongside it")
         if not found or stale:
             print("  uploading %s (%.1f MB)" % (name, size / 1048576))
-            u.upload_file(str(p), url, headers, pdir_key=dir_key)
+            # The Weiyun SDK uploads ONE 512 KB block per round and defaults to
+            # max_rounds=50 (~25 MB). A week compilation is often bigger, so
+            # scale the cap to the file (plus headroom for channel retries).
+            rounds = max(50, -(-size // (512 * 1024)) + 15)
+            u.upload_file(str(p), url, headers, pdir_key=dir_key,
+                          max_rounds=rounds)
             existing = list_files(u, url, headers, dir_key)
             found = existing.get(name)
             if not found:

@@ -1122,6 +1122,8 @@ def cmd_moments(cfg, week, args):
     repo -> stage readable filenames -> upload non-#drillbox clips to Weiyun ->
     write Weiyun share links into Tags S/T (and the folder link in U).
     #drillbox rows keep their website Drillbox link; they are not Track 3.
+    The builder gates team compilations to one build per week/team once the
+    team has more than 12 Track 3 player tags; new tags only add single clips.
     """
     w = resolve_week(cfg, week)
     # --team scopes the whole chain to one squad's tags (e.g. JUV/U11-G), so a
@@ -1143,6 +1145,16 @@ def cmd_moments(cfg, week, args):
         print("SCOPE --team %s | overview %s | tags %s | links %s"
               % (team, overview, tags_csv.name, links_path.name))
 
+    # Remember already-delivered compilation links before the uploader rewrites
+    # this file. A gate-skipped run stages NO new compilation, so without this
+    # merge column T would be cleared on the next link pass.
+    prev_links = {}
+    if links_path.exists():
+        try:
+            prev_links = json.loads(links_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            prev_links = {}
+
     if not getattr(args, "links_only", False):
         track3_root = Path(cfg.get("track3_root") or (REPO.parent / "track3-staging"))
         build = [sys.executable, str(REPO / "tools" / "build_tag_moments.py"),
@@ -1155,6 +1167,10 @@ def cmd_moments(cfg, week, args):
                  "--intro", str(args.intro)]
         if getattr(args, "keep_duplicates", False):
             build.append("--keep-duplicates")
+        if getattr(args, "force_compilation", False):
+            build.append("--force-compilation")
+        build += ["--min-compilation-tags",
+                  str(getattr(args, "min_compilation_tags", 13))]
         if args.dry_run:
             build.append("--dry-run")
         elif getattr(args, "stage_only", False):
@@ -1180,6 +1196,20 @@ def cmd_moments(cfg, week, args):
             up += ["--parent-dir-key", parent]
         print("UPLOAD %s -> Weiyun" % week)
         subprocess.run(up, check=True)
+        if prev_links:
+            fresh = json.loads(links_path.read_text(encoding="utf-8"))
+            merged_ov = dict(prev_links.get("overviews") or {})
+            merged_ov.update(fresh.get("overviews") or {})
+            if merged_ov:
+                fresh["overviews"] = merged_ov
+            if not fresh.get("overview") and prev_links.get("overview"):
+                fresh["overview"] = prev_links["overview"]
+            for k in ("dir_key", "parent_dir_key", "folder_share_url"):
+                if not fresh.get(k) and prev_links.get(k):
+                    fresh[k] = prev_links[k]
+            links_path.write_text(
+                json.dumps(fresh, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8")
 
     links = json.loads(links_path.read_text(encoding="utf-8"))
     if team:
@@ -1313,6 +1343,12 @@ def main():
                     help="moments: stage already-rendered clips for Weiyun")
     ap.add_argument("--compilation-only", action="store_true",
                     help="moments: rebuild the week compilation from rendered clips")
+    ap.add_argument("--force-compilation", action="store_true",
+                    help="moments: build/rebuild the week compilation even below "
+                         "the >12-tag gate or when one was already delivered")
+    ap.add_argument("--min-compilation-tags", type=int, default=13,
+                    help="moments: Track 3 player tags needed before a team "
+                         "compilation (default 13 = more than 12)")
     ap.add_argument("--keep-duplicates", action="store_true",
                     help="moments: keep one clip per tag even when windows are identical")
     ap.add_argument("--transition", type=float, default=0.70,

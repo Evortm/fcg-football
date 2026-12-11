@@ -1,6 +1,6 @@
 {
   "_comment": "Live W15/A2 ratings snapshot from fcg_training_reviews; refresh with tools/w15_gate_refresh.py.",
-  "updated_at": "2026-12-11T12:52:11+08:00",
+  "updated_at": "2026-12-11T23:16:35+08:00",
   "rows": [
     {
       "a": 3.5,
@@ -179,36 +179,36 @@
       ]
     },
     {
-      "a": null,
+      "a": 3,
       "k": "U15|activation",
       "r": "",
       "s": [
-        0,
-        0,
-        0,
-        0
+        3,
+        3,
+        3,
+        3
       ]
     },
     {
-      "a": null,
+      "a": 4,
       "k": "U15|drill1",
       "r": "",
       "s": [
-        0,
-        0,
-        0,
-        0
+        4,
+        4,
+        4,
+        4
       ]
     },
     {
-      "a": null,
+      "a": 3.25,
       "k": "U15|drill2",
       "r": "",
       "s": [
-        0,
-        0,
-        0,
-        0
+        3,
+        3.5,
+        3,
+        3.5
       ]
     },
     {

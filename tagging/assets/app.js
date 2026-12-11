@@ -162,6 +162,13 @@
     eventBody: $("#eventBody"),
     eventCount: $("#eventCount"),
     emptyState: $("#emptyState"),
+    repTally: $("#repTally"),
+    repCell: $("#repCell"),
+    repAttempts: $("#repAttempts"),
+    repSucceed: $("#repSucceed"),
+    repFail: $("#repFail"),
+    repUnscored: $("#repUnscored"),
+    repHint: $("#repHint"),
     filter: $("#filter"),
     verifyAll: $("#verifyAll"),
     clearTagsBtn: $("#clearTags"),
@@ -710,7 +717,20 @@
     var code = V && tl.clipSessions ? tl.clipSessions[V.id] : null;
     var session = code && tl.sessions ? tl.sessions[code] : null;
     if (!session || !session.players || !session.players.length) {
-      return { session: tl.session, players: tl.players || [] };
+      /* A take with no List session (e.g. Friday U15/MU): the weekfile has
+         no rows for that day. Fall back to the clip's own group from the club
+         roster, never to an unrelated default session. */
+      var grp0 = (V && V.group) || tl.group;
+      var ids = (V && Array.isArray(V.rosterIds)) ? V.rosterIds : [];
+      var fallback = [];
+      ids.forEach(function (id) {
+        var rp = rosterPlayer(id);
+        if (!rp) return;
+        fallback.push({ id: rp.id, nickname: rp.nickname, cn: rp.cn,
+                        year: rp.year, team: rp.team, group: rp.group,
+                        ratingsByFocus: {}, ratings: [] });
+      });
+      return { session: grp0 + " · club roster", players: fallback };
     }
     var group = (V && V.group) || tl.group;
     var players = session.keepsGuests
@@ -2252,6 +2272,81 @@
     });
   }
 
+  /* ------------------------------------------------------- live rep tally
+     Easy, 2026-12-11: ONE saved player tag = ONE repetition. A success needs
+     EVERY Assess focus point explicitly rated at >= REP_MIN_STAR (or
+     "Demonstrated"). "Cannot assess" / missing is UNSCORED, never a success.
+     A bare DRILLBOX row is a clip nomination: it sets the window but is not
+     a rep. This mirrors tools/tag_reps.py; nothing is inferred or invented. */
+  var REP_MIN_STAR = 3.0;
+
+  function repRuleState(raw) {
+    if (raw === undefined || raw === null) return "unscored";
+    var s = String(raw).trim().toLowerCase();
+    if (!s || s === "cannot assess" || s === "unknown") return "unscored";
+    if (s === "demonstrated") return "pass";
+    if (s === "needs improvement") return "fail";
+    var n = Number(raw);
+    if (!isFinite(n) || n < 1 || n > 5) return "unscored";
+    return n >= REP_MIN_STAR ? "pass" : "fail";
+  }
+
+  function repOutcome(ev, codes) {
+    var obs = ev.observations || {};
+    var states = codes.map(function (code) { return repRuleState(obs[code]); });
+    if (!states.length) return "unscored";
+    if (states.indexOf("fail") >= 0) return "fail";
+    if (states.indexOf("unscored") >= 0) return "unscored";
+    /* Optional only because tag rows have no lane column. If a coach DID
+       observe a lane infringement, it must not become a success. */
+    if (repRuleState(obs.stays_in_lane) === "fail") return "fail";
+    return "success";
+  }
+
+  function renderRepTally() {
+    if (!el.repTally) return;
+    var codes = focusCodes();
+    var all = eventsOfClip();
+    var nominations = all.filter(function (ev) {
+      return C.eventMode(ev) === "drillbox" && isFinite(ev.t_start) && isFinite(ev.t_end);
+    });
+    var wa = null, wb = null;
+    if (nominations.length) {
+      wa = Math.min.apply(null, nominations.map(function (e) { return e.t_start; }));
+      wb = Math.max.apply(null, nominations.map(function (e) { return e.t_end; }));
+    }
+    var n = { attempts: 0, succeed: 0, fail: 0, unscored: 0 };
+    var draft = 0, outside = 0, truncated = 0;
+    all.forEach(function (ev) {
+      if (C.eventMode(ev) === "drillbox") return;
+      if (wa !== null && !(ev.t_start >= wa && ev.t_start < wb)) { outside += 1; return; }
+      n.attempts += 1;
+      if (ev.confirmation !== "Confirmed") draft += 1;
+      if (wa !== null && ev.t_end > wb + 1e-6) { n.unscored += 1; truncated += 1; return; }
+      var out = repOutcome(ev, codes);
+      if (out === "success") n.succeed += 1;
+      else if (out === "fail") n.fail += 1;
+      else n.unscored += 1;
+    });
+
+    el.repCell.textContent = clipCell(V.id).cell;
+    el.repAttempts.textContent = String(n.attempts);
+    el.repSucceed.textContent = String(n.succeed);
+    el.repFail.textContent = String(n.fail);
+    el.repUnscored.textContent = String(n.unscored);
+
+    var hint = !n.attempts ? "Save a player tag to start counting."
+             : (!n.succeed && !n.fail ? "Rate the Assess focus points to get a count." : "");
+    var notes = [];
+    if (draft) notes.push(draft + " draft — click the status badge to confirm");
+    if (outside) notes.push(outside + " outside the Drillbox window");
+    if (truncated) notes.push(truncated + " cut off at the clip end");
+    el.repHint.textContent = hint + (notes.length ? (hint ? " · " : "") + notes.join(" · ") : "");
+    el.repTally.title = "One player tag = one rep. Success = all of ["
+      + codes.join(", ") + "] at " + REP_MIN_STAR
+      + " stars or higher. Cannot assess = not assessed. Drillbox rows are excluded.";
+  }
+
   function renderEvents() {
     var events = visibleEvents();
     el.eventBody.innerHTML = "";
@@ -2390,6 +2485,9 @@
     });
 
     renderStoreNote();
+    /* Additive: a missing week/drill context must never break the tags table. */
+    try { renderRepTally(); }
+    catch (err) { if (window.console) console.warn("rep tally skipped:", err); }
   }
 
   function renderStoreNote() {

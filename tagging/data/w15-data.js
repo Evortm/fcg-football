@@ -4,6 +4,291 @@ window.FCG_W15 = {
   "weekLabel": "W15 - A2",
   "clips": [
     {
+      "id": "VID-FCG-A2F-ACT-U15G-FRI-01",
+      "drill": "ACT",
+      "team": "U15-G",
+      "group": "MU",
+      "squad": {
+        "label": "U15-G / MU",
+        "teams": [
+          "U15-G"
+        ]
+      },
+      "session": "W15 A2 · FRI take",
+      "window": "FRI 19:23",
+      "file": "media/w15/W15-A2-ACT-U15-FRI.mp4",
+      "topic": "A2 — W15",
+      "prefix": "A2FU15GACTFRI",
+      "basis": "Clip position",
+      "combined": false,
+      "hash": "",
+      "file_id": "",
+      "file_remote": "",
+      "segments": [
+        {
+          "index": 1,
+          "file_start": 0,
+          "file_end": 172.73,
+          "source_start": null,
+          "clock": "",
+          "note": "Full recording; camera-clock mapping not verified"
+        }
+      ],
+      "rosterIds": [
+        "2012-Albert-刘浩明",
+        "2013-Bobby-王文晏",
+        "2013-Bowen-陈博文",
+        "2012-Charles-陈樵",
+        "2013-Dennis-代达霖",
+        "2013-Doudou-李明澈",
+        "2014-Felix-资镐丞",
+        "2013-Harley-施铭远",
+        "2013-Henry-丁亨瑞",
+        "2011-Jack-陈远捷",
+        "2011-James-李知行",
+        "2014-Justin-马翼飞",
+        "2012-Keeweon-蔡奇原",
+        "2012-Leo-李国熔",
+        "2011-Lightning-温宗易",
+        "2014-Lixu-李礼序",
+        "2012-Luke-姜权祐",
+        "2011-Michael-祝启民",
+        "2013-Michael-车启铭",
+        "2012-Percy-廖荣颢",
+        "2011-Peter-刘轩澈",
+        "2012-Potter-李昊泽",
+        "2013-Robin-林若冰",
+        "2012-Ryan-赖鹏飞",
+        "2011-Ryen-蒋泽睿",
+        "2012-Shawn-陈羿筱",
+        "2012-Silva-王朔",
+        "2013-Simba-李羽桦",
+        "2011-Stefan-王瑀凡",
+        "2013-Zoey-陈佐"
+      ],
+      "title": "U15-G / MU · ACT · AVG 3.00",
+      "status": "Shot 待评分",
+      "rating": "3.0",
+      "remark": "",
+      "source_name": "U15-ACT.mp4",
+      "duration": 172.73,
+      "size": 13637586,
+      "origin": "W15 A2 · FRI 19:23 take · Shot 待评分 · AVG 3.00",
+      "focus": [
+        "A2U12PA",
+        "A2U12OB",
+        "A2U12TW",
+        "A2U12AE"
+      ],
+      "focusAge": "U12",
+      "shotDay": "FRI",
+      "shotTime": "19:23",
+      "idDay": "FRI",
+      "phaseLabel": "ACT · AVG 3.00",
+      "boardStatus": "Shot",
+      "reviewKey": "U15|activation",
+      "reviewAvg": 3,
+      "reviewScores": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "reviewRemark": "",
+      "reviewTake": "bec287d2aa86303b",
+      "gate": "open"
+    },
+    {
+      "id": "VID-FCG-A2F-D1-U15G-FRI-01",
+      "drill": "D1",
+      "team": "U15-G",
+      "group": "MU",
+      "squad": {
+        "label": "U15-G / MU",
+        "teams": [
+          "U15-G"
+        ]
+      },
+      "session": "W15 A2 · FRI take",
+      "window": "FRI 19:34",
+      "file": "media/w15/W15-A2-D1-U15-FRI.mp4",
+      "topic": "A2 — W15",
+      "prefix": "A2FU15GD1FRI",
+      "basis": "Clip position",
+      "combined": false,
+      "hash": "",
+      "file_id": "",
+      "file_remote": "",
+      "segments": [
+        {
+          "index": 1,
+          "file_start": 0,
+          "file_end": 181.57,
+          "source_start": null,
+          "clock": "",
+          "note": "Full recording; camera-clock mapping not verified"
+        }
+      ],
+      "rosterIds": [
+        "2012-Albert-刘浩明",
+        "2013-Bobby-王文晏",
+        "2013-Bowen-陈博文",
+        "2012-Charles-陈樵",
+        "2013-Dennis-代达霖",
+        "2013-Doudou-李明澈",
+        "2014-Felix-资镐丞",
+        "2013-Harley-施铭远",
+        "2013-Henry-丁亨瑞",
+        "2011-Jack-陈远捷",
+        "2011-James-李知行",
+        "2014-Justin-马翼飞",
+        "2012-Keeweon-蔡奇原",
+        "2012-Leo-李国熔",
+        "2011-Lightning-温宗易",
+        "2014-Lixu-李礼序",
+        "2012-Luke-姜权祐",
+        "2011-Michael-祝启民",
+        "2013-Michael-车启铭",
+        "2012-Percy-廖荣颢",
+        "2011-Peter-刘轩澈",
+        "2012-Potter-李昊泽",
+        "2013-Robin-林若冰",
+        "2012-Ryan-赖鹏飞",
+        "2011-Ryen-蒋泽睿",
+        "2012-Shawn-陈羿筱",
+        "2012-Silva-王朔",
+        "2013-Simba-李羽桦",
+        "2011-Stefan-王瑀凡",
+        "2013-Zoey-陈佐"
+      ],
+      "title": "U15-G / MU · D1 · AVG 4.00",
+      "status": "Shot 待评分",
+      "rating": "4.0",
+      "remark": "",
+      "source_name": "U15-D1.mp4",
+      "duration": 181.57,
+      "size": 15474416,
+      "origin": "W15 A2 · FRI 19:34 take · Shot 待评分 · AVG 4.00",
+      "focus": [
+        "A2U12PA",
+        "A2U12OB",
+        "A2U12TW",
+        "A2U12AE"
+      ],
+      "focusAge": "U12",
+      "shotDay": "FRI",
+      "shotTime": "19:34",
+      "idDay": "FRI",
+      "phaseLabel": "D1 · AVG 4.00",
+      "boardStatus": "Shot",
+      "reviewKey": "U15|drill1",
+      "reviewAvg": 4,
+      "reviewScores": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "reviewRemark": "",
+      "reviewTake": "d2fcec1924f50f8a",
+      "gate": "open"
+    },
+    {
+      "id": "VID-FCG-A2F-D2-U15G-FRI-01",
+      "drill": "D2",
+      "team": "U15-G",
+      "group": "MU",
+      "squad": {
+        "label": "U15-G / MU",
+        "teams": [
+          "U15-G"
+        ]
+      },
+      "session": "W15 A2 · FRI take",
+      "window": "FRI 19:54",
+      "file": "media/w15/W15-A2-D2-U15-FRI.mp4",
+      "topic": "A2 — W15",
+      "prefix": "A2FU15GD2FRI",
+      "basis": "Clip position",
+      "combined": false,
+      "hash": "",
+      "file_id": "",
+      "file_remote": "",
+      "segments": [
+        {
+          "index": 1,
+          "file_start": 0,
+          "file_end": 177.93,
+          "source_start": null,
+          "clock": "",
+          "note": "Full recording; camera-clock mapping not verified"
+        }
+      ],
+      "rosterIds": [
+        "2012-Albert-刘浩明",
+        "2013-Bobby-王文晏",
+        "2013-Bowen-陈博文",
+        "2012-Charles-陈樵",
+        "2013-Dennis-代达霖",
+        "2013-Doudou-李明澈",
+        "2014-Felix-资镐丞",
+        "2013-Harley-施铭远",
+        "2013-Henry-丁亨瑞",
+        "2011-Jack-陈远捷",
+        "2011-James-李知行",
+        "2014-Justin-马翼飞",
+        "2012-Keeweon-蔡奇原",
+        "2012-Leo-李国熔",
+        "2011-Lightning-温宗易",
+        "2014-Lixu-李礼序",
+        "2012-Luke-姜权祐",
+        "2011-Michael-祝启民",
+        "2013-Michael-车启铭",
+        "2012-Percy-廖荣颢",
+        "2011-Peter-刘轩澈",
+        "2012-Potter-李昊泽",
+        "2013-Robin-林若冰",
+        "2012-Ryan-赖鹏飞",
+        "2011-Ryen-蒋泽睿",
+        "2012-Shawn-陈羿筱",
+        "2012-Silva-王朔",
+        "2013-Simba-李羽桦",
+        "2011-Stefan-王瑀凡",
+        "2013-Zoey-陈佐"
+      ],
+      "title": "U15-G / MU · D2 · AVG 3.25",
+      "status": "Shot 待评分",
+      "rating": "3.25",
+      "remark": "",
+      "source_name": "U15-D2.mp4",
+      "duration": 177.93,
+      "size": 11477474,
+      "origin": "W15 A2 · FRI 19:54 take · Shot 待评分 · AVG 3.25",
+      "focus": [
+        "A2U12PA",
+        "A2U12OB",
+        "A2U12TW",
+        "A2U12AE"
+      ],
+      "focusAge": "U12",
+      "shotDay": "FRI",
+      "shotTime": "19:54",
+      "idDay": "FRI",
+      "phaseLabel": "D2 · AVG 3.25",
+      "boardStatus": "Shot",
+      "reviewKey": "U15|drill2",
+      "reviewAvg": 3.25,
+      "reviewScores": [
+        3,
+        3.5,
+        3,
+        3.5
+      ],
+      "reviewRemark": "",
+      "reviewTake": "4df9230aaeb03129",
+      "gate": "open"
+    },
+    {
       "id": "VID-FCG-A2F-ACT-U12G-TUE-01",
       "drill": "ACT",
       "team": "U12-G",
@@ -431,13 +716,13 @@ window.FCG_W15 = {
         "2015-Yoyo-赵奕凯"
       ],
       "title": "U11-G / JUV · D1 · AVG 3.50",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.5",
-      "remark": "",
+      "remark": "Defenders do nothing",
       "source_name": "U11-D1.mp4",
       "duration": 186.1,
       "size": 18319871,
-      "origin": "W15 A2 · THU 17：40 take · Shot 待评分 · AVG 3.50",
+      "origin": "W15 A2 · THU 17：40 take · Pass 通过 · AVG 3.50",
       "focus": [
         "A2U11PA",
         "A2U11OB",
@@ -448,7 +733,7 @@ window.FCG_W15 = {
       "shotTime": "17：40",
       "idDay": "THU",
       "phaseLabel": "D1 · AVG 3.50",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U11|drill1",
       "reviewAvg": 3.5,
       "reviewScores": [
@@ -457,7 +742,7 @@ window.FCG_W15 = {
         3.5,
         3.5
       ],
-      "reviewRemark": "",
+      "reviewRemark": "Defenders do nothing",
       "reviewTake": "86030ea17423a17f",
       "gate": "open",
       "focusAge": "U11"
@@ -776,13 +1061,13 @@ window.FCG_W15 = {
         "2017-Zayn-王俊煜"
       ],
       "title": "U10-G / GAL · D2 · AVG 3.50",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.5",
-      "remark": "",
+      "remark": "Rotate players",
       "source_name": "U10-D2.mp4",
       "duration": 187.5,
       "size": 8652109,
-      "origin": "W15 A2 · THU 18:00 take · Shot 待评分 · AVG 3.50",
+      "origin": "W15 A2 · THU 18:00 take · Pass 通过 · AVG 3.50",
       "focus": [
         "A2U10PA",
         "A2U10OB",
@@ -793,7 +1078,7 @@ window.FCG_W15 = {
       "shotTime": "18:00",
       "idDay": "THU",
       "phaseLabel": "D2 · AVG 3.50",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U10|drill2",
       "reviewAvg": 3.5,
       "reviewScores": [
@@ -802,7 +1087,7 @@ window.FCG_W15 = {
         3.5,
         3.5
       ],
-      "reviewRemark": "",
+      "reviewRemark": "Rotate players",
       "reviewTake": "9b307b11552e0717",
       "gate": "open",
       "focusAge": "U10"
@@ -859,13 +1144,13 @@ window.FCG_W15 = {
         "2017-Susie-詹家怡"
       ],
       "title": "U09-G / BEN · ACT · AVG 3.50",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.5",
-      "remark": "",
+      "remark": "Organize 2 balls better",
       "source_name": "U9-ACT.mp4",
       "duration": 180.1,
       "size": 8293519,
-      "origin": "W15 A2 · THU 19:00 take · Shot 待评分 · AVG 3.50",
+      "origin": "W15 A2 · THU 19:00 take · Pass 通过 · AVG 3.50",
       "focus": [
         "A2U9PA",
         "A2U9OB",
@@ -876,7 +1161,7 @@ window.FCG_W15 = {
       "shotTime": "19:00",
       "idDay": "THU",
       "phaseLabel": "ACT · AVG 3.50",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U9|activation",
       "reviewAvg": 3.5,
       "reviewScores": [
@@ -885,7 +1170,7 @@ window.FCG_W15 = {
         4,
         3
       ],
-      "reviewRemark": "",
+      "reviewRemark": "Organize 2 balls better",
       "reviewTake": "bbbfed7acc4e91c5",
       "gate": "open",
       "focusAge": "U9"
@@ -1823,13 +2108,13 @@ window.FCG_W15 = {
         "2018-YI-金翊"
       ],
       "title": "U07-G / MC · ACT · AVG 3.38",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.38",
       "remark": "",
       "source_name": "U7-ACT.mp4",
       "duration": 179.61,
       "size": 8947407,
-      "origin": "W15 A2 · THU  take · Shot 待评分 · AVG 3.38",
+      "origin": "W15 A2 · THU  take · Pass 通过 · AVG 3.38",
       "focus": [
         "A2U7PA",
         "A2U7OB",
@@ -1840,7 +2125,7 @@ window.FCG_W15 = {
       "shotTime": "",
       "idDay": "MON",
       "phaseLabel": "ACT · AVG 3.38",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U7|activation",
       "reviewAvg": 3.38,
       "reviewScores": [
@@ -2484,13 +2769,13 @@ window.FCG_W15 = {
         "2018-Vincent-杨孝灿"
       ],
       "title": "U06-G / CEL · ACT · AVG 3.63",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.63",
       "remark": "",
       "source_name": "U6-ACT.mp4",
       "duration": 179.88,
       "size": 7574197,
-      "origin": "W15 A2 · THU  take · Shot 待评分 · AVG 3.63",
+      "origin": "W15 A2 · THU  take · Pass 通过 · AVG 3.63",
       "focus": [
         "A2U6PA",
         "A2U6OB",
@@ -2501,7 +2786,7 @@ window.FCG_W15 = {
       "shotTime": "",
       "idDay": "THU",
       "phaseLabel": "ACT · AVG 3.63",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U6|activation",
       "reviewAvg": 3.63,
       "reviewScores": [
@@ -2590,13 +2875,13 @@ window.FCG_W15 = {
         "2018-Vincent-杨孝灿"
       ],
       "title": "U06-G / CEL · D1 · AVG 3.88",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.88",
       "remark": "",
       "source_name": "U6-D1.mp4",
       "duration": 180.35,
       "size": 6410456,
-      "origin": "W15 A2 · THU  take · Shot 待评分 · AVG 3.88",
+      "origin": "W15 A2 · THU  take · Pass 通过 · AVG 3.88",
       "focus": [
         "A2U6PA",
         "A2U6OB",
@@ -2607,7 +2892,7 @@ window.FCG_W15 = {
       "shotTime": "",
       "idDay": "THU",
       "phaseLabel": "D1 · AVG 3.88",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U6|drill1",
       "reviewAvg": 3.88,
       "reviewScores": [
@@ -2696,13 +2981,13 @@ window.FCG_W15 = {
         "2018-Vincent-杨孝灿"
       ],
       "title": "U06-G / CEL · D2 · AVG 3.63",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.63",
       "remark": "",
       "source_name": "U6-D2.mp4",
       "duration": 179.71,
       "size": 6318168,
-      "origin": "W15 A2 · THU  take · Shot 待评分 · AVG 3.63",
+      "origin": "W15 A2 · THU  take · Pass 通过 · AVG 3.63",
       "focus": [
         "A2U6PA",
         "A2U6OB",
@@ -2713,7 +2998,7 @@ window.FCG_W15 = {
       "shotTime": "",
       "idDay": "THU",
       "phaseLabel": "D2 · AVG 3.63",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U6|drill2",
       "reviewAvg": 3.63,
       "reviewScores": [
@@ -2894,13 +3179,13 @@ window.FCG_W15 = {
         "2022-Yunsong-毛沄崧"
       ],
       "title": "U05-G / KS · ACT · AVG 3.50",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.5",
       "remark": "",
       "source_name": "U5-ACT.mp4",
       "duration": 180.15,
       "size": 7589034,
-      "origin": "W15 A2 · TUE  take · Shot 待评分 · AVG 3.50",
+      "origin": "W15 A2 · TUE  take · Pass 通过 · AVG 3.50",
       "focus": [
         "A2U5PA",
         "A2U5OB",
@@ -2911,7 +3196,7 @@ window.FCG_W15 = {
       "shotTime": "",
       "idDay": "TUE",
       "phaseLabel": "ACT · AVG 3.50",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U5|activation",
       "reviewAvg": 3.5,
       "reviewScores": [
@@ -2986,13 +3271,13 @@ window.FCG_W15 = {
         "2022-Yunsong-毛沄崧"
       ],
       "title": "U05-G / KS · D1 · AVG 3.13",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.13",
       "remark": "",
       "source_name": "U5-D1.mp4",
       "duration": 180.11,
       "size": 7123072,
-      "origin": "W15 A2 · TUE  take · Shot 待评分 · AVG 3.13",
+      "origin": "W15 A2 · TUE  take · Pass 通过 · AVG 3.13",
       "focus": [
         "A2U5PA",
         "A2U5OB",
@@ -3003,7 +3288,7 @@ window.FCG_W15 = {
       "shotTime": "",
       "idDay": "TUE",
       "phaseLabel": "D1 · AVG 3.13",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U5|drill1",
       "reviewAvg": 3.13,
       "reviewScores": [
@@ -3078,13 +3363,13 @@ window.FCG_W15 = {
         "2022-Yunsong-毛沄崧"
       ],
       "title": "U05-G / KS · D2 · AVG 3.13",
-      "status": "Shot 待评分",
+      "status": "Pass 通过",
       "rating": "3.13",
       "remark": "",
       "source_name": "U5-D2.mp4",
       "duration": 180.11,
       "size": 5865328,
-      "origin": "W15 A2 · TUE  take · Shot 待评分 · AVG 3.13",
+      "origin": "W15 A2 · TUE  take · Pass 通过 · AVG 3.13",
       "focus": [
         "A2U5PA",
         "A2U5OB",
@@ -3095,7 +3380,7 @@ window.FCG_W15 = {
       "shotTime": "",
       "idDay": "TUE",
       "phaseLabel": "D2 · AVG 3.13",
-      "boardStatus": "Shot",
+      "boardStatus": "Pass",
       "reviewKey": "U5|drill2",
       "reviewAvg": 3.13,
       "reviewScores": [
@@ -3402,8 +3687,8 @@ window.FCG_W15 = {
   "defaultClip": "VID-FCG-A2F-ACT-U12G-TUE-01",
   "gateThreshold": 3.0,
   "ratingsUrl": "https://fcg-w15-ratings.app.workbuddy.host/?sharecode=XL2NZY7V2G",
-  "reviewUpdatedAt": "2026-12-11T12:52:11+08:00",
-  "footageEpoch": "7803b2528399aff4"
+  "reviewUpdatedAt": "2026-12-11T23:16:35+08:00",
+  "footageEpoch": "3d65776350e1c648"
 };
 (function () {
   var week = "";
