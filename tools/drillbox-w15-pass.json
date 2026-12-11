@@ -14,5 +14,39 @@
     "review_route": "/review/a2/#/u6/activation",
     "video_key": "A2/U6/ACT",
     "focus": ["receiving", "agility-endurance"]
+  },
+  "U7:ACT": {
+    "team": "U07-G",
+    "phase": "ACT",
+    "drill": "Inside Turns and Open-Body Receiving",
+    "objective": "Control the ball through inside turns and receive with an open body, ready for the next action.",
+    "success": "Players keep the ball close through the turns, receive into the next action and pass accurately, using both feet.",
+    "status": "Shot · tagging clip VID-FCG-A2F-ACT-U07G-MON-01 · #drillbox tag 60.899-91.220 s",
+    "source": "W15-A2 review tool rev 1748 row a2-u7-activation (draft-1.local-5); fcg_tags cloud table W15/A2",
+    "source_file": "U7-ACT.mp4",
+    "tagging_clip": "VID-FCG-A2F-ACT-U07G-MON-01",
+    "tagging_file": "media/w15/W15-A2-ACT-U7-MON.mp4",
+    "tag_event": "EVT-A2FU07GACTMON-W15A2-0001",
+    "tag_window": [60.899, 91.22],
+    "review_route": "/review/a2/#/u7/activation",
+    "video_key": "A2/U7/ACT",
+    "focus": ["receiving", "agility-endurance"]
+  },
+  "U10:ACT": {
+    "team": "U10-G",
+    "phase": "ACT",
+    "drill": "Look, open and pass",
+    "objective": "Time your movement to receive with an open body, ready for the next pass.",
+    "success": "Players arrive on time and receive with an open body, taking their first touch towards the next pass.",
+    "status": "Shot · tagging clip VID-FCG-A2F-ACT-U10G-TUE-01 · #drillbox tag 69.737-102.234 s",
+    "source": "W15-A2 review tool rev 1748 row a2-u10-activation (draft-1.local-6); fcg_tags cloud table W15/A2",
+    "source_file": "U10-ACT.mp4",
+    "tagging_clip": "VID-FCG-A2F-ACT-U10G-TUE-01",
+    "tagging_file": "media/w15/W15-A2-ACT-U10-TUE.mp4",
+    "tag_event": "EVT-A2FU10GACTTUE-W15A2-0003",
+    "tag_window": [69.737, 102.234],
+    "review_route": "/review/a2/#/u10/activation",
+    "video_key": "A2/U10/ACT",
+    "focus": ["receiving", "agility-endurance"]
   }
 }

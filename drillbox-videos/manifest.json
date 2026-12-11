@@ -432,14 +432,54 @@
         "OBJECTIVE",
         "SUCCESS"
       ]
+    },
+    "A2/U10/ACT": {
+      "url": "/drillbox-videos/A2/U10/ACT/video.mp4?v=5ddaaa1b",
+      "seconds": 32.5,
+      "bytes": 4388062,
+      "source": "U10-ACT.mp4",
+      "start": 69.737,
+      "updated": "2026-12-11",
+      "tag": "EVT-A2FU10GACTTUE-W15A2-0003",
+      "tag_window": [
+        "69.737",
+        "102.234"
+      ],
+      "overlay": "cards",
+      "filming_date": "8 Dec 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
+    },
+    "A2/U7/ACT": {
+      "url": "/drillbox-videos/A2/U7/ACT/video.mp4?v=248bd394",
+      "seconds": 30.33,
+      "bytes": 4295620,
+      "source": "U7-ACT.mp4",
+      "start": 60.899,
+      "updated": "2026-12-11",
+      "tag": "EVT-A2FU07GACTMON-W15A2-0001",
+      "tag_window": [
+        "60.899",
+        "91.22"
+      ],
+      "overlay": "cards",
+      "filming_date": "10 Dec 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
     }
   },
   "weeks": [
     {
       "week": "W15",
       "topic": "A2",
-      "cells": 1,
-      "bytes": 2308270,
+      "cells": 3,
+      "bytes": 10991952,
       "updated": "2026-12-11"
     },
     {
@@ -464,5 +504,5 @@
       "updated": "2026-11-23"
     }
   ],
-  "updated": "2026-12-11T14:34:49"
+  "updated": "2026-12-11T15:08:31"
 }
