@@ -472,14 +472,34 @@
         "OBJECTIVE",
         "SUCCESS"
       ]
+    },
+    "A2/U5/ACT": {
+      "url": "/drillbox-videos/A2/U5/ACT/video.mp4?v=a935b18f",
+      "seconds": 33.9,
+      "bytes": 4281544,
+      "source": "U5-ACT.mp4",
+      "start": 1.376,
+      "updated": "2026-12-11",
+      "tag": "EVT-A2FU05GACTTUE-W15A2-0001",
+      "tag_window": [
+        "1.376",
+        "35.244"
+      ],
+      "overlay": "cards",
+      "filming_date": "10 Dec 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
     }
   },
   "weeks": [
     {
       "week": "W15",
       "topic": "A2",
-      "cells": 3,
-      "bytes": 10991952,
+      "cells": 4,
+      "bytes": 15273496,
       "updated": "2026-12-11"
     },
     {
@@ -504,5 +524,5 @@
       "updated": "2026-11-23"
     }
   ],
-  "updated": "2026-12-11T15:08:31"
+  "updated": "2026-12-11T15:29:54"
 }

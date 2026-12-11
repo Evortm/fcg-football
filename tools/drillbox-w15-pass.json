@@ -48,5 +48,23 @@
     "review_route": "/review/a2/#/u10/activation",
     "video_key": "A2/U10/ACT",
     "focus": ["receiving", "agility-endurance"]
+  },
+  "U5:ACT": {
+    "team": "U05-G",
+    "phase": "ACT",
+    "drill": "Inside Turn: Score and Collect",
+    "objective": "Change direction with an inside turn and finish accurately after dribbling.",
+    "success": "Players keep control through the inside turn and create a balanced, accurate finish.",
+    "status": "Shot 待评分 · AVG 3.50 · tagging clip VID-FCG-A2F-ACT-U05G-TUE-01 · #drillbox tag 1.376-35.244 s",
+    "source": "W15-A2 review tool rev 1748 row a2-u5-activation (draft-1.local-1); track1/w15-grid.js U5 ACT; fcg_tags cloud table W15/A2",
+    "take": "387fd00503639c66",
+    "source_file": "U5-ACT.mp4",
+    "tagging_clip": "VID-FCG-A2F-ACT-U05G-TUE-01",
+    "tagging_file": "media/w15/W15-A2-ACT-U5-TUE.mp4",
+    "tag_event": "EVT-A2FU05GACTTUE-W15A2-0001",
+    "tag_window": [1.376, 35.244],
+    "review_route": "/review/a2/#/u5/activation",
+    "video_key": "A2/U5/ACT",
+    "focus": ["agility-endurance"]
   }
 }
