@@ -111,6 +111,12 @@
     sourceNow: $("#sourceNow"),
     recLabel: $("#recLabel"),
     clipNote: $("#clipNote"),
+    reviewPanel: $("#reviewPanel"),
+    reviewAvg: $("#reviewAvg"),
+    reviewScores: $("#reviewScores"),
+    reviewRemark: $("#reviewRemark"),
+    reviewHint: $("#reviewHint"),
+    reviewLink: $("#reviewLink"),
     timeline: $("#timeline"),
     tlRegion: $("#tlRegion"),
     tlStart: $("#tlStart"),
@@ -1290,7 +1296,66 @@
     /* A clip can carry its own phase label (A7/W11 topics differ from D6/W10). */
     var phase = clip.phaseLabel || PHASE_LABEL[clip.drill] || clip.title;
     var tail = clip.window ? " · " + clip.window : "";
+    if (DATA.gateThreshold != null) {
+      tail += isLocked(clip) ? " · LOCKED" : " · TAGGING OPEN";
+    }
     return phase + tail;
+  }
+
+  /* ---------------------------------------------- W15 live review gate (Easy)
+     Only weeks built with `fcg_week_flow.py data --gate` carry gateThreshold.
+     Older weeks (W11/W13/W14) keep working exactly as before. The live average
+     of the four WATCH & RATE scores decides: below the threshold (or after a
+     REDO erased the scores) the clip is visible but cannot be tagged. */
+  function gateThreshold() {
+    return typeof DATA.gateThreshold === "number" ? DATA.gateThreshold : null;
+  }
+  function avgOf(clip) {
+    return (clip && typeof clip.reviewAvg === "number") ? clip.reviewAvg : null;
+  }
+  function isLocked(clip) {
+    var th = gateThreshold();
+    if (th == null) return false;                 /* ungated week */
+    if (clip && clip.gate === "open") return false;
+    var a = avgOf(clip);
+    return a == null || a < th;
+  }
+  function gateMessage(clip) {
+    if (!isLocked(clip)) return "";
+    var a = avgOf(clip);
+    if (a == null) return "TO RATE · new or retaken take. Rate it on WATCH & RATE before tagging.";
+    return "LOCKED · AVG " + a.toFixed(2) + " is below " + gateThreshold().toFixed(1) +
+           ". Re-plan this drill; tagging opens once the take is rated at " +
+           gateThreshold().toFixed(1) + " or higher.";
+  }
+  function renderReviewPanel() {
+    if (!el.reviewPanel || gateThreshold() == null) {
+      if (el.reviewPanel) el.reviewPanel.hidden = true;
+      document.body.classList.remove("clip-locked");
+      return;
+    }
+    var locked = isLocked(V), a = avgOf(V);
+    el.reviewPanel.hidden = false;
+    el.reviewPanel.dataset.gate = locked ? "locked" : "open";
+    el.reviewAvg.textContent = a == null ? "TO RATE" : "AVG " + a.toFixed(2);
+    var names = ["Organization", "Learning time", "Focus points", "Inspire & engage"];
+    var scores = V.reviewScores || [];
+    el.reviewScores.innerHTML = "";
+    names.forEach(function (name, i) {
+      var span = document.createElement("span");
+      span.textContent = name + " " + (scores[i] == null ? "—" : scores[i]);
+      el.reviewScores.appendChild(span);
+    });
+    var remark = (V.reviewRemark || V.remark || "").trim();
+    el.reviewRemark.textContent = remark;
+    el.reviewRemark.hidden = !remark;
+    el.reviewHint.textContent = locked ? gateMessage(V)
+      : "TAGGING OPEN · " + (V.reviewTake ? "current take " + V.reviewTake + " · " : "") +
+        "rated on WATCH & RATE" + (DATA.reviewUpdatedAt ? " · " + DATA.reviewUpdatedAt.slice(0, 16).replace("T", " ") : "");
+    el.reviewLink.hidden = !(locked && DATA.ratingsUrl);
+    if (DATA.ratingsUrl) el.reviewLink.href = DATA.ratingsUrl;
+    document.body.classList.toggle("clip-locked", locked);
+    if (locked) showError(gateMessage(V)); else showError("");
   }
 
   function initClipSelect() {
@@ -1352,6 +1417,7 @@
     updateClock();
     setPlayIcon();
     saveStore();
+    renderReviewPanel();
     toast("Switched to " + clip.title + " — " + clip.id, "good");
   }
 
@@ -1466,6 +1532,7 @@
 
   /* ------------------------------------------------------------ markers */
   function setStartAtPlayhead() {
+    if (isLocked(V)) { toast(gateMessage(V), "bad"); return; }
     var t = clipNow();
     state.start = C.round3(t);
     if (state.end !== null && state.end <= state.start + 0.04) state.end = null;
@@ -1473,6 +1540,7 @@
   }
 
   function setEndAtPlayhead() {
+    if (isLocked(V)) { toast(gateMessage(V), "bad"); return; }
     var t = clipNow();
     if (state.start === null) {
       toast("Set a start marker first.", "bad");
@@ -1971,6 +2039,7 @@
     renderTeamlistSelection();
     el.deleteBtn.hidden = true;
     el.eventBody.querySelectorAll("tr.editing").forEach(function (tr) { tr.classList.remove("editing"); });
+    renderReviewPanel();   /* keep the lock message after applyMode() clears errors */
   }
 
   function loadEventIntoForm(ev) {
@@ -2031,6 +2100,7 @@
   }
 
   function saveEvent() {
+    if (isLocked(V)) { showError(gateMessage(V)); toast(gateMessage(V), "bad"); return false; }
     var drillbox = state.mode === "drillbox";
     /* Remember this before resetForm() wipes the selection: an off-list tag is
        still a normal 18-column row, just with no List attendance behind it. */
@@ -2112,6 +2182,7 @@
      points. Save the current tag, keep exactly the same start/end markers and
      open a fresh form for the next player. No schema, export or storage change. */
   function saveAndSameTime() {
+    if (isLocked(V)) { toast(gateMessage(V), "bad"); return; }
     if (state.mode === "drillbox") {
       toast("Same time is for tagging several players on one repetition. · 同一时段用于给同一回合的多名球员打标签", "bad");
       return;
@@ -2846,6 +2917,7 @@
     updateCommentCount();
     updateClock();
     setPlayIcon();
+    renderReviewPanel();
   }
 
   function step(delta) {

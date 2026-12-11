@@ -228,8 +228,8 @@ def rejected(rows):
 # --------------------------------------------------------------------------
 # data: tagging app dataset
 # --------------------------------------------------------------------------
-def load_existing_data(week):
-    p = TAG_DATA / ("%s-data.js" % week.lower())
+def load_existing_data(week, path=None):
+    p = Path(path) if path else TAG_DATA / ("%s-data.js" % week.lower())
     if not p.exists():
         return None, {}
     t = p.read_text(encoding="utf-8")
@@ -415,6 +415,45 @@ def find_source(cfg, w, stem, drill, day):
     return None
 
 
+"""W15 footage + live-review gate (Easy, 2026-12-11).
+
+A REDO erases the four WATCH & RATE scores, so the live average is the single
+source of truth for "may coaches tag this take?". Every take present in the
+footage grid enters the tagging dataset; the clip is LOCKED until the average
+of the four scores reaches GATE_THRESHOLD. Board status is informational only
+(a retake can be `Shot` on the board yet already rated above the threshold).
+Clip identity stays pinned to (team, drill) - rule 8 - so a retake never
+orphans tags already saved on a coach's device.
+"""
+GATE_THRESHOLD = 3.0
+GATE_RATINGS_URL = "https://fcg-w15-ratings.app.workbuddy.host/?sharecode=XL2NZY7V2G"
+GATE_PART = {"ACT": "activation", "D1": "drill1", "D2": "drill2", "D3": "drill3"}
+
+
+def load_review(week, override=""):
+    p = Path(override) if override else TOOLS_DATA / ("%s-review-db.json" % week.lower())
+    if not p.exists():
+        raise RuntimeError("Live ratings snapshot missing: %s" % p)
+    obj = json.loads(p.read_text(encoding="utf-8"))
+    rows = obj["rows"] if isinstance(obj, dict) else obj
+    return ({r["k"]: r for r in rows},
+            obj.get("updated_at", "") if isinstance(obj, dict) else "")
+
+
+def load_footage(week):
+    """(stem, drill) -> grid team, from the published WATCH & RATE footage grid."""
+    p = REPO / "track1" / ("%s-grid.js" % week.lower())
+    if not p.exists():
+        raise RuntimeError("Footage grid missing: %s" % p)
+    t = p.read_text(encoding="utf-8")
+    obj, _ = json.JSONDecoder().raw_decode(t[t.index("=") + 1:].lstrip())
+    out = {}
+    for ph, part in obj.get("parts", {}).items():
+        for c in part.get("teams", []):
+            out[(c.get("stem") or c["key"], ph)] = c
+    return out, obj.get("footageEpoch", "")
+
+
 def cmd_data(cfg, week, args):
     w = resolve_week(cfg, week)
     if not w.get("topic"):
@@ -467,14 +506,36 @@ def cmd_data(cfg, week, args):
     ff = ffmpeg_exe()
 
     teams = cfg["teams"]
+    gate_mode = bool(getattr(args, "gate", False))
+    review, review_updated, footage, footage_epoch = {}, "", {}, ""
+    if gate_mode:
+        review, review_updated = load_review(week, getattr(args, "review", ""))
+        footage, footage_epoch = load_footage(week)
+        # A plain `data` refresh drops clips whose board row is no longer
+        # Pass. Their pinned (team, drill) identity lives in the .bak, so a
+        # later retake can reappear without orphaning tags on coaches' devices.
+        _, bak = load_existing_data(week, TAG_DATA / ("%s-data.js.bak" % week.lower()))
+        for c in bak.values():
+            prev_by_key.setdefault((c.get("team"), c.get("drill")), c)
+            templates.setdefault(c["id"], c)
     clips, skipped, encoded = [], [], []
     for b, d in iter_board(rows):
-        if d["status"] != PASS:
+        if not gate_mode and d["status"] != PASS:
             continue
         tm = teams.get(b["team"])
         if not tm:
             skipped.append((b["team"], d["drill"], "no team mapping"))
             continue
+        gate_info, rk, rv = None, "", {}
+        if gate_mode:
+            if d["status"] == REDO:
+                continue
+            gate_info = footage.get((tm["stem"], d["drill"]))
+            if not gate_info or not gate_info.get("hasVideo"):
+                skipped.append((b["team"], d["drill"], "no footage"))
+                continue
+            rk = gate_info["key"] + "|" + GATE_PART[d["drill"]]
+            rv = review.get(rk, {})
         src = find_source(cfg, w, tm["stem"], d["drill"], d["day"])
         if not src:
             skipped.append((b["team"], d["drill"], "no raw take"))
@@ -598,6 +659,35 @@ def cmd_data(cfg, week, args):
                         else "%s %s · %s take" % (week, w["topic"], real_day)),
             "phaseLabel": "%s · PASS · %s" % (d["drill"], real_day),
         })
+        if gate_mode:
+            avg = rv.get("a")
+            is_open = avg is not None and float(avg) >= GATE_THRESHOLD
+            # The live WATCH & RATE remark wins. Board feedback is only shown
+            # for a rated, passed take - a retake's old remark belongs to the
+            # erased take and must never be presented as current feedback.
+            live_remark = str(rv.get("r") or "").strip()
+            board_remark = (b["remarks"].get(d["drill"], "") if
+                            (d["status"] == PASS and is_open) else "")
+            remark = live_remark or board_remark.replace("—", "").strip()
+            label = ("AVG %.2f" % float(avg)) if avg is not None else "TO RATE"
+            status = {"Pass": "Pass 通过", "Shot": "Shot 待评分"}.get(
+                d["status"], "Footage 有片段")
+            c.update({
+                "boardStatus": d["status"] or "—",
+                "reviewKey": rk,
+                "reviewAvg": avg,
+                "reviewScores": rv.get("s") or [0, 0, 0, 0],
+                "reviewRemark": remark,
+                "reviewTake": gate_info.get("take") or "",
+                "gate": "open" if is_open else "locked",
+                "rating": str(round(float(avg), 2)) if avg is not None else "",
+                "remark": remark,
+                "status": status,
+                "title": "%s / %s · %s · %s" % (b["team"], c["group"], d["drill"], label),
+                "phaseLabel": "%s · %s" % (d["drill"], label),
+                "origin": "%s %s · %s %s take · %s · %s" % (
+                    week, w["topic"], real_day, real_time, status, label),
+            })
         if c.get("segments"):
             c["segments"][0]["file_end"] = dur
         clips.append(c)
@@ -605,6 +695,16 @@ def cmd_data(cfg, week, args):
     print("PASS rows: %d | clips: %d | encoded: %d | skipped: %s" %
           (sum(1 for _, d in iter_board(rows) if d["status"] == PASS),
            len(clips), len(encoded), skipped))
+    if gate_mode:
+        print("GATE: %d open / %d locked (avg >= %.1f) | review %s" %
+              (sum(1 for c in clips if c["gate"] == "open"),
+               sum(1 for c in clips if c["gate"] == "locked"),
+               GATE_THRESHOLD, review_updated or "unknown"))
+        for c in clips:
+            if c["gate"] == "locked":
+                print("  locked %-6s %-3s %s | %s" %
+                      (c["team"], c["drill"], c["reviewKey"],
+                       c["reviewRemark"] or "TO RATE"))
     if args.dry_run:
         for n in encoded:
             print("  re-encode", n)
@@ -621,6 +721,19 @@ def cmd_data(cfg, week, args):
         "source": "%s %s takes - 540p H.264/AAC tagging copies" % (week, w["topic"]),
         "defaultClip": (old or {}).get("defaultClip") or (clips[0]["id"] if clips else ""),
     }
+    if gate_mode:
+        payload.update({
+            "gateThreshold": GATE_THRESHOLD,
+            "ratingsUrl": GATE_RATINGS_URL,
+            "reviewUpdatedAt": review_updated,
+            "footageEpoch": footage_epoch,
+        })
+        # Do not strand a coach on a locked default clip after a refresh.
+        if any(c["gate"] == "open" for c in clips):
+            cur = payload["defaultClip"]
+            hit = [c for c in clips if c["id"] == cur]
+            if not hit or hit[0]["gate"] == "locked":
+                payload["defaultClip"] = [c for c in clips if c["gate"] == "open"][0]["id"]
     body = json.dumps(payload, ensure_ascii=False, indent=2)
     body = body.replace('"@@ROSTER@@"', "window.PILOT.roster")
     loader = ("(function () {\n"
@@ -1208,6 +1321,12 @@ def main():
     ap.add_argument("--compact-name", help="report: override the compact tab name")
     ap.add_argument("--set-default", action="store_true",
                     help="make this week the tagging app default")
+    ap.add_argument("--gate", action="store_true",
+                    help="data: footage-gated W15 mode - every take in the "
+                         "footage grid enters tagging; the live review average "
+                         "locks/unlocks it (avg >= 3.0)")
+    ap.add_argument("--review", default="",
+                    help="data --gate: path to the live ratings snapshot JSON")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     if args.week not in cfg["weeks"]:

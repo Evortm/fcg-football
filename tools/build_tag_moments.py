@@ -321,21 +321,15 @@ def _crest():
 # Track 3 feedback caption (Easy, 2026-11-27)
 #
 # Top left    : standalone FCG crest + compact dark-forest panel, lime rule,
-#               player name (bold) and topic/team/REAL SHOOT DATE (soft).
-#               No Wnn week code and no training block: parents need to see
-#               when the footage was actually filmed.
-# Bottom left : the VERBATIM focus-point sentence from the week workbook FP
-#               tab (wNN-focus.json, the same strings as the tagging website's
-#               focusLibrary) for every ASSESSED point, aligned with the top
-#               panel. Status only chooses the mark: lime check = Demonstrated,
-#               orange exclamation = Needs improvement. Never paraphrase or
-#               put the FP text into the past tense - the clip must read
-#               identically to the file. Cannot assess is omitted. Exactly ONE
-#               mark per focus point, even when its sentence wraps to two or
-#               more lines. A coach comment is appended only when present (tag
-#               comment, or a per-event override in wNN-feedback.json). No
-#               heading, no timecodes, no clip/event IDs. If there is nothing
-#               to say, the whole lower panel is omitted.
+#               player name (bold) and topic / team / REAL SHOOT DATE.
+#               No Wnn week code anywhere on the clip (Easy, 2026-12-10).
+# Bottom left : coach comment only. Per-player star scores are Excel-only and
+#               are never drawn on a clip. Legacy observations still render
+#               their verbatim focus sentences with a check / exclamation mark.
+# NO DRILL TEXT (Easy, 2026-12-10): a personal tag is a moment about that
+#               player, not necessarily an example of the drill's Objective,
+#               Success or Assess points. The 3-line drill cue belongs on the
+#               CapCut grid screens and the tagging UI, never on these clips.
 # --------------------------------------------------------------------------
 PANEL_BG = (6, 40, 43, 214)
 PANEL_RULE = (144, 191, 29, 255)
@@ -344,6 +338,30 @@ SOFT_WHITE = (219, 231, 232, 238)
 FOCUS_SECTION = {"PA": "passing", "OB": "without-ball-out",
                  "TW": "teamwork", "AE": "agility-endurance"}
 OBS_RE = re.compile(r"U(\d+)(PA|OB|TW|AE)\s*=\s*([^;]+)", re.I)
+# A2/W15 star scores are Excel-only (Easy, 2026-12-10). The tagging app still
+# writes them into `observations`, but they are NEVER drawn on a tag clip.
+DRILL_TEXT_PATH = REPO / "tools" / "data" / "a2-drill-text.json"
+_DRILL_TEXT_CACHE = None
+# Personal tag clips carry NO drill text. Kept as a switch so a future
+# "coaching example" render can opt back in without rewriting the captions.
+TAG_CLIP_DRILL_TEXT = False
+
+
+def drill_text_data():
+    global _DRILL_TEXT_CACHE
+    if _DRILL_TEXT_CACHE is None:
+        _DRILL_TEXT_CACHE = (json.loads(DRILL_TEXT_PATH.read_text(encoding="utf-8"))
+                             if DRILL_TEXT_PATH.exists() else {})
+    return _DRILL_TEXT_CACHE
+
+
+def drill_cell(tag):
+    """The published Drillbox cell for this tag (topic / age / phase)."""
+    d = drill_text_data()
+    if not d or (tag.get("topic") or "").upper() != d.get("topic"):
+        return None
+    return (d.get("ages", {}).get(tag.get("age"), {}).get("phases", {})
+             .get(tag.get("phase")))
 CREST_ASSET = REPO / "tools" / "overlays" / "FCG-crest.png"
 
 
@@ -430,6 +448,48 @@ def clip_date(clip, week):
     return "%d %s %d" % (d.day, d.strftime("%B"), d.year)
 
 
+def source_date(source_root, source_name):
+    """Last-resort REAL shoot date: mtime of the CURRENT take (a hardlink keeps
+    the camera file's timestamp). Never guessed from the pinned -MON- ID slug."""
+    try:
+        p = Path(source_root) / str(source_name or "")
+        if p.exists():
+            return dt.date.fromtimestamp(p.stat().st_mtime).isoformat()
+    except OSError:
+        pass
+    return ""
+
+
+def plate_meta(*parts):
+    """Meta line for the name plate: date instead of a Wnn week code."""
+    out = []
+    for p in parts:
+        p = clean_text(p)
+        if not p:
+            continue
+        p = re.sub(r"\s*[—–-]\s*W\d+\b.*$", "", p).strip()   # "A2 — W15 ..." -> "A2"
+        p = re.sub(r"(?:^|[\s·|])*W\d+\b", "", p, flags=re.I)  # "A2 · W15" -> "A2"
+        p = re.sub(r"[\s·|]{2,}", " · ", p).strip(" ·|-")
+        if p:
+            out.append(p)
+    return " · ".join(out)
+
+
+def fit_one_line(d, text, fnt, max_w):
+    """Abbreviate with an ellipsis only when the sentence cannot fit."""
+    text = clean_text(text)
+    if d.textlength(text, font=fnt) <= max_w:
+        return text
+    out = ""
+    for word in text.split():
+        trial = (out + " " + word).strip()
+        if d.textlength(trial + "…", font=fnt) <= max_w:
+            out = trial
+        else:
+            break
+    return (out + "…").strip() or "…"
+
+
 def focus_lib(week):
     p = REPO / "tools" / "data" / ("%s-focus.json" % week.lower())
     return json.loads(p.read_text(encoding="utf-8")).get("focus", {}) if p.exists() else {}
@@ -482,6 +542,8 @@ def feedback_lines(tag, week):
                     or fallback_sentence(age, code, kind, focus))
         if sentence:
             out.append({"kind": kind, "text": clean_text(sentence)})
+    # 1-5 star scores live in the weekfile / Excel only; they are never drawn
+    # on a personal tag clip, and no drill text is burned in either.
     return out
 
 
@@ -603,9 +665,8 @@ def make_group_caption(tags, clip, week, path):
     d = ImageDraw.Draw(im)
     names = [clean_text(t.get("player") or "Unknown player") for t in tags]
     shoot_date = clip_date(clip, week)
-    meta = " · ".join(p for p in (clip.get("topic", ""), tags[0].get("team", ""),
-                                  shoot_date) if p)
-    meta += " · %d PLAYERS" % len(tags)
+    meta = plate_meta(clip.get("topic"), tags[0].get("team"),
+                      "%d PLAYERS" % len(tags), shoot_date)
 
     LEFT, TOP, CREST_H, PANEL_Y = 56, 46, 150, 48
     crest = crest_asset()
@@ -642,8 +703,40 @@ def make_group_caption(tags, clip, week, path):
         y += 48
     d.text((tx, PANEL_Y + panel_h - 52), meta, font=f_meta, fill=SOFT_WHITE)
 
+    if TAG_CLIP_DRILL_TEXT:
+        draw_success_line(d, im, tags[0])
     return draw_feedback_blocks(d, im, group_feedback_blocks(tags, week),
                                 px, path)
+
+
+def draw_success_line(d, im, tag):
+    """ONE compact line at the very top: SUCCESS + the drillbox success text.
+
+    Currently OFF (TAG_CLIP_DRILL_TEXT = False): a personal tag is not always
+    an example of the drill's Success criterion (Easy, 2026-12-10). Weeks or
+    topics without a matching published cell draw nothing in any case.
+    """
+    cell = drill_cell(tag)
+    if not cell:
+        return
+    label = "SUCCESS · "
+    max_w = W - 200
+    size = 14
+    for size in (26, 24, 22, 20, 18, 16, 14):
+        f_lab, f_body = latin(size, True), latin(size)
+        if (d.textlength(label, font=f_lab)
+                + d.textlength(cell["success"], font=f_body)) <= max_w:
+            break
+    f_lab, f_body = latin(size, True), latin(size)
+    label_w = d.textlength(label, font=f_lab)
+    body = fit_one_line(d, cell["success"], f_body, max_w - label_w)
+    total = label_w + d.textlength(body, font=f_body)
+    x, y_top, h = (W - total) / 2, 6, 40
+    d.rounded_rectangle([x - 22, y_top, x + total + 22, y_top + h],
+                        radius=12, fill=PANEL_BG)
+    ty = y_top + (h - size) / 2 - 2
+    d.text((x, ty), label, font=f_lab, fill=LIME)
+    d.text((x + label_w, ty), body, font=f_body, fill=WHITE)
 
 
 def make_feedback_caption(tag, clip, week, path):
@@ -652,8 +745,7 @@ def make_feedback_caption(tag, clip, week, path):
     d = ImageDraw.Draw(im)
     name = tag.get("player") or "Unknown player"
     shoot_date = clip_date(clip, week)
-    meta = " · ".join(p for p in (clip.get("topic", ""), tag.get("team", ""),
-                                  shoot_date) if p)
+    meta = plate_meta(clip.get("topic"), tag.get("team"), shoot_date)
 
     # --- top left: crest next to a compact dark-forest panel ---------------
     f_name, f_meta = bold_cjk(42), latin(24)
@@ -673,6 +765,10 @@ def make_feedback_caption(tag, clip, week, path):
                 fill=PANEL_RULE)
     d.text((tx, PANEL_Y + 20), name, font=f_name, fill=WHITE)
     d.text((tx, PANEL_Y + 82), meta, font=f_meta, fill=SOFT_WHITE)
+
+    # --- top centre: optional Success line (off by default) ----------------
+    if TAG_CLIP_DRILL_TEXT:
+        draw_success_line(d, im, tag)
 
     # --- bottom left: feedback only ---------------------------------------
     blocks = [dict(line) for line in feedback_lines(tag, week)]
@@ -708,15 +804,16 @@ def make_moment_caption(tag, clip, week, path):
         d.rectangle([0, 842, W, H], fill=(6, 40, 43, 214))
         d.rectangle([46, 872, 53, 1028], fill=LIME)
 
+    shoot = clip_date(clip, week) or "—"
     title = "%s · %s   |   %s   |   %s   |   %s" % (
-        week, clip.get("topic", ""), tag["team"],
+        shoot, clip.get("topic", ""), tag["team"],
         PHASE_LABEL.get(tag["phase"], tag["phase"]), tag["player"])
     l1, f1, _ = fit_text(d, title, title_w, 1, 34 if plated else 40, 20)
     d.text((x1, top1), l1[0] if l1 else title, font=f1, fill=WHITE)
 
     if plated:
-        meta = "2026-F  ·  %s  ·  %s  ·  %s → %s" % (
-            week, tag["reviewer"] or "—", tag["t_start"], tag["t_end"])
+        meta = "2026-F  ·  %s  ·  %s → %s" % (
+            tag["reviewer"] or "—", tag["t_start"], tag["t_end"])
         l2, f2, _ = fit_text(d, meta, title_w, 1, 23, 16)
         d.text((x1, top2), l2[0] if l2 else meta, font=f2, fill=MUTED)
         d.text((x2, label_y), "COACH COMMENT", font=cjk_font(21), fill=LIME)
@@ -982,9 +1079,11 @@ def build_compilation(team, tags, out_dir, week, topic, crf, tmpdir,
         clip_path = out_dir / ("GROUP-%s.mp4"
                                % hashlib.sha1(key.encode("utf-8")).hexdigest()[:12])
         caption = Path(tmpdir) / ("comp-group-%02d.png" % i)
-        clip = dict(dataset[g["video_id"]], topic=topic)
-        make_group_caption(items, clip, week, caption)
         src_name = first.get("source") or dataset[g["video_id"]]["source_name"]
+        clip = dict(dataset[g["video_id"]], topic=topic)
+        if not clip.get("date"):
+            clip["date"] = source_date(source_root, src_name)
+        make_group_caption(items, clip, week, caption)
         src = Path(source_root) / src_name
         if not src.exists():
             raise RuntimeError("CURRENT is missing source take: %s" % src)
@@ -1218,7 +1317,10 @@ def main():
             caption = Path(tmp.name) / ("caption-%02d.png" % i)
             # Full clip metadata lets the caption resolve the real shoot date;
             # topic stays the short code for both caption styles.
-            caption_fn(t, dict(dataset[t["video_id"]], topic=topic), wk, caption)
+            clip_meta = dict(dataset[t["video_id"]], topic=topic)
+            if not clip_meta.get("date"):
+                clip_meta["date"] = source_date(source_root, t["source"])
+            caption_fn(t, clip_meta, wk, caption)
             src = source_root / t["source"]
             print("  [%2d/%d] %-42s %6.2fs  %s" % (
                 i, len(tags), t["event_id"], t["seconds"], t["player"]))
