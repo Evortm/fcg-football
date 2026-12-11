@@ -1,0 +1,51 @@
+/* Rep review panel - approved U7-D1 rep cycle, additive to the tagging app. */
+.rr{margin:0 0 12px;border:1px solid var(--fcg-line-subtle);border-radius:10px;
+    background:var(--fcg-surface);overflow:hidden}
+.rr[hidden]{display:none}
+.rr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:9px 12px;border-bottom:1px solid var(--fcg-line-subtle);
+    background:var(--fcg-surface-raised)}
+.rr-head h3{margin:0;font-size:13px;font-weight:600;color:var(--fcg-text)}
+.rr-badge{font:600 10px/1 var(--fcg-mono);letter-spacing:.6px;padding:4px 7px;
+    border-radius:5px;background:var(--fcg-status-good-surface);
+    color:var(--fcg-status-good);border:1px solid var(--fcg-status-good-line)}
+.rr-badge.warn{background:var(--fcg-status-warn-surface);
+    color:var(--fcg-status-warn);border-color:var(--fcg-status-warn-line)}
+.rr-meta{font:11px/1.4 var(--fcg-mono);color:var(--fcg-text-muted)}
+.rr-spacer{flex:1}
+.rr-btn{font:500 11px/1 var(--fcg-font);color:var(--fcg-accent-ink);
+    background:var(--fcg-accent);border:0;border-radius:6px;padding:6px 10px;cursor:pointer}
+.rr-btn.ghost{background:transparent;color:var(--fcg-text-secondary);
+    border:1px solid var(--fcg-border)}
+.rr-body{max-height:330px;overflow:auto;padding:0 12px 10px}
+.rr-tabs{display:flex;gap:6px;padding:8px 0}
+.rr-tab{font:500 11px/1 var(--fcg-font);padding:6px 10px;border-radius:6px;
+    border:1px solid var(--fcg-border);background:transparent;
+    color:var(--fcg-text-secondary);cursor:pointer}
+.rr-tab.on{background:var(--fcg-accent);color:var(--fcg-accent-ink);
+    border-color:var(--fcg-accent)}
+.rr-table{width:100%;border-collapse:collapse;font-size:11px;
+    color:var(--fcg-text-secondary)}
+.rr-table th{text-align:left;font-weight:500;color:var(--fcg-text-muted);
+    padding:5px 6px;border-bottom:1px solid var(--fcg-line-subtle);
+    position:sticky;top:0;background:var(--fcg-surface)}
+.rr-table td{padding:4px 6px;border-bottom:1px solid var(--fcg-line-subtle);
+    vertical-align:middle}
+.rr-table tr.active{background:var(--fcg-hover)}
+.rr-sw{display:inline-block;width:13px;height:13px;border-radius:3px;
+    border:1px solid rgba(255,255,255,.45);vertical-align:middle;margin-right:6px}
+.rr-num{font:600 11px/1 var(--fcg-mono);color:var(--fcg-text)}
+.rr-time{font:11px/1 var(--fcg-mono);color:var(--fcg-text-muted);white-space:nowrap}
+.rr-out{font:10px/1 var(--fcg-mono);color:var(--fcg-status-neutral)}
+.rr-out.ok{color:var(--fcg-status-good)}
+.rr-out.unclear{color:var(--fcg-status-warn)}
+.rr-play,.rr-sel{font:500 10px/1 var(--fcg-font);border-radius:5px;cursor:pointer}
+.rr-play{border:1px solid var(--fcg-border);background:transparent;
+    color:var(--fcg-accent);padding:5px 7px}
+.rr-sel{border:1px solid var(--fcg-border);background:var(--fcg-card);
+    color:var(--fcg-text);padding:4px 5px;min-width:92px}
+.rr-obs{font-size:10px;color:var(--fcg-text-muted);line-height:1.35;max-width:330px}
+.rr-foot{padding:7px 12px;border-top:1px solid var(--fcg-line-subtle);
+    font:10px/1.5 var(--fcg-mono);color:var(--fcg-text-muted)}
+.rr-msg{color:var(--fcg-accent)}
+@media(max-width:760px){.rr-obs{display:none}.rr-body{max-height:260px}}
