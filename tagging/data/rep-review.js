@@ -10,7 +10,37 @@ window.FCG_REP_REVIEW = {
   "cut_s": 170,
   "time_base": "source_start_seconds",
   "revision_key": "fec02b39049446f06a6fc1be640a147cce4fb199",
+  "render_sha1": "e656c0a97ebefa4f72454455d371ffad15f796a1",
   "review_status": "approved",
+  "import_status": "proposed",
+  "import_contract": {
+    "training_id": "W15-A2",
+    "training_row": {
+      "week": "W15",
+      "topic": "A2",
+      "team_key": "U7",
+      "part": "drill1"
+    },
+    "training_table": "fcg_training_reviews",
+    "training_conflict_key": "week,topic,team_key,part",
+    "drill_id": "D1",
+    "part": "drill1",
+    "video_id": "VID-FCG-A2F-D1-U07G-MON-01",
+    "cycle_id": "U7-W15-D1-01",
+    "revision": "r2",
+    "ledger_key": "fec02b39049446f06a6fc1be640a147cce4fb199",
+    "render_sha1": "e656c0a97ebefa4f72454455d371ffad15f796a1",
+    "unique_key": "video_id + cycle_id + rep_id",
+    "mode": "upsert (no duplicate rows on reimport)",
+    "color": "visual identifier only - never a join key, never a score",
+    "corrections": {
+      "store": "RepCheck tab (44NOQP) in W15-2026Fall (DCHuMnKdCccm), 16-column mirror CSV",
+      "fields": "coach_outcome (+ optional player_id, reviewer, note) - no timecodes",
+      "local_cache": "fcg.repcheck.v1.U7-W15-D1-01 in /tagging; 'Copy checks' exports the same 16-column CSV",
+      "audit": "reps_to_cards.py writes corrections[] into U7-W15-D1-01-tally.json; gate stays closed until Easy approves",
+      "approval_write": "approved_outcome + approved_by=Easy + approved_at, only after explicit approval"
+    }
+  },
   "approval_owner": "Easy",
   "approval_executor": "WorkBuddy",
   "correction_proposers": [
@@ -21,7 +51,22 @@ window.FCG_REP_REVIEW = {
     "attempts": 13,
     "succeed": 11,
     "fail": 0,
-    "unscored": 2
+    "unscored": 2,
+    "proposed": {
+      "attempts": 13,
+      "success": 11,
+      "fail": 0,
+      "unclear": 2,
+      "incomplete": 0
+    },
+    "approved": {
+      "attempts": 0,
+      "success": 0,
+      "fail": 0,
+      "unclear": 0,
+      "incomplete": 0
+    },
+    "pending_approval": 13
   },
   "gaps_checked": false,
   "gate_open": false,
@@ -40,131 +85,157 @@ window.FCG_REP_REVIEW = {
   "reps": [
     {
       "id": "1",
+      "key": "U7-W15-D1-01:1",
       "rgb": "#00853F",
       "name": "Groen",
       "start": 0.0,
       "end": 8.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "Zoekt ruimte aan de verre kant en dribbelt vooruit na de aanname."
     },
     {
       "id": "2",
+      "key": "U7-W15-D1-01:2",
       "rgb": "#FFFFFF",
       "name": "Wit",
       "start": 10.0,
       "end": 20.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "Ontvangt aan de verre kant en vindt de meelopende speler aan de nabije kant."
     },
     {
       "id": "3",
+      "key": "U7-W15-D1-01:3",
       "rgb": "#1754FF",
       "name": "Blue",
       "start": 23.0,
       "end": 27.0,
       "proposed": "Unclear",
+      "approved": null,
       "coach": "",
       "observation": "Het tijdvak toont vooral het duel bij het doel en de overgang naar de volgende opbouw. Aanname en vervolg van de middenvelder niet betrouwbaar te koppelen."
     },
     {
       "id": "4",
+      "key": "U7-W15-D1-01:4",
       "rgb": "#FF7900",
       "name": "Oranje",
       "start": 34.0,
       "end": 42.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "De middenvelder neemt aan en gaat vooruit langs de verre kant terwijl Rood druk zet."
     },
     {
       "id": "5",
+      "key": "U7-W15-D1-01:5",
       "rgb": "#FFE500",
       "name": "Geel",
       "start": 47.0,
       "end": 55.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "De middenvelder gaat vooruit na de aanname. Rond 0:54 volgt een schot richting het verste minidoel."
     },
     {
       "id": "6",
+      "key": "U7-W15-D1-01:6",
       "rgb": "#E8192C",
       "name": "Rood",
       "start": 57.0,
       "end": 68.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "Na de aanname onder druk bereikt de bal de aansluitende speler aan de nabije kant die vooruit gaat."
     },
     {
       "id": "7",
+      "key": "U7-W15-D1-01:7",
       "rgb": "#868D96",
       "name": "Grey",
       "start": 74.0,
       "end": 81.0,
       "proposed": "Unclear",
+      "approved": null,
       "coach": "",
       "observation": "Er ligt een tweede bal in beeld. Het vervolg van de ontvangen speelbal is niet betrouwbaar vast te stellen."
     },
     {
       "id": "8",
+      "key": "U7-W15-D1-01:8",
       "rgb": "#A6E600",
       "name": "Lime",
       "start": 87.0,
       "end": 93.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "De ontvanger brengt de bal vooruit langs de verre kant terwijl Rood meeloopt."
     },
     {
       "id": "9",
+      "key": "U7-W15-D1-01:9",
       "rgb": "#89D5FF",
       "name": "Babyblue",
       "start": 99.0,
       "end": 106.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "De ontvanger neemt vooruit mee onder druk en bereikt de rechterkant."
     },
     {
       "id": "10",
+      "key": "U7-W15-D1-01:10",
       "rgb": "#952DE0",
       "name": "Paars",
       "start": 115.0,
       "end": 121.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "De middenvelder loopt in de passlijn en neemt de bal mee richting het verste minidoel."
     },
     {
       "id": "11",
+      "key": "U7-W15-D1-01:11",
       "rgb": "#FF69AF",
       "name": "Roze",
       "start": 125.0,
       "end": 135.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "De middenvelder neemt aan en dribbelt in de richting van het verste minidoel terwijl Rood naast hem komt."
     },
     {
       "id": "12",
+      "key": "U7-W15-D1-01:12",
       "rgb": "#00C7BA",
       "name": "Turquoise",
       "start": 137.0,
       "end": 149.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "De ontvanger komt onder druk en bereikt met de bal de aansluitende speler aan de nabije kant."
     },
     {
       "id": "13",
+      "key": "U7-W15-D1-01:13",
       "rgb": "#A66439",
       "name": "Bruin",
       "start": 153.0,
       "end": 162.0,
       "proposed": "Success",
+      "approved": null,
       "coach": "",
       "observation": "De middenvelder ontvangt en betrekt de aansluitende speler die aan de nabije kant verdergaat."
     }
@@ -250,5 +321,5 @@ window.FCG_REP_REVIEW = {
     }
   ],
   "tagging_clip": "media/w15/W15-A2-D1-U7-MON.mp4",
-  "note": "Rep windows are source-start seconds and align with the tagging clip timeline. Colors identify reps; they carry no score meaning. Coach outcomes are PROPOSALS until the approval owner signs off."
+  "note": "Rep windows are source-start seconds and align with the tagging clip timeline. Colors identify reps; they carry no score meaning. Coach outcomes are PROPOSALS until the approval owner signs off. Proposed and approved counts are kept separate; Unclear/Incomplete never count as Fail."
 };
