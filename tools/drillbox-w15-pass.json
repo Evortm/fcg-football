@@ -1,0 +1,18 @@
+{
+  "U6:ACT": {
+    "team": "U06-G",
+    "phase": "ACT",
+    "drill": "Inside Turn and Pass Back",
+    "objective": "Keep control through an inside turn and pass accurately to the next player.",
+    "success": "Players keep the ball close through the turn and pass so their partner can continue forward.",
+    "status": "Shot 待评分 · AVG 3.63 · tagging gate OPEN",
+    "source": "W15-A2 review tool rev 1748 row a2-u6-activation; track1/w15-grid.js U6 ACT; tools/data/a2-drill-text.json U6.ACT",
+    "take": "affcb8cbf1b8e061",
+    "source_file": "U6-ACT.mp4",
+    "tagging_clip": "VID-FCG-A2F-ACT-U06G-THU-01",
+    "tagging_file": "media/w15/W15-A2-ACT-U6-THU.mp4",
+    "review_route": "/review/a2/#/u6/activation",
+    "video_key": "A2/U6/ACT",
+    "focus": ["receiving", "agility-endurance"]
+  }
+}

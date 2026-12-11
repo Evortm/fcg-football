@@ -1,0 +1,40 @@
+{
+  "_status": "RESOLVED — A2/U6/ACT was rendered and registered in drillbox-videos/manifest.json on 11 Dec 2026. This file is the provenance record, not a second manifest entry.",
+  "cell": "A2/U6/ACT",
+  "week": "W15",
+  "topic": "A2",
+  "age": "U6",
+  "phase": "ACT",
+  "route": "/review/a2/#/u6/activation",
+  "entry": {
+    "url": "/drillbox-videos/A2/U6/ACT/video.mp4?v=490af16f",
+    "seconds": 30.33,
+    "bytes": 2308270,
+    "source": "U6-ACT.mp4",
+    "start": 60.899,
+    "updated": "2026-12-11",
+    "overlay": "cards",
+    "filming_date": "10 Dec 2026",
+    "card_switch_at": 8.0,
+    "card_labels": ["OBJECTIVE", "SUCCESS"],
+    "take": "affcb8cbf1b8e061",
+    "tagging_clip": "VID-FCG-A2F-ACT-U06G-THU-01"
+  },
+  "window_provenance": {
+    "note": "The numeric window was taken from a #drillbox tag made on a DIFFERENT clip and applied to the U6 take at Easy's explicit direction. It is not a U6 tag, so no tag/tag_window field was written into the live manifest.",
+    "source_tag": "EVT-A2FU07GACTMON-W15A2-0001",
+    "source_tag_clip": "VID-FCG-A2F-ACT-U07G-MON-01",
+    "source_tag_age": "U7",
+    "source_tag_window": [60.899, 91.22],
+    "applied_to": "U6-ACT.mp4 (179.88 s)",
+    "u7_tagging_clip_duration": 179.61
+  },
+  "week_record": {
+    "week": "W15",
+    "topic": "A2",
+    "cells": 1,
+    "bytes": 2308270,
+    "updated": "2026-12-11"
+  },
+  "built_by": "python tools/build_drillbox.py --topic A2 --week W15 --only U6:ACT --start 60.899 --seconds 30.321 --cells-map tools/drillbox-w15-pass.json --overlay cards --height 1080"
+}

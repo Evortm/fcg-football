@@ -417,9 +417,31 @@
         "OBJECTIVE",
         "SUCCESS"
       ]
+    },
+    "A2/U6/ACT": {
+      "url": "/drillbox-videos/A2/U6/ACT/video.mp4?v=490af16f",
+      "seconds": 30.33,
+      "bytes": 2308270,
+      "source": "U6-ACT.mp4",
+      "start": 60.899,
+      "updated": "2026-12-11",
+      "overlay": "cards",
+      "filming_date": "10 Dec 2026",
+      "card_switch_at": 8.0,
+      "card_labels": [
+        "OBJECTIVE",
+        "SUCCESS"
+      ]
     }
   },
   "weeks": [
+    {
+      "week": "W15",
+      "topic": "A2",
+      "cells": 1,
+      "bytes": 2308270,
+      "updated": "2026-12-11"
+    },
     {
       "week": "W14",
       "topic": "A1",
@@ -442,5 +464,5 @@
       "updated": "2026-11-23"
     }
   ],
-  "updated": "2026-12-03T13:24:18"
+  "updated": "2026-12-11T14:34:49"
 }
