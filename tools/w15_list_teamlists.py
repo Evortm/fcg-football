@@ -72,10 +72,21 @@ def cell_rows(sheet_id, r0, r1, c0, c1):
     return rows
 
 
+def list_row_count():
+    """The List tab grows every session; a fixed 1000-row window silently
+    dropped the newest sign-ups (Easy, 2026-12-11: "namelist per team is not
+    updated anymore"). Read the live row count instead of guessing."""
+    for s in F.sheets(FILE_ID):
+        if s.get("sheet_id") == LIST_SHEET:
+            return max(1, int(s.get("row_count") or 1))
+    return 1000
+
+
 def read_list():
     rows = {}
-    for r0 in range(0, 1000, 200):
-        rows.update(cell_rows(LIST_SHEET, r0, r0 + 199, 0, 13))
+    last = list_row_count() - 1
+    for r0 in range(0, last + 1, 200):
+        rows.update(cell_rows(LIST_SHEET, r0, min(r0 + 199, last), 0, 13))
     return rows
 
 
