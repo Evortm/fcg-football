@@ -492,13 +492,6 @@
         "OBJECTIVE",
         "SUCCESS"
       ]
-    },
-    "A8/U8/ACT": {
-      "url": "/drillbox-videos/A8/U8/ACT/video.mp4?v=5ddaaa1b",
-      "seconds": 32.5,
-      "bytes": 4388062,
-      "source": "vervanging.mp4",
-      "updated": "2026-12-11"
     }
   },
   "weeks": [
@@ -531,5 +524,5 @@
       "updated": "2026-11-23"
     }
   ],
-  "updated": "2026-12-11T17:46:57"
+  "updated": "2026-12-11T15:29:54"
 }
