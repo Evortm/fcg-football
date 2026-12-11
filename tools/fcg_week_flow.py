@@ -646,6 +646,10 @@ def cmd_data(cfg, week, args):
             "origin": "%s %s · %s %s take · Pass · %s" % (
                 week, w["topic"], real_day, real_time, rating or "—"),
             "focus": fl,
+            # Objective age of this team on the Video board (U11-W -> U10).
+            # The tagging app uses it to pick the per-age/per-drill FP options
+            # from drill-text.js instead of one fixed teamlist cell.
+            "focusAge": focus_age,
             # id / prefix / file stay on the pinned day so existing tags and
             # links survive. shotDay/shotTime are the real shoot moment; never
             # parse the ID to learn the day.

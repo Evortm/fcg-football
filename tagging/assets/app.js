@@ -671,8 +671,9 @@
 
   /* ------------------------------------------------------------ focus points */
   /* The published Drillbox "Coach & assess" page is the source of truth.
-     Only its `observations` (Focus points · Assess) are rateable: U6 A2
-     Activation has exactly two, so the other two weekly FPs are never shown. */
+     Only the current clip's `focus` (Focus points · Assess) are rateable;
+     the set depends on the drill AND the objective age, so it changes on
+     every clip switch (e.g. U11/D2 has four, U6/ACT has two). */
   function contextParam() {
     try { return String(new URLSearchParams(location.search).get("ctx") || "").toLowerCase(); }
     catch (err) { return ""; }
@@ -682,11 +683,16 @@
     if (!DRILL_TEXT || !TEAMLIST) return null;
     var p = contextParam();
     if (WEEK_ID !== TEAMLIST.week && p !== "a2-u6-act" && p !== "w15") return null;
-    var age = DRILL_TEXT.ages[TEAMLIST.age];
-    var cell = age && age.phases ? age.phases[TEAMLIST.phase] : null;
+    /* Focus point options differ per drill AND per objective age (Easy,
+       2026-12-11): U11/D2 has four assessable FPs, U6/ACT only two. Resolve
+       the Drillbox cell from the ACTIVE clip, never the static teamlist cell. */
+    var ageKey = (V && V.focusAge) || TEAMLIST.age;
+    var phase = (V && V.drill) || TEAMLIST.phase;
+    var age = DRILL_TEXT.ages[ageKey];
+    var cell = age && age.phases ? age.phases[phase] : null;
     if (!cell) return null;
-    return { cell: cell, week: TEAMLIST.week, age: TEAMLIST.age,
-             phase: TEAMLIST.phase, topic: DRILL_TEXT.topic,
+    return { cell: cell, week: TEAMLIST.week, age: ageKey,
+             phase: phase, topic: DRILL_TEXT.topic,
              revision: DRILL_TEXT.revision, teamlist: TEAMLIST };
   }
 
@@ -959,9 +965,9 @@
     }));
 
   /* The W15 Weeklijst / List sheet was delivered with four FP columns. Only
-     the two under "Focus points · Assess" are rateable for this drill; the
-     others are shown as a greyed-out OUT column instead of disappearing, so
-     the tagging list still mirrors the delivered sheet. */
+     the FPs under the current drill's "Focus points · Assess" are rateable;
+     the others are shown as a greyed-out OUT column instead of disappearing,
+     so the tagging list still mirrors the delivered sheet. */
   var FP_SHORT = {
     "receiving": "REC", "insights-in": "INS", "social": "SOC",
     "agility-endurance": "AGI", "passing": "PAS", "finishing": "FIN",
@@ -1398,6 +1404,8 @@
 
     buildObsRows();
     renderChipLegend();
+    renderDrillContext(); /* Objective / Success + FP options for THIS clip */
+    applyCtxLayout();
     initMeta();
     initTicks();
     initCutMarks();

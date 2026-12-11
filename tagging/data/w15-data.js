@@ -91,7 +91,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "f2b520c2b63e455e",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U12"
     },
     {
       "id": "VID-FCG-A2F-D1-U12G-TUE-01",
@@ -181,7 +182,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "c27a880304ef42fe",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U12"
     },
     {
       "id": "VID-FCG-A2F-D2-U12G-THU-01",
@@ -271,7 +273,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "9b28127906f8612d",
-      "gate": "locked"
+      "gate": "locked",
+      "focusAge": "U12"
     },
     {
       "id": "VID-FCG-A2F-ACT-U11G-TUE-01",
@@ -363,7 +366,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "1b0ed85c62fc99c6",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U11"
     },
     {
       "id": "VID-FCG-A2F-D1-U11G-THU-01",
@@ -455,7 +459,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "86030ea17423a17f",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U11"
     },
     {
       "id": "VID-FCG-A2F-D2-U11G-TUE-01",
@@ -547,7 +552,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "bd53d9a474005f89",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U11"
     },
     {
       "id": "VID-FCG-A2F-ACT-U10G-TUE-01",
@@ -630,7 +636,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "ff85d463647cf066",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U10"
     },
     {
       "id": "VID-FCG-A2F-D1-U10G-TUE-01",
@@ -713,7 +720,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "0353b7244b6e4dd3",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U10"
     },
     {
       "id": "VID-FCG-A2F-D2-U10G-THU-01",
@@ -796,7 +804,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "9b307b11552e0717",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U10"
     },
     {
       "id": "VID-FCG-A2F-ACT-U09G-THU-01",
@@ -878,7 +887,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "bbbfed7acc4e91c5",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U9"
     },
     {
       "id": "VID-FCG-A2F-D1-U09G-TUE-01",
@@ -960,7 +970,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "c7b8871ce843bccc",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U9"
     },
     {
       "id": "VID-FCG-A2F-D2-U09G-TUE-01",
@@ -1042,7 +1053,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "49ba995218e9f5df",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U9"
     },
     {
       "id": "VID-FCG-A2F-ACT-U10W-TUE-01",
@@ -1122,7 +1134,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "02f1ffdc479a6e53",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U10"
     },
     {
       "id": "VID-FCG-A2F-D1-U10W-TUE-01",
@@ -1202,7 +1215,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "5ac375c03e7240f6",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U10"
     },
     {
       "id": "VID-FCG-A2F-D2-U10W-TUE-01",
@@ -1282,7 +1296,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "1cb35534e7931dc2",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U10"
     },
     {
       "id": "VID-FCG-A2F-ACT-U08W-TUE-01",
@@ -1359,7 +1374,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "0cacc476f23240be",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U8"
     },
     {
       "id": "VID-FCG-A2F-D1-U08W-TUE-01",
@@ -1436,7 +1452,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "0ec5967b1f2d5462",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U8"
     },
     {
       "id": "VID-FCG-A2F-D2-U08W-TUE-01",
@@ -1513,7 +1530,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "249e30881956f6de",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U8"
     },
     {
       "id": "VID-FCG-A2F-ACT-U08G-TUE-01",
@@ -1588,7 +1606,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "timing of receiving the ball needs to be improved",
       "reviewTake": "ca7e8521d9d49309",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U8"
     },
     {
       "id": "VID-FCG-A2F-D1-U08G-TUE-01",
@@ -1663,7 +1682,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "da90452ef1b86b2c",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U8"
     },
     {
       "id": "VID-FCG-A2F-D2-U08G-TUE-01",
@@ -1738,7 +1758,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "9817f90a9d435bda",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U8"
     },
     {
       "id": "VID-FCG-A2F-ACT-U07G-MON-01",
@@ -1830,7 +1851,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "5e6b8f4eb7086c69",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U7"
     },
     {
       "id": "VID-FCG-A2F-D1-U07G-MON-01",
@@ -1922,7 +1944,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "bdd0bc483eb2a4ec",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U7"
     },
     {
       "id": "VID-FCG-A2F-D2-U07G-MON-01",
@@ -2014,7 +2037,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "2ba8a9cb291c1722",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U7"
     },
     {
       "id": "VID-FCG-A2F-D3-U07G-MON-01",
@@ -2106,7 +2130,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "43e9eaf0ac24aa73",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U7"
     },
     {
       "id": "VID-FCG-A2F-ACT-U06B-TUE-01",
@@ -2197,7 +2222,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "691acef9fd838e4c",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U6"
     },
     {
       "id": "VID-FCG-A2F-D1-U06B-TUE-01",
@@ -2288,7 +2314,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "102afa8fc946d14e",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U6"
     },
     {
       "id": "VID-FCG-A2F-D2-U06B-TUE-01",
@@ -2379,7 +2406,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "17189a3d2f51c0b9",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U6"
     },
     {
       "id": "VID-FCG-A2F-ACT-U06G-THU-01",
@@ -2484,7 +2512,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "affcb8cbf1b8e061",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U6"
     },
     {
       "id": "VID-FCG-A2F-D1-U06G-THU-01",
@@ -2589,7 +2618,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "aaf8c631bd98955a",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U6"
     },
     {
       "id": "VID-FCG-A2F-D2-U06G-THU-01",
@@ -2694,7 +2724,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "ef86af672483c055",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U6"
     },
     {
       "id": "VID-FCG-A2F-D3-U06G-THU-01",
@@ -2799,7 +2830,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "cc904373ca96460a",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U6"
     },
     {
       "id": "VID-FCG-A2F-ACT-U05G-TUE-01",
@@ -2890,7 +2922,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "387fd00503639c66",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U5"
     },
     {
       "id": "VID-FCG-A2F-D1-U05G-TUE-01",
@@ -2981,7 +3014,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "54f57923defaff2f",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U5"
     },
     {
       "id": "VID-FCG-A2F-D2-U05G-TUE-01",
@@ -3072,7 +3106,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "87cd64f42a1a3acf",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U5"
     },
     {
       "id": "VID-FCG-A2F-D3-U05G-TUE-01",
@@ -3163,7 +3198,8 @@ window.FCG_W15 = {
       ],
       "reviewRemark": "",
       "reviewTake": "c2c1a9633a93fa0a",
-      "gate": "open"
+      "gate": "open",
+      "focusAge": "U5"
     }
   ],
   "roster": window.PILOT.roster,
@@ -3366,7 +3402,7 @@ window.FCG_W15 = {
   "defaultClip": "VID-FCG-A2F-ACT-U12G-TUE-01",
   "gateThreshold": 3.0,
   "ratingsUrl": "https://fcg-w15-ratings.app.workbuddy.host/?sharecode=XL2NZY7V2G",
-  "reviewUpdatedAt": "2026-12-11T12:13:12+08:00",
+  "reviewUpdatedAt": "2026-12-11T12:52:11+08:00",
   "footageEpoch": "7803b2528399aff4"
 };
 (function () {
