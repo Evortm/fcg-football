@@ -1103,6 +1103,31 @@ body.ctx-mode .tl-top .stage-actions { margin-top: 6px; }
   background: var(--fcg-action-orange-hover); border-color: var(--fcg-action-orange-hover);
 }
 body[data-tag-mode="drillbox"] .stage-actions .same-time { display: none; }
+/* Laptop / desktop: these two are the commit actions, so they must be easy
+   to see and hit. mobile.css already gives the phone 44-46 px buttons, but
+   the compact W15 stack shrank them to 26 px on wide screens. Keep the
+   Chinese subtitle hidden here so the row stays one line. Clear keeps its
+   secondary styling, only matching the row height. */
+@media (min-width: 701px) {
+  body.ctx-mode .stage-actions { gap: 6px; margin-top: 9px; }
+  body.ctx-mode .stage-actions #clearForm { min-height: 36px; padding: 3px 8px; }
+  body.ctx-mode .stage-actions #saveBtn,
+  body.ctx-mode .stage-actions .same-time {
+    min-height: 36px; padding: 7px 12px;
+    font-size: 13px; font-weight: 700; letter-spacing: .01em;
+  }
+}
+/* Wide laptops get the full size; at 1081-1239 px the right column is too
+   narrow for that, so the same buttons stay slightly smaller and still fit
+   on one row instead of wrapping Save tag underneath. */
+@media (min-width: 1240px) {
+  body.ctx-mode .stage-actions { gap: 8px; }
+  body.ctx-mode .stage-actions #clearForm { min-height: 40px; padding: 3px 11px; }
+  body.ctx-mode .stage-actions #saveBtn,
+  body.ctx-mode .stage-actions .same-time {
+    min-height: 40px; padding: 8px 18px; font-size: 14.5px;
+  }
+}
 /* Shortcut line anchors to the bottom of the stretched video card, so the
    left column reads as one full-height panel instead of ending early. */
 body.ctx-mode .keys { margin-top: auto; padding-top: 8px; font-size: 11.5px; }
