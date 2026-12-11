@@ -116,6 +116,7 @@
     reviewRemark: $("#reviewRemark"),
     reviewHint: $("#reviewHint"),
     reviewLink: $("#reviewLink"),
+    reviewDrill: $("#reviewDrill"),
     timeline: $("#timeline"),
     tlRegion: $("#tlRegion"),
     tlStart: $("#tlStart"),
@@ -834,9 +835,9 @@
   }
 
   /* ------------------------------------------- drill context + daily teamlist
-     Easy, 2026-12-10: Objective and Success are two one-line strips stacked
-     at the top of the right-hand Teamlist panel. No separate drill-context
-     card is shown, and the ratings live in one compact line per player. */
+     Easy, 2026-12-11: Objective is one strip in the top-left review bar and
+     Success one strip above the Teamlist. No separate drill-context card is
+     shown, and the ratings live in one compact line per player. */
   function renderDrillContext() {
     var ctx = drillContext();
     /* The old Success card is retired in this layout; keep it out of the grid. */
@@ -854,12 +855,13 @@
     el.successText.textContent = ctx.cell.success;
   }
 
-  /* Compact A2/W15 workspace: the whole tagging cluster sits at the TOP RIGHT
-     (Objective, Success, the three actions, the player list and the comment).
-     The left column is video only, so both columns end at the same height.
-     Every node is the original button / strip / textarea, so all existing
-     listeners keep working. On the plain W14 URL nothing is moved
-     (applyCtxLayout restores the originals). */
+  /* Compact A2/W15 workspace (Easy, 2026-12-11): the OBJECTIVE text now fills
+     the empty right half of the review bar at the TOP LEFT, while Success, the
+     three actions, the player list and the comment stay at the TOP RIGHT.
+     That balances the two columns instead of crowding all the drill text into
+     the narrow Teamlist. Every node is the original button / strip / textarea,
+     so all existing listeners keep working. On the plain W14 URL nothing is
+     moved (applyCtxLayout restores the originals). */
   var LAYOUT_ORIGINALS = null;
   function applyCtxLayout() {
     var ctx = drillContext();
@@ -873,7 +875,11 @@
     }
     el.stageActions.hidden = !ctx;
     if (ctx) {
-      el.teamlistTop.appendChild(el.objectiveStrip);
+      /* Only weeks with a live rating gate show the review bar. Without one,
+         Objective stays in the Teamlist top so it can never be hidden away. */
+      var inReviewBar = !!(el.reviewDrill && gateThreshold() != null);
+      if (el.reviewDrill) el.reviewDrill.hidden = !inReviewBar;
+      (inReviewBar ? el.reviewDrill : el.teamlistTop).appendChild(el.objectiveStrip);
       el.teamlistTop.appendChild(el.successStrip);
       el.teamlistTop.appendChild(el.stageActions);
       el.stageActions.appendChild(el.sameTimeBtn);
@@ -881,6 +887,7 @@
       el.stageActions.appendChild(el.saveBtn);
       el.teamlistPanel.appendChild(el.commentGroup);
     } else {
+      if (el.reviewDrill) el.reviewDrill.hidden = true;
       LAYOUT_ORIGINALS.forEach(function (o) {
         o.parent.insertBefore(o.node,
           o.next && o.next.parentNode === o.parent ? o.next : null);

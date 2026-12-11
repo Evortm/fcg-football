@@ -6,14 +6,14 @@
 <title>FCG · W13 D1 team tagging</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/fcg-logo.png" type="image/png">
-<link rel="stylesheet" href="assets/fcg-tokens.css?v=w15g-20261211d">
-<link rel="stylesheet" href="assets/app.css?v=w15g-20261211d">
-<link rel="stylesheet" href="assets/mobile.css?v=w15g-20261211d">
+<link rel="stylesheet" href="assets/fcg-tokens.css?v=w15g-20261211e">
+<link rel="stylesheet" href="assets/app.css?v=w15g-20261211e">
+<link rel="stylesheet" href="assets/mobile.css?v=w15g-20261211e">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <img class="crest" src="assets/fcg-logo.png?v=w15g-20261211d" alt="FCG crest">
+    <img class="crest" src="assets/fcg-logo.png?v=w15g-20261211e" alt="FCG crest">
     <div class="titles">
       <h1>FCG · Player tagging</h1>
       <p id="clipSubtitle">—</p>
@@ -68,6 +68,10 @@
         <div class="review-hint" id="reviewHint"></div>
         <div class="review-remark" id="reviewRemark" hidden></div>
       </div>
+      <!-- Easy, 2026-12-11: the OBJECTIVE strip is parked in the empty right
+           half of this status bar in the A2/W15 layout (applyCtxLayout).
+           SUCCESS stays next to the Teamlist, where the rating happens. -->
+      <div class="review-drill" id="reviewDrill" hidden></div>
       <a class="review-link" id="reviewLink" href="#" target="_blank" rel="noopener"
          hidden>RATE ↗</a>
     </div>
@@ -131,10 +135,11 @@
       </div>
     </div>
 
-    <!-- Easy, 2026-12-10: Objective, Success and the three tag actions live
-         in the top-right Teamlist panel in the A2/W15 layout. app.js moves
-         these nodes there on load; the plain W14 view keeps them below the
-         marker row. Nothing sits in the middle of the video. -->
+    <!-- Easy, 2026-12-11: in the A2/W15 layout the Objective strip moves into
+         the empty right half of the review panel (top LEFT column); Success
+         and the three tag actions stay in the top-right Teamlist panel.
+         On the plain W14 URL nothing is moved: both strips sit below the
+         marker row. app.js moves the nodes on load; the video stays clear. -->
     <div class="objective-strip" id="objectiveStrip" hidden>
       <span class="os-label">Objective</span>
       <span class="os-text" id="objectiveText">—</span>
@@ -256,8 +261,9 @@
       <h2>Teamlist <span class="count" id="teamlistCount">0</span></h2>
       <span class="pill" id="teamlistSession">—</span>
     </div>
-    <!-- Top-right control stack: Objective + Success above each other, then
-         Same time / Clear / Save tag. Filled by applyCtxLayout() in ctx mode. -->
+    <!-- Top-right control stack: Success (the rating reference), then
+         Same time / Clear / Save tag. Objective now lives in the top-left
+         review bar. Filled by applyCtxLayout() in ctx mode. -->
     <div class="tl-top" id="teamlistTop"></div>
     <div class="teamlist-focus" id="teamlistFocusWrap" hidden>
       <label for="teamlistFocus">Rate focus</label>
@@ -365,18 +371,18 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
-<script src="data/pilot-data.js?v=w15g-20261211d"></script>
-<script src="data/weeks.js?v=w15g-20261211d"></script>
-<script src="data/w13-data.js?v=w15g-20261211d"></script>
-<script src="data/w14-data.js?v=w15g-20261211d"></script>
-<script src="data/reviewers.js?v=w15g-20261211d"></script>
-<script src="data/drill-text.js?v=w15g-20261211d"></script>
-<script src="data/teamlist-w15.js?v=w15g-20261211d"></script>
+<script src="data/pilot-data.js?v=w15g-20261211e"></script>
+<script src="data/weeks.js?v=w15g-20261211e"></script>
+<script src="data/w13-data.js?v=w15g-20261211e"></script>
+<script src="data/w14-data.js?v=w15g-20261211e"></script>
+<script src="data/reviewers.js?v=w15g-20261211e"></script>
+<script src="data/drill-text.js?v=w15g-20261211e"></script>
+<script src="data/teamlist-w15.js?v=w15g-20261211e"></script>
 <!-- Club-wide Players roster: the "not on the list" dropdown source. -->
-<script src="data/players.js?v=w15g-20261211d"></script>
-<script src="data/w15-data.js?v=w15g-20261211d"></script>
-<script src="assets/core.js?v=w15g-20261211d"></script>
-<script src="assets/app.js?v=w15g-20261211d"></script>
-<script src="assets/mobile.js?v=w15g-20261211d"></script>
+<script src="data/players.js?v=w15g-20261211e"></script>
+<script src="data/w15-data.js?v=w15g-20261211e"></script>
+<script src="assets/core.js?v=w15g-20261211e"></script>
+<script src="assets/app.js?v=w15g-20261211e"></script>
+<script src="assets/mobile.js?v=w15g-20261211e"></script>
 </body>
 </html>
