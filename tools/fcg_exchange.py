@@ -738,6 +738,7 @@ def publish_to_codex(p, force=False):
         "files": [f for f in files if f["name"] != "manifest.json"], "supersedes": None,
         "notes": "Automatic §13.1 bridge: hosted W15 app -> private cloud store -> "
                  "app-inbox -> this inbox. No copy/paste."})
+    auto_publish_tagging(p)
     st["last_decision_signature"] = sig
     st["last_publish_id"] = pid
     jwrite(p["state"], st)
@@ -745,6 +746,39 @@ def publish_to_codex(p, force=False):
     print("   confirmations", len(conf["confirmations"]), "outcomes", len(outcomes),
           "player tags", len(tags), "corrections", len(events), "tracking inputs", len(rows))
     return out
+
+
+def auto_publish_tagging(p):
+    """Generated /tagging payloads must reach GitHub Pages without Easy
+    carrying files (§13.1). Commits ONLY the two generated JS files + the
+    index cache-bust counter; never the private exchange roots."""
+    repo = p["root"]
+    targets = ["tagging/data/w15-confirmed.js", "tagging/data/w15-proposals.js"]
+    try:
+        r = subprocess.run(["git", "status", "--porcelain", "--"] + targets,
+                           cwd=repo, capture_output=True, text=True)
+        if r.returncode or not r.stdout.strip():
+            return
+        idx = os.path.join(repo, "tagging", "index.html")
+        html = io.open(idx, encoding="utf-8").read()
+        import re
+        m = re.search(r"\?v=exchange-(\d+)", html)
+        n = int(m.group(1)) + 1 if m else 1
+        old = "exchange-" + (m.group(1) if m else "01")
+        html = html.replace(old, "exchange-%02d" % n)
+        with io.open(idx, "w", encoding="utf-8", newline="\n") as f:
+            f.write(html)
+        subprocess.run(["git", "add", "--"] + targets + ["tagging/index.html"],
+                       cwd=repo, check=True, capture_output=True, text=True)
+        subprocess.run(["git", "commit", "-m",
+                        "exchange: publish confirmed W15/A2 decisions (v1.0 §13.1)"],
+                       cwd=repo, check=True, capture_output=True, text=True)
+        push = subprocess.run(["git", "push", "origin", "main"], cwd=repo,
+                             capture_output=True, text=True)
+        print("  /tagging auto-published (cache bust exchange-%02d): %s" %
+              (n, (push.stderr or push.stdout or "").strip().splitlines()[-1:]))
+    except Exception as exc:  # noqa: BLE001
+        print("  /tagging auto-publish FAILED:", str(exc)[:180])
 
 
 def props_importer_start_index(props):
@@ -839,6 +873,7 @@ def cmd_selftest(p, args):
     folder = os.path.join(p["outbox"], MIGRATION_BATCH)
     assert os.path.isfile(os.path.join(folder, "manifest.json")), "run migrate first"
     m = jread(os.path.join(folder, "manifest.json"))
+    m["state"] = "ready"  # in-memory only: the real batch is already published
     errors, v = validate_batch(tp, folder, m)
     assert not errors, "validation errors: " + "; ".join(errors)
     assert v["pilot"]["criteria_met"], v["pilot"]
