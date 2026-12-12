@@ -6,6 +6,12 @@ composite key (video_id, cycle_id, revision, rep_id), attaches the EXISTING FCG
 clip ID / raw video file / roster (no new uploads or rendering), and writes
 tagging/data/w15-proposals.js.
 
+The selectable player list is the TRAINING GROUP, not the game team: it mirrors
+tagging/assets/app.js currentTeamlist() - the clip's own List session, filtered
+by the clip's group. Kids from one groupchat train together but can play matches
+in different teams, so w15-data.js clip.rosterIds (team-based club roster) is
+kept only as an audit field (club_roster_ids), not as the dropdown source.
+
 Every imported record stays review_status="proposed". Approvals are an explicit
 Easy action in the browser and live in a separate localStorage map; this script
 never writes confirmed data and never rewrites the tagging store.
@@ -102,6 +108,33 @@ def read_js_object(path, varname):
     return obj
 
 
+def group_roster(clip, teamlist, pidx):
+    """Same List-session + group filter as /tagging's TEAMLIST.
+
+    Returns (roster, session_code, group). A shared HB session is filtered to
+    the clip's training group; a single-group JX session keeps its guests.
+    """
+    code = teamlist["clipSessions"].get(clip["id"])
+    assert code, "no List session mapped for " + clip["id"]
+    session = teamlist["sessions"][code]
+    group = clip.get("group") or teamlist.get("group")
+    players = session["players"] if session.get("keepsGuests") else [
+        p for p in session["players"] if p["group"] == group]
+    assert players, "empty training-group roster for " + clip["id"]
+    roster = []
+    seen = set()
+    for p in players:
+        pid = p["id"]
+        assert pid not in seen, "duplicate player in group roster: " + pid
+        seen.add(pid)
+        rp = pidx.get(pid, {})
+        roster.append({"id": pid, "name": p.get("nickname") or rp.get("nickname", pid),
+                       "cn": p.get("cn") or rp.get("cn", ""),
+                       "team": p.get("team") or rp.get("team", ""),
+                       "group": p.get("group") or rp.get("group", "")})
+    return roster, code, group
+
+
 def main():
     times = list(csv.DictReader(io.open(os.path.join(SRC, "times.csv"), encoding="utf-8-sig", newline="")))
     starts = list(csv.DictReader(io.open(os.path.join(SRC, "starts.csv"), encoding="utf-8-sig", newline="")))
@@ -139,6 +172,8 @@ def main():
 
     w15 = read_js_object(os.path.join(ROOT, "tagging", "data", "w15-data.js"), "window.FCG_W15")
     players = read_js_object(os.path.join(ROOT, "tagging", "data", "players.js"), "window.FCG_PLAYERS")
+    teamlist = read_js_object(os.path.join(ROOT, "tagging", "data", "teamlist-w15.js"),
+                              "window.FCG_TEAMLIST")
     pidx = {p["id"]: p for p in players["players"]}
     clips = {c["id"]: c for c in w15["clips"]}
 
@@ -151,17 +186,15 @@ def main():
             "raw video missing for " + vid
         cycle = next((r for r in times if r["video_id"] == vid), None)
         assert cycle is not None
-        roster = []
-        for pid in c["rosterIds"]:
-            p = pidx.get(pid, {})
-            roster.append({"id": pid, "name": p.get("nickname", pid), "cn": p.get("cn", ""),
-                           "team": p.get("team", "")})
+        roster, code, group = group_roster(c, teamlist, pidx)
         videos.append(dict(
             video_id=vid, cycle_id=cycle["cycle_id"], revision=num(cycle["revision"]),
             team=cycle["team"], fcg_video_id=meta["fcg_video_id"], fcg_team=meta["fcg_team"],
             drill="D1", clip_file=meta["clip_file"], source_path=meta["source_path"],
             duration_s=meta["duration_s"], cut_s=meta["cut_s"], sha1=meta["sha1"],
-            roster=roster,
+            roster=roster, roster_group=group, roster_session=code,
+            roster_source="W15-2026Fall List tab session " + code + " / group " + group,
+            club_roster_ids=c["rosterIds"],
         ))
 
     vmap = {v["video_id"]: v for v in videos}
@@ -204,7 +237,7 @@ def main():
     for k, t in tags.items():
         p = pkeys[k]
         assert not t["player_id"] or t["player_id"] in roster_ids[p["video_id"]], \
-            "player not in /tagging roster: " + k
+            "player not in the clip's training-group roster: " + k
         p["player_id"] = t["player_id"]
         p["tagged_by"], p["tagged_at"] = t["tagged_by"], t["tagged_at"]
         applied_tags += 1
@@ -256,7 +289,8 @@ def main():
         "match_key": list(MATCH_KEY), "match_key_format": "video_id|cycle_id|revision|rep_id",
         "tagging_url": "/tagging/", "clip_base_url": "https://www.fcgfootball.com/tagging/",
         "videos": [dict({k: v[k] for k in ("video_id", "cycle_id", "revision", "team", "drill",
-                                           "fcg_video_id", "clip_file", "duration_s")},
+                                           "fcg_video_id", "clip_file", "duration_s",
+                                           "roster_group", "roster_session", "roster_source")},
                         roster=v["roster"]) for v in videos],
         "reps": [{k: r[k] for k in ("key", "video_id", "fcg_video_id", "clip_file", "cycle_id",
                                     "revision", "rep_id", "window_start_s", "window_end_s",
