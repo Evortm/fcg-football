@@ -250,9 +250,10 @@
     var locked = isConfirmed(rep);
     return startsFor(rep).map(function (s) {
       var p = posOf(s), d = draftOf(s);
-      return '<div class="rp-role" data-start="' + esc(s.key) + '" style="--rp:' + esc(roleColor(s.role_hint)) + '">' +
+      return '<div class="rp-role" data-start="' + esc(s.key) + '" style="--rp:' + POS_MARKER_COLOR + '">' +
         '<span class="rp-dot" aria-hidden="true"></span>' +
-        '<span class="rp-role-name">' + esc(s.role_label) + "</span>" +
+        '<span class="rp-role-name">' + esc(positionLabel(s)) +
+          (s.role_label ? " \u00b7 " + esc(s.role_label) : "") + "</span>" +
         '<select class="rp-player" data-start="' + esc(s.key) + '" aria-label="Player for ' + esc(s.role_label) + '">' +
           '<option value="">Assign player…</option>' +
           roster().map(function (x) {
@@ -267,9 +268,13 @@
         "</div>";
     }).join("");
   }
+  /* Contract §4.10: colour identifies REPS only. P1..Px markers use ONE
+     shared neutral colour; P1..Px labels are the only position identifier. */
+  var POS_MARKER_COLOR = "#F2F6FA";
+  function positionLabel(s) { return s.position_id || s.track_id || s.role_label || "P"; }
   function roleColor(role) {
     for (var i = 0; i < D.roles.length; i++) if (D.roles[i].role === role) return D.roles[i].rgb;
-    return "#C1F532";
+    return POS_MARKER_COLOR;
   }
   function render() {
     /* Always-current confirmed snapshot for Codex / inspection. Reimports and
@@ -346,12 +351,12 @@
     o.innerHTML = startsFor(rep).map(function (s) {
       var p = posOf(s);
       return '<div class="rp-marker" data-start="' + esc(s.key) + '" role="button" tabindex="0"' +
-        ' style="--rp:' + esc(roleColor(s.role_hint)) + ";left:" + (p.x_norm * 100) + "%;top:" +
-          (p.y_norm * 100) + '%" title="' + esc(s.role_label) + " · drag to correct · x " +
-          f1(p.x_norm) + " y " + f1(p.y_norm) + '" aria-label="' + esc(s.role_label) +
+        ' style="--rp:' + POS_MARKER_COLOR + ";left:" + (p.x_norm * 100) + "%;top:" +
+          (p.y_norm * 100) + '%" title="' + esc(positionLabel(s) + " · drag to correct · x " +
+          f1(p.x_norm) + " y " + f1(p.y_norm)) + '" aria-label="' + esc(positionLabel(s)) +
           ' starting position marker">' +
         '<span class="rp-marker-dot"></span>' +
-        '<span class="rp-marker-label">' + esc(roleLabelShort(s.role_hint)) +
+        '<span class="rp-marker-label">' + esc(positionLabel(s)) +
           (p.player_id ? " · " + esc(shortName(p.player_id)) : "") + "</span></div>";
     }).join("");
   }
@@ -364,7 +369,7 @@
     x = Math.max(0, Math.min(1, x)); y = Math.max(0, Math.min(1, y));
     x = Math.round(x * 10000) / 10000; y = Math.round(y * 10000) / 10000;
     mk.style.left = (x * 100) + "%"; mk.style.top = (y * 100) + "%";
-    mk.title = s.role_label + " · drag to correct · x " + f1(x) + " y " + f1(y);
+    mk.title = positionLabel(s) + " · drag to correct · x " + f1(x) + " y " + f1(y);
     var row = panel.querySelector('.rp-role[data-start="' + mk.dataset.start + '"]');
     if (row) {
       var co = row.querySelector(".rp-coord"), rs = row.querySelector(".rp-reset");

@@ -24,7 +24,10 @@ import re
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = r"C:/Users/munni/Documents/Codex/2026-12-11/can/outputs/WorkBuddy-W15-times"
+# Phase 1: tools/fcg_exchange.py points this at the validated exchange batch.
+# The legacy folder stays as the fallback / provenance source (contract §2).
+SRC = os.environ.get("FCG_W15_SRC") or \
+    r"C:/Users/munni/Documents/Codex/2026-12-11/can/outputs/WorkBuddy-W15-times"
 OUT = os.path.join(ROOT, "tagging", "data", "w15-proposals.js")
 # The hosted W15 review app shows the SAME proposed windows on its confirmation
 # page. It is a separate deployment (track1/), so it needs its own data file.
@@ -75,12 +78,24 @@ def num(v):
     return int(f) if f.is_integer() else f
 
 
+def legacy_start_key(k):
+    """Accept both the legacy `...|role_hint` key and the contract
+    `start_key = <rep_key>|<position_id>` (§4.3, §5)."""
+    if k and k.rsplit("|", 1)[-1] in ("P1", "P2", "P3"):
+        return k.rsplit("|", 1)[0] + "|" + {"P1": "passer", "P2": "midfielder",
+                                             "P3": "defender"}[k.rsplit("|", 1)[-1]]
+    return k
+
+
 def load_edits():
-    """Corrections + player tags from the review site's 'Copy times'/'Copy tags'."""
+    """Corrections + player tags + position corrections.
+
+    Inputs come either from "Copy times"/"Copy tags" (legacy) or from the
+    automatic exchange bridge (tools/fcg_exchange.py, §13.1)."""
     if not os.path.isfile(CORR):
-        return {}, {}
+        return {}, {}, {}, []
     raw = json.load(io.open(CORR, encoding="utf-8"))
-    corr, tags = {}, {}
+    corr, tags, pos = {}, {}, {}
     for c in raw.get("corrections", []):
         k = c["key"]
         assert k not in corr, "duplicate correction key: " + k
@@ -89,13 +104,20 @@ def load_edits():
         corr[k] = {"start": a, "end": b, "edited_by": c.get("edited_by", "Easy"),
                    "edited_at": c.get("edited_at", "")}
     for t in raw.get("player_tags", []):
-        k = t["key"]
-        assert k not in tags, "duplicate player tag: " + k
-        assert str(t.get("role_hint", "")) in ("passer", "midfielder", "defender"), \
-            "bad role for player tag: " + k
+        k = legacy_start_key(t.get("key") or t.get("start_key"))
+        assert k not in tags, "duplicate player tag: " + str(k)
+        role = k.rsplit("|", 1)[-1]
+        assert role in ("passer", "midfielder", "defender"), "bad role for player tag: " + str(k)
         tags[k] = {"player_id": t.get("player_id", ""),
                    "tagged_by": t.get("tagged_by", "Easy"), "tagged_at": t.get("tagged_at", "")}
-    return corr, tags
+    for c in raw.get("position_corrections", []):
+        k = legacy_start_key(c.get("key") or c.get("start_key"))
+        x, y = num(c.get("x_norm")), num(c.get("y_norm"))
+        assert x is not None and y is not None and 0 <= x <= 1 and 0 <= y <= 1, \
+            "bad position correction: " + str(k)
+        pos[k] = {"x_norm": x, "y_norm": y, "edited_by": c.get("edited_by", "Easy"),
+                  "edited_at": c.get("edited_at", "")}
+    return corr, tags, pos, raw.get("coordinate_revalidation_reps", [])
 
 
 def read_js_object(path, varname):
@@ -135,13 +157,32 @@ def group_roster(clip, teamlist, pidx):
     return roster, code, group
 
 
+def normalize_starts(starts):
+    """Contract v1.0 exchange columns -> the generator's legacy internals.
+    The published payloads carry BOTH the legacy `key` (for the existing UI)
+    and the canonical `start_key`/`position_id`/`player_key` (§5.1)."""
+    out = []
+    for s in starts:
+        r = dict(s)
+        if "position_id" in r:
+            pid = r["position_id"]
+            role = next(x for x in ROLES if x["track_id"] == pid)
+            r["role_hint"], r["track_id"] = role["role"], pid
+            r["role_label"] = role["label"]
+        assert r.get("role_hint") in ("passer", "midfielder", "defender"), \
+            "unknown role/position: " + str(r.get("role_hint"))
+        out.append(r)
+    return out
+
+
 def main():
     times = list(csv.DictReader(io.open(os.path.join(SRC, "times.csv"), encoding="utf-8-sig", newline="")))
-    starts = list(csv.DictReader(io.open(os.path.join(SRC, "starts.csv"), encoding="utf-8-sig", newline="")))
+    starts = normalize_starts(list(csv.DictReader(
+        io.open(os.path.join(SRC, "starts.csv"), encoding="utf-8-sig", newline=""))))
     assert len(times) == 19, "expected 19 rep windows, got %d" % len(times)
     assert len(starts) == 57, "expected 57 starting positions, got %d" % len(starts)
 
-    corr, tags = load_edits()
+    corr, tags, pos_corr, revalidate = load_edits()
     assert all(k in {key_of(r) for r in times} for k in corr), "correction has no matching window"
     applied = 0
     for t in times:
@@ -224,6 +265,13 @@ def main():
                 role_hint=role["role"], role_label=role["label"], track_id=role["track_id"],
                 x_norm=num(s["x_norm"]), y_norm=num(s["y_norm"]),
                 anchor=s["anchor"], coordinates="normalized 0-1 from top-left of video",
+                position_id=role["track_id"],
+                start_key=k + "|" + role["track_id"],
+                drill_format_id=s.get("drill_format_id", ""),
+                camera_mapping_id=s.get("camera_mapping_id", ""),
+                position_source=s.get("position_source", "video_measured") or "video_measured",
+                confidence=num(s.get("confidence")),
+                player_key=s.get("player_key", ""),
                 player_id="", review_status="proposed", approval_owner="Easy",
                 approval_required=True,
             ))
@@ -241,6 +289,24 @@ def main():
         p["player_id"] = t["player_id"]
         p["tagged_by"], p["tagged_at"] = t["tagged_by"], t["tagged_at"]
         applied_tags += 1
+
+    # Draggable P1..P3 marker corrections from the online W15 app (§4.3).
+    applied_pos = 0
+    for k, c in pos_corr.items():
+        assert k in pkeys, "position correction has no matching start: " + str(k)
+        p = pkeys[k]
+        p["x_norm"], p["y_norm"] = c["x_norm"], c["y_norm"]
+        p["position_source"] = "human_correction"
+        p["position_edited_by"], p["position_edited_at"] = c["edited_by"], c["edited_at"]
+        applied_pos += 1
+    # A corrected IN invalidates the coordinates of ALL position_count starts of
+    # that rep: they need an explicit re-validation/correction event (§6.2).
+    revalidated = {}
+    for rk in revalidate:
+        keys = [p["key"] for p in positions if p["rep_key"] == rk]
+        changed = [k for k in keys if k in pos_corr]
+        revalidated[rk] = {"start_keys": keys, "corrected": changed,
+                           "status": "complete" if len(changed) == len(keys) else "pending"}
 
     payload = {
         "source": SRC,
@@ -270,11 +336,14 @@ def main():
                        "key", "window_start_s", "window_end_s", "verified_release_s", "truncated",
                        "time_base", "source_time_s", "role_hint", "track_id", "player_id",
                        "x_norm", "y_norm", "anchor", "coordinates", "review_status",
-                       "approved_by", "approved_at", "approval_owner"],
+                       "approved_by", "approved_at", "approval_owner", "position_id",
+                       "start_key", "player_key", "drill_format_id"],
         },
         "counts": {"videos": len(videos), "rep_windows": len(reps), "starting_positions": len(positions),
                    "proposed": len(reps) + len(positions), "confirmed": 0,
-                   "time_corrections": applied, "player_tags": applied_tags},
+                   "time_corrections": applied, "player_tags": applied_tags,
+                   "position_corrections": applied_pos},
+        "coordinate_revalidation": revalidated,
     }
     with io.open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("/* Generated by tools/import_w15_proposals.py - do not hand-edit. */\n")
@@ -296,11 +365,13 @@ def main():
                                     "revision", "rep_id", "window_start_s", "window_end_s",
                                     "verified_release_s", "truncated", "time_base", "review_status")}
                  for r in reps],
-        "starts": [{k: p[k] for k in ("key", "rep_key", "video_id", "rep_id", "role_hint",
-                                     "role_label", "track_id", "player_id")} for p in positions],
+        "starts": [{k: p[k] for k in ("key", "start_key", "rep_key", "video_id", "rep_id",
+                                     "role_hint", "role_label", "track_id", "position_id",
+                                     "player_id", "player_key", "x_norm", "y_norm", "anchor",
+                                     "position_source", "drill_format_id")} for p in positions],
         "counts": {"videos": len(videos), "rep_windows": len(reps),
                    "starting_positions": len(positions), "time_corrections": applied,
-                   "player_tags": applied_tags},
+                   "player_tags": applied_tags, "position_corrections": applied_pos},
     }
     with io.open(SITE_OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("/* Generated by tools/import_w15_proposals.py - do not hand-edit. */\n")
