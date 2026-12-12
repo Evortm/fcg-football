@@ -1,19 +1,19 @@
 /* 14 — RESTORE: original inline Teamlist assessment + Extra information +
    one-row top navigation. Layout / typography only; app.js owns all logic. */
-body:has(#repReview:not([hidden]),#propReview:not([hidden])){
+body:has(#propPanel){
   --fcg-mono:Inter,"Segoe UI",ui-sans-serif,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
   --fcg-font:Inter,"Segoe UI",ui-sans-serif,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
   font-family:var(--fcg-font);letter-spacing:.005em;
 }
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) code,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) kbd,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .mono,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .tl-avg,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-rep,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-summary{font-variant-numeric:tabular-nums}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-badge,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-player-label,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .tl-grid-head{letter-spacing:.02em}
+body:has(#propPanel) code,
+body:has(#propPanel) kbd,
+body:has(#propPanel) .mono,
+body:has(#propPanel) .tl-avg,
+body:has(#propPanel) .rr-rep,
+body:has(#propPanel) .rr-summary{font-variant-numeric:tabular-nums}
+body:has(#propPanel) .rr-badge,
+body:has(#propPanel) .rr-player-label,
+body:has(#propPanel) .tl-grid-head{letter-spacing:.02em}
 
 /* ---------------------------------------------- POS tracking-color column */
 .rt-head{text-align:center;color:var(--fcg-text-muted)}
@@ -48,163 +48,163 @@ body:has(#repReview:not([hidden]),#propReview:not([hidden])) .tl-grid-head{lette
 .rt-hint{margin:7px 0 0;font:400 9.5px/1.35 var(--fcg-font);color:var(--fcg-text-muted)}
 
 /* ------------------------------------------- inline assessment table */
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-rate{display:block}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-cell{
+body:has(#propPanel) .teamlist .tl-rate{display:block}
+body:has(#propPanel) .teamlist .tl-cell{
   display:flex;align-items:center;gap:2px;min-width:0}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-avg{
+body:has(#propPanel) .teamlist .tl-avg{
   display:block;flex:0 0 16px;text-align:right;
   font:600 9.5px/1.6 var(--fcg-font);font-variant-numeric:tabular-nums;
   color:var(--fcg-text-muted);opacity:.9}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-avg.none{color:var(--fcg-text-muted)}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-cell.out .tl-avg{opacity:.4}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-cell .tl-rate{
+body:has(#propPanel) .teamlist .tl-avg.none{color:var(--fcg-text-muted)}
+body:has(#propPanel) .teamlist .tl-cell.out .tl-avg{opacity:.4}
+body:has(#propPanel) .teamlist .tl-cell .tl-rate{
   flex:1 1 auto;width:auto;min-width:0;height:20px;padding:0 1px;
   border:1px solid var(--fcg-border);border-radius:3px;
   background:var(--fcg-surface-raised);color:var(--fcg-text);
   font:600 10.5px/1 var(--fcg-font);font-variant-numeric:tabular-nums}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-rate.rated{
+body:has(#propPanel) .teamlist .tl-rate.rated{
   border-color:var(--fcg-accent);color:var(--fcg-accent);font-weight:800}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-rate.out{
+body:has(#propPanel) .teamlist .tl-rate.out{
   opacity:.4;border-style:dashed;cursor:not-allowed}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .tl-rate option{background:var(--fcg-card);color:var(--fcg-text)}
+body:has(#propPanel) .tl-rate option{background:var(--fcg-card);color:var(--fcg-text)}
 /* Selected player: lime-green highlight. */
-body.ctx-mode:has(#repReview:not([hidden]),#propReview:not([hidden])) .tl-row.picked{
+body.ctx-mode:has(#propPanel) .tl-row.picked{
   background:rgba(193,245,50,.16);border-radius:5px;
   box-shadow:inset 3px 0 0 var(--fcg-accent)}
-body.ctx-mode:has(#repReview:not([hidden]),#propReview:not([hidden])) .tl-row.picked .tl-name{
+body.ctx-mode:has(#propPanel) .tl-row.picked .tl-name{
   color:var(--fcg-accent);font-weight:800}
 
 /* ----------------------------------------- Extra information + 3 actions */
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-tagpanel{
+body:has(#propPanel) .rr-tagpanel{
   display:flex;flex-direction:column;gap:7px;padding:9px 12px;min-height:0;overflow:hidden}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-player-label{color:var(--fcg-text-muted)}
+body:has(#propPanel) .rr-player-label{color:var(--fcg-text-muted)}
 /* app.css uses .empty for the big "No tags yet" panel. The player-name chip
    reuses that class when nobody is picked; keep it a one-line label. */
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-player-head strong.empty{
+body:has(#propPanel) .rr-player-head strong.empty{
   padding:0;display:block;text-align:left;gap:0}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-notes{flex:1 1 auto;min-height:0}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-notes .comment-group{display:flex;margin:0;height:100%}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-notes textarea{
+body:has(#propPanel) .rr-notes{flex:1 1 auto;min-height:0}
+body:has(#propPanel) .rr-notes .comment-group{display:flex;margin:0;height:100%}
+body:has(#propPanel) .rr-notes textarea{
   flex:1 1 auto;height:100%;min-height:44px;margin:0;padding:6px 9px;
   font:400 11.5px/1.35 var(--fcg-font);resize:none}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-actions{flex-wrap:wrap;margin-top:0}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-actions .btn{
+body:has(#propPanel) .rr-actions{flex-wrap:wrap;margin-top:0}
+body:has(#propPanel) .rr-actions .btn{
   flex-direction:row;gap:0;line-height:1.2;padding-top:0;padding-bottom:0}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-actions .btn small{display:none}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-actions #deleteBtn{flex:0 0 auto;font-size:10px}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-tagpanel>.form-error{
+body:has(#propPanel) .rr-actions .btn small{display:none}
+body:has(#propPanel) .rr-actions #deleteBtn{flex:0 0 auto;font-size:10px}
+body:has(#propPanel) .rr-tagpanel>.form-error{
   flex:0 0 auto;margin:0;padding:0;background:transparent;
   border:0;font:500 10.5px/1.3 var(--fcg-font);color:var(--fcg-danger)}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-tagpanel>.form-error[hidden]{display:none}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-details-body .rw-info{
+body:has(#propPanel) .rr-tagpanel>.form-error[hidden]{display:none}
+body:has(#propPanel) .rr-details-body .rw-info{
   display:grid;gap:3px;margin-top:5px;padding-top:6px;
   border-top:1px solid var(--fcg-border);color:var(--fcg-text-secondary)}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-details-body .rw-info strong{
+body:has(#propPanel) .rr-details-body .rw-info strong{
   color:var(--fcg-accent);font-size:10px;text-transform:none;letter-spacing:.02em}
 
 /* ------------------------------------------------- fastkeys in buttons */
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.keys{display:none!important}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage .marker-actions .btn small,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage .transport .btn small{display:none}
+body:has(#propPanel) .stage>.keys{display:none!important}
+body:has(#propPanel) .stage .marker-actions .btn small,
+body:has(#propPanel) .stage .transport .btn small{display:none}
 .rw-key{display:inline-flex;align-items:center;justify-content:center;
   margin-left:4px;padding:0 3px;min-width:12px;height:14px;
   border:1px solid var(--fcg-border);border-radius:3px;
   background:rgba(255,255,255,.04);color:var(--fcg-text-muted);
   font:500 9px/1 var(--fcg-font);letter-spacing:0;
   vertical-align:middle;white-space:nowrap}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.transport .icon-btn{
+body:has(#propPanel) .stage>.transport .icon-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:0;
   min-width:52px;padding:0 5px;white-space:nowrap}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.transport .play-btn{
+body:has(#propPanel) .stage>.transport .play-btn{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   gap:3px;width:auto;min-width:58px;padding:0 6px}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.transport .play-btn svg{width:14px;height:14px}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.transport .play-btn .rw-key{
+body:has(#propPanel) .stage>.transport .play-btn svg{width:14px;height:14px}
+body:has(#propPanel) .stage>.transport .play-btn .rw-key{
   position:static;top:auto;right:auto;padding:0 2px;font-size:8.5px;
   background:transparent;border-color:transparent}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.transport #setStart,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.transport #setEnd{
+body:has(#propPanel) .stage>.transport #setStart,
+body:has(#propPanel) .stage>.transport #setEnd{
   display:inline-flex;flex-direction:row;align-items:center;justify-content:center;
   gap:4px;padding:0 8px;white-space:nowrap}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.transport #setStart.stamped .btn-en,
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.transport #setEnd.stamped .btn-en{display:none}
-body:has(#repReview:not([hidden]),#propReview:not([hidden])) .marker-actions .btn.stamped kbd{
+body:has(#propPanel) .stage>.transport #setStart.stamped .btn-en,
+body:has(#propPanel) .stage>.transport #setEnd.stamped .btn-en{display:none}
+body:has(#propPanel) .marker-actions .btn.stamped kbd{
   display:inline-flex;position:static;top:auto;right:auto;opacity:.85}
 
 /* ==========================================================================
    LAPTOP: one top nav row, objective above video, both columns no-scroll.
    ========================================================================== */
 @media (min-width:1081px) and (min-height:560px){
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .topbar{
+  body.rr-nav-on:has(#propPanel) .topbar{
     flex-wrap:nowrap;overflow:hidden;gap:10px}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .brand{flex:0 0 auto}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .top-actions{display:none}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-nav{
+  body.rr-nav-on:has(#propPanel) .brand{flex:0 0 auto}
+  body.rr-nav-on:has(#propPanel) .top-actions{display:none}
+  body.rr-nav-on:has(#propPanel) .rr-nav{
     display:flex;flex:1 1 auto;align-items:center;justify-content:flex-start;
     gap:7px;min-width:0}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) #modeSwitch{
+  body.rr-nav-on:has(#propPanel) #modeSwitch{
     position:static;left:auto;top:auto;transform:none;flex:0 0 auto}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .week-field,
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .reviewer-field,
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-nav-field{
+  body.rr-nav-on:has(#propPanel) .week-field,
+  body.rr-nav-on:has(#propPanel) .reviewer-field,
+  body.rr-nav-on:has(#propPanel) .rr-nav-field{
     display:flex;flex:0 1 auto;align-items:center;gap:4px;min-width:0}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .week-field>label,
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .reviewer-field>label,
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-nav-field>span{
+  body.rr-nav-on:has(#propPanel) .week-field>label,
+  body.rr-nav-on:has(#propPanel) .reviewer-field>label,
+  body.rr-nav-on:has(#propPanel) .rr-nav-field>span{
     font:600 9px/1 var(--fcg-font);letter-spacing:.04em;
     text-transform:uppercase;color:var(--fcg-text-muted);white-space:nowrap}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-nav select,
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .week-field select,
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .reviewer-field select,
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .reviewer-field input{
+  body.rr-nav-on:has(#propPanel) .rr-nav select,
+  body.rr-nav-on:has(#propPanel) .week-field select,
+  body.rr-nav-on:has(#propPanel) .reviewer-field select,
+  body.rr-nav-on:has(#propPanel) .reviewer-field input{
     height:28px;min-height:28px;max-width:100%;padding:0 5px;
     border:1px solid var(--fcg-border);border-radius:5px;
     background:var(--fcg-surface-raised);color:var(--fcg-text);
     font:500 11px/1 var(--fcg-font)}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .week-field select{width:82px}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-nav-team select{width:142px}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-nav-drill select{width:238px}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .reviewer-field select{width:118px}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .reviewer-field input{width:118px}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) #extrasToggle,
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) #exportBtn{
+  body.rr-nav-on:has(#propPanel) .week-field select{width:82px}
+  body.rr-nav-on:has(#propPanel) .rr-nav-team select{width:142px}
+  body.rr-nav-on:has(#propPanel) .rr-nav-drill select{width:238px}
+  body.rr-nav-on:has(#propPanel) .reviewer-field select{width:118px}
+  body.rr-nav-on:has(#propPanel) .reviewer-field input{width:118px}
+  body.rr-nav-on:has(#propPanel) #extrasToggle,
+  body.rr-nav-on:has(#propPanel) #exportBtn{
     height:28px;min-height:28px;display:inline-flex;align-items:center;
     padding:0 9px;font:500 11px/1 var(--fcg-font);white-space:nowrap;cursor:pointer}
-  body.rr-nav-on:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-nav #exportBtn{margin-left:auto}
+  body.rr-nav-on:has(#propPanel) .rr-nav #exportBtn{margin-left:auto}
 
   /* Rep bar / stage / teamlist / Extra information; no page scroll. */
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) main.layout{
+  body:has(#propPanel) main.layout{
     grid-template-rows:auto minmax(0,1fr) auto}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage{grid-column:1;grid-row:2/span 2}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist{grid-column:2;grid-row:2}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-tagpanel{grid-column:2;grid-row:3}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .tagform{display:none!important}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.card-head{display:none}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.objective-strip{
+  body:has(#propPanel) .stage{grid-column:1;grid-row:2/span 2}
+  body:has(#propPanel) .teamlist{grid-column:2;grid-row:2}
+  body:has(#propPanel) .rr-tagpanel{grid-column:2;grid-row:3}
+  body:has(#propPanel) .tagform{display:none!important}
+  body:has(#propPanel) .stage>.card-head{display:none}
+  body:has(#propPanel) .stage>.objective-strip{
     display:flex;align-items:center;gap:8px;margin:0 0 5px;padding:3px 9px;
     border:1px solid var(--fcg-border);border-radius:6px;
     background:var(--fcg-surface);font:500 10.5px/1.25 var(--fcg-font)}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.objective-strip .os-text{
+  body:has(#propPanel) .stage>.objective-strip .os-text{
     color:var(--fcg-text-secondary);font-size:10.5px;line-height:1.25}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .stage>.video-shell{margin:0}
+  body:has(#propPanel) .stage>.video-shell{margin:0}
   /* Success / legend / four-slot strip stay out of the working column. */
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-top,
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .tl-legend,
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) #raStrip,
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .ra-legend{display:none!important}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .card-head{margin-bottom:4px}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .teamlist .card-head h2::after{
+  body:has(#propPanel) .teamlist .tl-top,
+  body:has(#propPanel) .teamlist .tl-legend,
+  body:has(#propPanel) #raStrip,
+  body:has(#propPanel) .ra-legend{display:none!important}
+  body:has(#propPanel) .teamlist .card-head{margin-bottom:4px}
+  body:has(#propPanel) .teamlist .card-head h2::after{
     content:" · historical averages";font-size:10px;font-weight:500;
     color:var(--fcg-text-muted);letter-spacing:.01em}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .tl-grid-head,
-  body.ctx-mode:has(#repReview:not([hidden]),#propReview:not([hidden])) .tl-row{padding:2px 4px;gap:3px}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-rep,
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-rep .rr-num,
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-details-body{font-family:var(--fcg-font)}
+  body:has(#propPanel) .tl-grid-head,
+  body.ctx-mode:has(#propPanel) .tl-row{padding:2px 4px;gap:3px}
+  body:has(#propPanel) .rr-rep,
+  body:has(#propPanel) .rr-rep .rr-num,
+  body:has(#propPanel) .rr-details-body{font-family:var(--fcg-font)}
 }
 /* Phone / short: the app's own stacked layout, no redesign panel. */
 @media (max-width:1080px),(max-height:559px){
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) .rr-tagpanel{display:none}
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) #extrasToggle,
-  body:has(#repReview:not([hidden]),#propReview:not([hidden])) #exportBtn{display:inline-flex}
+  body:has(#propPanel) .rr-tagpanel{display:none}
+  body:has(#propPanel) #extrasToggle,
+  body:has(#propPanel) #exportBtn{display:inline-flex}
 }

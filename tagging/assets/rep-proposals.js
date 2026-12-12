@@ -3,9 +3,16 @@
    Codex times.csv + starts.csv. Records are joined on
    video_id | cycle_id | revision | rep_id (starts add role_hint).
 
+   WEBSITE-FIRST CONFIRMATION: only reps published by the W15 review site
+   (data/w15-confirmed.js, generated from Easy's "Copy confirmations") are
+   visible here. Every unconfirmed repetition is completely hidden: no rep
+   button, no starting-position panel, no video overlay. Easy approves the
+   assignment snapshot here for the Codex export, but that never makes a
+   repetition visible.
+
    Uses ONLY the existing raw videos / FCG video IDs: no uploads, no rendering,
    no cloud writes, no changes to the tagging store, the U7 approved rep strip
-   or any already confirmed data. Coaches can assign players and drag the three
+   or any already confirmed data. Coaches assign players and drag the three
    starting-position markers (normalized 0-1 from the top-left of the video);
    those edits are LOCAL DRAFTS and stay proposed. Only an explicit Easy action
    writes review_status=confirmed into a separate localStorage map, and only
@@ -13,15 +20,20 @@
 (function () {
   "use strict";
   var D = window.FCG_W15_PROPOSALS;
+  var C = window.FCG_W15_CONFIRMED;
   var host = document.getElementById("propReview");
   var panel = document.getElementById("propPanel");
   var shell = document.querySelector(".stage>.video-shell");
   var video = document.getElementById("video");
-  if (!D || !host || !panel || !shell || !video) return;
+  if (!D || !C || !host || !panel || !shell || !video) return;
 
   var DRAFT_KEY = "fcg.w15proposals.v1.drafts";
   var CONF_KEY = "fcg.w15proposals.v1.confirmed";   /* never cleared by import */
   var drafts = load(DRAFT_KEY), confirmed = load(CONF_KEY);
+  /* Published website confirmations: the ONLY thing that can reveal a REP. */
+  var siteKeys = {};
+  (C.keys || []).forEach(function (k) { siteKeys[k] = true; });
+  function siteConfirmed(k) { return !!siteKeys[String(k)]; }
   var curVideo = null, activeKey = "", msg = "", dragging = null;
 
   function load(k) {
@@ -56,7 +68,9 @@
     return null;
   }
   function repsFor(v) {
-    return v ? D.reps.filter(function (r) { return r.video_id === v.video_id; }) : [];
+    return v ? D.reps.filter(function (r) {
+      return r.video_id === v.video_id && siteConfirmed(r.key);
+    }) : [];
   }
   function startsFor(rep) {
     return D.starts.filter(function (s) { return s.rep_key === rep.key; });
@@ -66,6 +80,7 @@
     return null;
   }
   function repByKey(k) {
+    if (!siteConfirmed(k)) return null;
     for (var i = 0; i < D.reps.length; i++) if (D.reps[i].key === k) return D.reps[i];
     return null;
   }
@@ -100,7 +115,9 @@
      leave the browser; reimporting the CSVs cannot change a confirmed row. */
   function exportRows() {
     return D.starts.map(function (s) { return confirmed[s.key]; })
-      .filter(function (r) { return r && r.review_status === "confirmed"; })
+      .filter(function (r) {
+        return r && r.review_status === "confirmed" && siteConfirmed(r.rep_key);
+      })
       .sort(function (a, b) {
         return [a.video_id, Number(a.rep_id), a.track_id].join("|")
           .localeCompare([b.video_id, Number(b.rep_id), b.track_id].join("|"));
@@ -131,6 +148,10 @@
 
   /* ------------------------------------------------------------- approval */
   function approve(rep) {
+    if (!rep || !siteConfirmed(rep.key)) {
+      msg = "Only repetitions confirmed on the W15 review site can be exported.";
+      render(); return;
+    }
     if (reviewer() !== D.approval_owner) {
       msg = "Approval is reserved for " + D.approval_owner + ". Current reviewer: " + (reviewer() || "none") + ".";
       render(); return;
@@ -188,9 +209,9 @@
     return '<div class="rp-bar">' +
       '<span class="rp-team">' + esc(curVideo.team) + " · " + esc(curVideo.drill) +
         " · rev " + esc(curVideo.revision) + "</span>" +
-      '<span class="rp-badge">PROPOSED</span>' +
-      '<span class="rp-badge rp-badge-warn">EASY APPROVAL REQUIRED</span>' +
-      '<div class="rp-reps" role="group" aria-label="Proposed rep windows">' +
+      '<span class="rp-badge">CONFIRMED ON W15 REVIEW SITE</span>' +
+      '<span class="rp-badge">UNCONFIRMED REPS HIDDEN</span>' +
+      '<div class="rp-reps" role="group" aria-label="Website-confirmed rep windows">' +
         list.map(function (r) {
           return '<button type="button" class="rp-rep' +
             (r.key === activeKey ? " active" : "") +
@@ -198,10 +219,10 @@
             ' title="REP #' + esc(r.rep_id) + " · " + fmt(r.window_start_s) + "–" + fmt(r.window_end_s) +
               (r.truncated ? " · truncated" : "") + '">' +
             "<span>#" + esc(r.rep_id) + "</span>" +
-            (isConfirmed(r) ? '<i title="Confirmed by Easy">\u2713</i>' : "") + "</button>";
+            (isConfirmed(r) ? '<i title="Assignments confirmed for Codex export">\u2713</i>' : "") + "</button>";
         }).join("") + "</div>" +
-      '<span class="rp-count">' + list.length + " windows · " + (list.length * 3) +
-        " marks · " + confirmedCount() + " confirmed</span>" +
+      '<span class="rp-count">' + list.length + " published windows · " + (list.length * 3) +
+        " marks · " + confirmedCount() + " export rows</span>" +
       '<details class="rp-details"><summary title="Import and matching details">ⓘ</summary>' +
         '<div class="rp-details-body">' +
           "<div>Join: " + esc(D.match_key.join(" + ")) + " · " + esc(D.match_key_format) + "</div>" +
@@ -217,7 +238,8 @@
   function confirmedCount() {
     var n = 0;
     D.starts.forEach(function (s) {
-      if (confirmed[s.key] && confirmed[s.key].review_status === "confirmed") n++;
+      if (siteConfirmed(s.rep_key) && confirmed[s.key] &&
+          confirmed[s.key].review_status === "confirmed") n++;
     });
     return n;
   }
@@ -252,13 +274,19 @@
     window.FCG_W15_CONFIRMED_EXPORT = exportRows();
     var id = fcgId(), v = videoFor(id);
     curVideo = v;
-    if (!v) {
-      host.hidden = true; panel.hidden = true;
-      if (shell.querySelector) { var o = document.getElementById("rpOverlay"); if (o) o.hidden = true; }
+    var list = repsFor(v);
+    /* Completely hidden until the W15 review website publishes a confirmation.
+       No rep strip, no starting-position panel, no marker overlay for anyone. */
+    if (!v || !list.length) {
+      host.hidden = true; panel.hidden = true; activeKey = ""; msg = "";
+      host.innerHTML = ""; panel.innerHTML = "";
+      if (shell.querySelector) {
+        var o = document.getElementById("rpOverlay");
+        if (o) { o.hidden = true; o.innerHTML = ""; }
+      }
       return;
     }
     host.hidden = false; panel.hidden = false;
-    var list = repsFor(v);
     if (!list.some(function (r) { return r.key === activeKey; })) activeKey = list[0].key;
     var rep = repByKey(activeKey), locked = isConfirmed(rep), easy = reviewer() === D.approval_owner;
     host.innerHTML = strip(rep);
@@ -267,22 +295,22 @@
         '<span class="rp-rep-label">REP #' + esc(rep.rep_id) + " · " + fmt(rep.window_start_s) +
           "–" + fmt(rep.window_end_s) + "</span>" +
         '<span class="rp-status ' + (locked ? "ok" : "") + '">' +
-          (locked ? "CONFIRMED" : "PROPOSED") + "</span></div>" +
+          (locked ? "ASSIGNMENTS CONFIRMED" : "ASSIGNMENTS PROPOSED") + "</span></div>" +
       '<div class="rp-roles">' + roleRows(rep) + "</div>" +
       '<div class="rp-actions">' +
         '<button class="rp-btn primary" type="button" id="rpApprove"' + (easy ? "" : " disabled") +
-          ' title="' + (easy ? "Confirm this REP's window and three starting positions" :
-            "Only " + esc(D.approval_owner) + " can approve") + '">' +
-          (locked ? "Update approval" : "Approve REP") + "</button>" +
+          ' title="' + (easy ? "Confirm the three assignments to export this REP for Codex" :
+            "Only " + esc(D.approval_owner) + " can confirm assignments") + '">' +
+          (locked ? "Update export" : "Confirm assignments") + "</button>" +
         (locked ? '<button class="rp-btn ghost" type="button" id="rpReopen"' + (easy ? "" : " disabled") +
-          ' title="Return this REP to proposed (audit fields are kept)">Reopen</button>' : "") +
+          ' title="Return the assignments to proposed (audit fields are kept)">Reopen</button>' : "") +
         '<button class="rp-btn ghost" type="button" id="rpJson" title="Download confirmed data as JSON for Codex">Export JSON</button>' +
         '<button class="rp-btn ghost" type="button" id="rpCsv" title="Download confirmed data as CSV for Codex">Export CSV</button>' +
       "</div>" +
       '<p class="rp-msg' + (/reserved|Only|Assign|blocked|unavailable/.test(msg) ? " warn" : "") + '">' +
         esc(msg || ("Drag a marker to correct it · assign a player to each role · " +
-          (easy ? "you are " + D.approval_owner + ", approval is available" :
-            "only " + D.approval_owner + " can approve"))) + "</p>";
+          (easy ? "confirm the assignments to include this REP in the Codex export" :
+            "only " + D.approval_owner + " can confirm assignments"))) + "</p>";
     placeOverlay();
   }
 
@@ -362,7 +390,7 @@
     if (!dragging) return;
     dragging.classList.remove("dragging");
     dragging = null;
-    msg = "Position corrected (local draft, still proposed until " + D.approval_owner + " approves).";
+    msg = "Position corrected (local draft · confirm the assignments before exporting).";
     render();
   }
   document.addEventListener("pointerup", endDrag, true);
@@ -415,7 +443,7 @@
     }
     setDraft(rec, { player_id: s.value });
     msg = (s.value ? shortName(s.value) + " assigned to " + rec.role_label : "Assignment removed") +
-      " · still proposed until " + D.approval_owner + " approves.";
+      " · assignments still proposed until " + D.approval_owner + " confirms.";
     render();
   });
   panel.addEventListener("click", function (ev) {
@@ -435,7 +463,7 @@
     if (b.id === "rpReopen") { reopen(rep); return; }
     if (b.id === "rpJson") {
       var rows = exportRows();
-      if (!rows.length) { msg = "No confirmed data yet — " + D.approval_owner + " must approve a REP first."; render(); return; }
+      if (!rows.length) { msg = "No confirmed data yet — " + D.approval_owner + " must confirm a REP's assignments first."; render(); return; }
       msg = download("FCG-W15-confirmed.json", JSON.stringify(rows, null, 2), "application/json")
         ? rows.length + " confirmed rows exported as JSON for Codex."
         : "Download blocked by the browser.";
@@ -443,7 +471,7 @@
       render(); return;
     }
     if (b.id === "rpCsv") {
-      if (!exportRows().length) { msg = "No confirmed data yet — " + D.approval_owner + " must approve a REP first."; render(); return; }
+      if (!exportRows().length) { msg = "No confirmed data yet — " + D.approval_owner + " must confirm a REP's assignments first."; render(); return; }
       msg = download("FCG-W15-confirmed.csv", csvText(), "text/csv")
         ? exportRows().length + " confirmed rows exported as CSV for Codex."
         : "Download blocked by the browser.";
