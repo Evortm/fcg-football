@@ -12,7 +12,7 @@ window.FCG_REP_REVIEW = {
   "revision_key": "fec02b39049446f06a6fc1be640a147cce4fb199",
   "render_sha1": "e656c0a97ebefa4f72454455d371ffad15f796a1",
   "review_status": "approved",
-  "import_status": "proposed",
+  "import_status": "approved",
   "import_contract": {
     "training_id": "W15-A2",
     "training_row": {
@@ -42,6 +42,17 @@ window.FCG_REP_REVIEW = {
     }
   },
   "approval_owner": "Easy",
+  "approval": {
+    "source": "U7-W15-D1-01-approvals.csv",
+    "channel": "Copy approvals (W15 review modal)",
+    "approved_by": "Easy",
+    "approved_at": [
+      "2026-12-12T04:57:08.247Z"
+    ],
+    "rows": 13,
+    "ledger_key": "fec02b39049446f06a6fc1be640a147cce4fb199",
+    "scope": "approved_outcome + approved_by + approved_at on video_id+cycle_id+rep_id; proposed_outcome and coach corrections are never overwritten"
+  },
   "approval_executor": "WorkBuddy",
   "correction_proposers": [
     "Rash",
@@ -49,9 +60,9 @@ window.FCG_REP_REVIEW = {
   ],
   "counts": {
     "attempts": 13,
-    "succeed": 11,
-    "fail": 0,
-    "unscored": 2,
+    "succeed": 12,
+    "fail": 1,
+    "unscored": 0,
     "proposed": {
       "attempts": 13,
       "success": 11,
@@ -60,18 +71,18 @@ window.FCG_REP_REVIEW = {
       "incomplete": 0
     },
     "approved": {
-      "attempts": 0,
-      "success": 0,
-      "fail": 0,
+      "attempts": 13,
+      "success": 12,
+      "fail": 1,
       "unclear": 0,
       "incomplete": 0
     },
-    "pending_approval": 13
+    "pending_approval": 0
   },
   "gaps_checked": false,
   "gate_open": false,
   "gate_reason": "gaps_checked=false (13 gap rows unchecked)",
-  "candidate_text": "succeed 11 - fail 0  |  13 attempts, 2 not assessed",
+  "candidate_text": "succeed 12 - fail 1  |  13 attempts, 0 not assessed",
   "outcomes": [
     "Success",
     "Fail",
@@ -91,7 +102,7 @@ window.FCG_REP_REVIEW = {
       "start": 0.0,
       "end": 8.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "Zoekt ruimte aan de verre kant en dribbelt vooruit na de aanname."
     },
@@ -103,7 +114,7 @@ window.FCG_REP_REVIEW = {
       "start": 10.0,
       "end": 20.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "Ontvangt aan de verre kant en vindt de meelopende speler aan de nabije kant."
     },
@@ -115,7 +126,7 @@ window.FCG_REP_REVIEW = {
       "start": 23.0,
       "end": 27.0,
       "proposed": "Unclear",
-      "approved": null,
+      "approved": "Fail",
       "coach": "",
       "observation": "Het tijdvak toont vooral het duel bij het doel en de overgang naar de volgende opbouw. Aanname en vervolg van de middenvelder niet betrouwbaar te koppelen."
     },
@@ -127,7 +138,7 @@ window.FCG_REP_REVIEW = {
       "start": 34.0,
       "end": 42.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "De middenvelder neemt aan en gaat vooruit langs de verre kant terwijl Rood druk zet."
     },
@@ -139,7 +150,7 @@ window.FCG_REP_REVIEW = {
       "start": 47.0,
       "end": 55.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "De middenvelder gaat vooruit na de aanname. Rond 0:54 volgt een schot richting het verste minidoel."
     },
@@ -151,7 +162,7 @@ window.FCG_REP_REVIEW = {
       "start": 57.0,
       "end": 68.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "Na de aanname onder druk bereikt de bal de aansluitende speler aan de nabije kant die vooruit gaat."
     },
@@ -163,7 +174,7 @@ window.FCG_REP_REVIEW = {
       "start": 74.0,
       "end": 81.0,
       "proposed": "Unclear",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "Er ligt een tweede bal in beeld. Het vervolg van de ontvangen speelbal is niet betrouwbaar vast te stellen."
     },
@@ -175,7 +186,7 @@ window.FCG_REP_REVIEW = {
       "start": 87.0,
       "end": 93.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "De ontvanger brengt de bal vooruit langs de verre kant terwijl Rood meeloopt."
     },
@@ -187,7 +198,7 @@ window.FCG_REP_REVIEW = {
       "start": 99.0,
       "end": 106.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "De ontvanger neemt vooruit mee onder druk en bereikt de rechterkant."
     },
@@ -199,7 +210,7 @@ window.FCG_REP_REVIEW = {
       "start": 115.0,
       "end": 121.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "De middenvelder loopt in de passlijn en neemt de bal mee richting het verste minidoel."
     },
@@ -211,7 +222,7 @@ window.FCG_REP_REVIEW = {
       "start": 125.0,
       "end": 135.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "De middenvelder neemt aan en dribbelt in de richting van het verste minidoel terwijl Rood naast hem komt."
     },
@@ -223,7 +234,7 @@ window.FCG_REP_REVIEW = {
       "start": 137.0,
       "end": 149.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "De ontvanger komt onder druk en bereikt met de bal de aansluitende speler aan de nabije kant."
     },
@@ -235,7 +246,7 @@ window.FCG_REP_REVIEW = {
       "start": 153.0,
       "end": 162.0,
       "proposed": "Success",
-      "approved": null,
+      "approved": "Success",
       "coach": "",
       "observation": "De middenvelder ontvangt en betrekt de aansluitende speler die aan de nabije kant verdergaat."
     }
