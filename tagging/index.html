@@ -9,7 +9,9 @@
 <link rel="stylesheet" href="assets/fcg-tokens.css?v=w15g-a6d73a2426">
 <link rel="stylesheet" href="assets/app.css?v=w15g-a6d73a2426">
 <link rel="stylesheet" href="assets/mobile.css?v=w15g-a6d73a2426">
-<link rel="stylesheet" href="assets/rep-review.css?v=reprev-04">
+<link rel="stylesheet" href="assets/rep-review.css?v=proposals-01">
+<link rel="stylesheet" href="assets/rep-workspace.css?v=proposals-01">
+<link rel="stylesheet" href="assets/rep-proposals.css?v=proposals-01">
 </head>
 <body>
 <!-- Desktop workspace: the Tags / help panel stays in the DOM and opens as an
@@ -43,7 +45,7 @@
     <!-- One action only: copy the tag rows straight to the clipboard. The
          less-used export tools live in the Quick start panel at the bottom. -->
     <label class="btn ghost" id="extrasToggle" for="showExtras" type="button"
-            title="Open the saved tags panel; click again to close">Tags / help</label>
+            title="Open the saved tags / help panel; click again to close">Help</label>
     <button class="btn ghost" id="exportBtn" type="button"
             title="Copy all tags, then paste into weekfile > Tags > A2 · 复制标签行，粘贴到周文件 Tags">Export 导出</button>
   </div>
@@ -53,6 +55,11 @@
   <!-- Compact horizontal rep strip: one button per approved rep. Sits above
        both workspace columns; driven by assets/rep-review.js (layout only). -->
   <div class="rr rep-strip" id="repReview"></div>
+
+  <!-- W15 U8 / U9-W proposal strip: shown only on the two existing D1 clips.
+       data/w15-proposals.js + assets/rep-proposals.js own this bar; the U7
+       approved rep bar above is untouched. -->
+  <div class="rr rep-strip" id="propReview" hidden></div>
 
   <section class="card stage">
     <div class="card-head">
@@ -291,6 +298,23 @@
     <div class="teamlist-body" id="teamlistBody"></div>
   </aside>
 
+  <!-- Extra information: the selected player's name above the app's OWN text
+       box and the three ORIGINAL actions. Assessments stay inline in the
+       Teamlist rows, where app.js builds them. No duplicate table, no P1-P4. -->
+  <section class="card rr-tagpanel" id="rrTagPanel">
+    <div class="rr-player-head">
+      <span class="rr-player-label">Extra information</span>
+      <strong id="rrPlayerName">Select a player</strong>
+      <span class="rr-rep-chip" id="rrRepChip"></span>
+    </div>
+    <div class="rr-notes" id="rrNotes"></div>
+    <div class="rr-actions" id="rrActions"></div>
+  </section>
+
+  <!-- W15 proposals: three draggable starting-position markers, player
+       assignment, Easy approval and confirmed-data export for Codex. -->
+  <section class="card" id="propPanel" hidden></section>
+
   <section class="card events">
     <div class="card-head">
       <h2>Tags <span class="count" id="eventCount">0</span></h2>
@@ -410,7 +434,10 @@
 <script src="assets/core.js?v=w15g-a6d73a2426"></script>
 <script src="assets/app.js?v=w15g-a6d73a2426"></script>
 <script src="assets/mobile.js?v=w15g-a6d73a2426"></script>
-<script src="data/rep-review.js?v=reprev-04"></script>
-<script src="assets/rep-review.js?v=reprev-04"></script>
+<script src="data/rep-review.js?v=reprev-06"></script>
+<script src="assets/rep-review.js?v=restore-01"></script>
+<script src="assets/rep-workspace.js?v=restore-01"></script>
+<script src="data/w15-proposals.js?v=proposals-01"></script>
+<script src="assets/rep-proposals.js?v=proposals-01"></script>
 </body>
 </html>

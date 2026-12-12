@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Import Codex's W15 U8 / U9-W tagging proposals into /tagging.
+
+Reads times.csv + starts.csv from the Codex output folder, joins them on the
+composite key (video_id, cycle_id, revision, rep_id), attaches the EXISTING FCG
+clip ID / raw video file / roster (no new uploads or rendering), and writes
+tagging/data/w15-proposals.js.
+
+Every imported record stays review_status="proposed". Approvals are an explicit
+Easy action in the browser and live in a separate localStorage map; this script
+never writes confirmed data and never rewrites the tagging store.
+"""
+import csv
+import io
+import json
+import os
+import re
+from datetime import datetime, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = r"C:/Users/munni/Documents/Codex/2026-12-11/can/outputs/WorkBuddy-W15-times"
+OUT = os.path.join(ROOT, "tagging", "data", "w15-proposals.js")
+
+# Codex video_id -> existing FCG clip (verified against tagging/data/w15-data.js
+# and the raw files in tagging/media/w15/). Durations come from the Codex
+# A2-D1-videobronnen.csv / source.json files and match the FCG clip metadata.
+VIDEOS = {
+    "W15-A2-U8-D1": {
+        "fcg_video_id": "VID-FCG-A2F-D1-U08G-TUE-01",
+        "fcg_team": "U08-G",
+        "clip_file": "media/w15/W15-A2-D1-U8-TUE.mp4",
+        "source_path": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/TUE/U8-D1.mp4",
+        "duration_s": 180.2667,
+        "cut_s": 170,
+        "sha1": "3e115e63d36cf56d45fbfa0417ba258a244de2c2",
+    },
+    "W15-A2-U9-W-D1": {
+        "fcg_video_id": "VID-FCG-A2F-D1-U08W-TUE-01",
+        "fcg_team": "U09-W",
+        "clip_file": "media/w15/W15-A2-D1-U9W-TUE.mp4",
+        "source_path": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/TUE/U9W-D1.mp4",
+        "duration_s": 170.966666,
+        "cut_s": 170,
+        "sha1": "f431e58db532e2fef7017355b9dea4130837c58d",
+    },
+}
+ROLES = [
+    {"role": "passer", "label": "Passer", "track_id": "P1", "rgb": "#C1F532"},
+    {"role": "midfielder", "label": "Midfielder", "track_id": "P2", "rgb": "#54E6FF"},
+    {"role": "defender", "label": "Defender", "track_id": "P3", "rgb": "#FF94CE"},
+]
+MATCH_KEY = ("video_id", "cycle_id", "revision", "rep_id")
+
+
+def key_of(row):
+    return "|".join(str(row[k]) for k in MATCH_KEY)
+
+
+def num(v):
+    if v is None or str(v).strip() == "":
+        return None
+    f = float(v)
+    return int(f) if f.is_integer() else f
+
+
+def read_js_object(path, varname):
+    """Read a `window.X = {...};` data file as JSON (one JS-only value stubbed)."""
+    s = io.open(path, encoding="utf-8").read()
+    s = s[s.index("=", s.index(varname)) + 1:].strip().rstrip(";").strip()
+    s = s.replace("window.PILOT.roster", "null")
+    # w15-data.js carries a small trailing IIFE after the object literal.
+    obj, _ = json.JSONDecoder().raw_decode(s)
+    return obj
+
+
+def main():
+    times = list(csv.DictReader(io.open(os.path.join(SRC, "times.csv"), encoding="utf-8-sig", newline="")))
+    starts = list(csv.DictReader(io.open(os.path.join(SRC, "starts.csv"), encoding="utf-8-sig", newline="")))
+    assert len(times) == 19, "expected 19 rep windows, got %d" % len(times)
+    assert len(starts) == 57, "expected 57 starting positions, got %d" % len(starts)
+
+    index = {key_of(r): r for r in times}
+    assert len(index) == len(times), "duplicate composite key in times.csv"
+    by_rep = {}
+    for s in starts:
+        k = key_of(s)
+        assert k in index, "start has no matching window: %s" % k
+        assert num(s["source_time_s"]) == num(index[k]["window_start_s"]), \
+            "start time does not match its window: %s" % k
+        by_rep.setdefault(k, []).append(s)
+    assert len(by_rep) == 19 and all(len(v) == 3 for v in by_rep.values())
+    assert all({x["role_hint"] for x in v} == {"passer", "midfielder", "defender"}
+               for v in by_rep.values())
+    assert all(r["review_status"] == "proposed" for r in times + starts)
+
+    w15 = read_js_object(os.path.join(ROOT, "tagging", "data", "w15-data.js"), "window.FCG_W15")
+    players = read_js_object(os.path.join(ROOT, "tagging", "data", "players.js"), "window.FCG_PLAYERS")
+    pidx = {p["id"]: p for p in players["players"]}
+    clips = {c["id"]: c for c in w15["clips"]}
+
+    videos = []
+    for vid, meta in VIDEOS.items():
+        c = clips[meta["fcg_video_id"]]
+        assert c["file"] == meta["clip_file"], "clip file mismatch for " + vid
+        assert abs(float(c["duration"]) - meta["duration_s"]) < 0.01, "duration mismatch for " + vid
+        assert os.path.isfile(os.path.join(ROOT, "tagging", meta["clip_file"])), \
+            "raw video missing for " + vid
+        cycle = next((r for r in times if r["video_id"] == vid), None)
+        assert cycle is not None
+        roster = []
+        for pid in c["rosterIds"]:
+            p = pidx.get(pid, {})
+            roster.append({"id": pid, "name": p.get("nickname", pid), "cn": p.get("cn", ""),
+                           "team": p.get("team", "")})
+        videos.append(dict(
+            video_id=vid, cycle_id=cycle["cycle_id"], revision=num(cycle["revision"]),
+            team=cycle["team"], fcg_video_id=meta["fcg_video_id"], fcg_team=meta["fcg_team"],
+            drill="D1", clip_file=meta["clip_file"], source_path=meta["source_path"],
+            duration_s=meta["duration_s"], cut_s=meta["cut_s"], sha1=meta["sha1"],
+            roster=roster,
+        ))
+
+    vmap = {v["video_id"]: v for v in videos}
+    reps, positions = [], []
+    for t in times:
+        v = vmap[t["video_id"]]
+        k = key_of(t)
+        rep = dict(
+            video_id=t["video_id"], cycle_id=t["cycle_id"], revision=num(t["revision"]),
+            rep_id=str(t["rep_id"]), key=k, fcg_video_id=v["fcg_video_id"],
+            clip_file=v["clip_file"],
+            window_start_s=num(t["window_start_s"]), window_end_s=num(t["window_end_s"]),
+            verified_release_s=num(t["verified_release_s"]), truncated=t["truncated"] == "1",
+            time_base=t["time_base"], review_status="proposed",
+            approval_owner="Easy", approval_required=True,
+        )
+        reps.append(rep)
+        for s in sorted(by_rep[k], key=lambda x: [r["role"] for r in ROLES].index(x["role_hint"])):
+            role = next(r for r in ROLES if r["role"] == s["role_hint"])
+            positions.append(dict(
+                video_id=s["video_id"], cycle_id=s["cycle_id"], revision=num(s["revision"]),
+                rep_id=str(s["rep_id"]), key=k + "|" + role["role"], rep_key=k,
+                source_time_s=num(s["source_time_s"]),
+                role_hint=role["role"], role_label=role["label"], track_id=role["track_id"],
+                x_norm=num(s["x_norm"]), y_norm=num(s["y_norm"]),
+                anchor=s["anchor"], coordinates="normalized 0-1 from top-left of video",
+                player_id="", review_status="proposed", approval_owner="Easy",
+                approval_required=True,
+            ))
+
+    payload = {
+        "source": SRC,
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "week": "W15", "topic": "A2", "drill": "D1",
+        "import_status": "proposed", "review_status": "proposed",
+        "approval_owner": "Easy", "approval_required": True,
+        "match_key": list(MATCH_KEY),
+        "match_key_format": "video_id|cycle_id|revision|rep_id",
+        "unique_key": "video_id + cycle_id + revision + rep_id (starts add role_hint)",
+        "mode": "upsert (no duplicate rows on reimport; confirmed data is never overwritten)",
+        "time_base": "source_start_seconds",
+        "coordinates": "normalized 0-1 from top-left of video",
+        "anchor": "shirt_center",
+        "color": "role marker color is a visual identifier only - never a join key",
+        "roles": ROLES,
+        "videos": videos,
+        "reps": reps,
+        "starts": positions,
+        "export_contract": {
+            "consumer": "Codex individual player tracking videos",
+            "join_keys": list(MATCH_KEY) + ["track_id"],
+            "preserve_string_ids": True,
+            "review_status": "confirmed only; proposed records are never exported",
+            "approval_write": "approved_by=Easy + approved_at + review_status=confirmed, only after explicit approval",
+            "fields": ["video_id", "fcg_video_id", "clip_file", "cycle_id", "revision", "rep_id",
+                       "key", "window_start_s", "window_end_s", "verified_release_s", "truncated",
+                       "time_base", "source_time_s", "role_hint", "track_id", "player_id",
+                       "x_norm", "y_norm", "anchor", "coordinates", "review_status",
+                       "approved_by", "approved_at", "approval_owner"],
+        },
+        "counts": {"videos": len(videos), "rep_windows": len(reps), "starting_positions": len(positions),
+                   "proposed": len(reps) + len(positions), "confirmed": 0},
+    }
+    with io.open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("/* Generated by tools/import_w15_proposals.py - do not hand-edit. */\n")
+        f.write("window.FCG_W15_PROPOSALS = ")
+        f.write(json.dumps(payload, ensure_ascii=False, indent=2))
+        f.write(";\n")
+    print("wrote", OUT)
+    print("videos", len(videos), "reps", len(reps), "starts", len(positions))
+    for v in videos:
+        print(" ", v["video_id"], "->", v["fcg_video_id"], v["clip_file"], "roster", len(v["roster"]))
+
+
+if __name__ == "__main__":
+    main()
