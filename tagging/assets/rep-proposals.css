@@ -48,6 +48,14 @@
   border:1px solid var(--fcg-status-warn-line)}
 .rp-status.ok{background:var(--fcg-status-good-surface);color:var(--fcg-status-good);
   border-color:var(--fcg-status-good-line)}
+/* Outcome published from the W15 review site (Success / Fail / Unclear / Incomplete). */
+.rp-outcome{font:700 9px/1 var(--fcg-font);letter-spacing:.05em;padding:4px 6px;
+  border-radius:5px;white-space:nowrap;background:var(--fcg-status-neutral-surface);
+  color:var(--fcg-status-neutral);border:1px solid var(--fcg-status-neutral-line)}
+.rp-outcome.success{background:var(--fcg-status-good-surface);color:var(--fcg-status-good);
+  border-color:var(--fcg-status-good-line)}
+.rp-outcome.fail{background:var(--fcg-status-warn-surface);color:var(--fcg-status-warn);
+  border-color:var(--fcg-status-warn-line)}
 .rp-roles{display:grid;gap:4px;min-height:0}
 .rp-role{display:flex;align-items:center;gap:6px;min-width:0}
 .rp-dot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;

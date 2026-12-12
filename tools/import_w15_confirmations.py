@@ -24,6 +24,7 @@ PROPOSALS = os.path.join(ROOT, "tagging", "data", "w15-proposals.js")
 TAG_OUT = os.path.join(ROOT, "tagging", "data", "w15-confirmed.js")
 SITE_OUT = os.path.join(ROOT, "track1", "w15-confirmed-data.js")
 OWNER = "Easy"
+OUTCOMES = ("Success", "Fail", "Unclear", "Incomplete")
 
 
 def read_js_object(path, varname):
@@ -59,6 +60,8 @@ def main():
         assert r.get("review_status") == "confirmed", "not confirmed: %s" % k
         assert r.get("confirmed_by", r.get("approved_by")) == OWNER, \
             "only %s may confirm repetitions: %s" % (OWNER, k)
+        outval = str(r.get("outcome", "") or "")
+        assert not outval or outval in OUTCOMES, "bad outcome %s for %s" % (outval, k)
         out.append({
             "key": k, "video_id": p["video_id"], "fcg_video_id": p["fcg_video_id"],
             "cycle_id": p["cycle_id"], "revision": p["revision"], "rep_id": p["rep_id"],
@@ -66,6 +69,7 @@ def main():
             "confirmed_by": OWNER,
             "confirmed_at": r.get("confirmed_at", r.get("approved_at", "")),
             "review_status": "confirmed", "approval_owner": OWNER,
+            "outcome": outval,
         })
     out.sort(key=lambda r: (r["video_id"], int(r["rep_id"])))
 

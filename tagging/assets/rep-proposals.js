@@ -31,9 +31,12 @@
   var CONF_KEY = "fcg.w15proposals.v1.confirmed";   /* never cleared by import */
   var drafts = load(DRAFT_KEY), confirmed = load(CONF_KEY);
   /* Published website confirmations: the ONLY thing that can reveal a REP. */
-  var siteKeys = {};
+  var siteKeys = {}, siteOutcomes = {};
   (C.keys || []).forEach(function (k) { siteKeys[k] = true; });
+  (C.confirmations || []).forEach(function (r) { if (r && r.outcome) siteOutcomes[r.key] = r.outcome; });
   function siteConfirmed(k) { return !!siteKeys[String(k)]; }
+  /* Outcome set on the W15 review site and published with Copy confirmations. */
+  function siteOutcome(k) { return siteOutcomes[String(k)] || ""; }
   var curVideo = null, activeKey = "", msg = "", dragging = null;
 
   function load(k) {
@@ -294,6 +297,9 @@
       '<div class="rp-head"><strong>Starting positions</strong>' +
         '<span class="rp-rep-label">REP #' + esc(rep.rep_id) + " · " + fmt(rep.window_start_s) +
           "–" + fmt(rep.window_end_s) + "</span>" +
+        (siteOutcome(rep.key) ? '<span class="rp-outcome ' +
+          esc(siteOutcome(rep.key).toLowerCase()) + '" title="Outcome confirmed on the W15 review site">' +
+          esc(siteOutcome(rep.key).toUpperCase()) + "</span>" : "") +
         '<span class="rp-status ' + (locked ? "ok" : "") + '">' +
           (locked ? "ASSIGNMENTS CONFIRMED" : "ASSIGNMENTS PROPOSED") + "</span></div>" +
       '<div class="rp-roles">' + roleRows(rep) + "</div>" +

@@ -23,6 +23,9 @@ OUT = os.path.join(ROOT, "tagging", "data", "w15-proposals.js")
 # The hosted W15 review app shows the SAME proposed windows on its confirmation
 # page. It is a separate deployment (track1/), so it needs its own data file.
 SITE_OUT = os.path.join(ROOT, "track1", "w15-proposed-data.js")
+# Optional window corrections from "Copy times" in the W15 rate modal. They are
+# published only when WorkBuddy writes this file and reruns this generator.
+CORR = os.path.join(ROOT, "tools", "data", "w15-rep-time-corrections.json")
 
 # Codex video_id -> existing FCG clip (verified against tagging/data/w15-data.js
 # and the raw files in tagging/media/w15/). Durations come from the Codex
@@ -66,6 +69,29 @@ def num(v):
     return int(f) if f.is_integer() else f
 
 
+def load_edits():
+    """Corrections + player tags from the review site's 'Copy times'/'Copy tags'."""
+    if not os.path.isfile(CORR):
+        return {}, {}
+    raw = json.load(io.open(CORR, encoding="utf-8"))
+    corr, tags = {}, {}
+    for c in raw.get("corrections", []):
+        k = c["key"]
+        assert k not in corr, "duplicate correction key: " + k
+        a, b = num(c["window_start_s"]), num(c["window_end_s"])
+        assert a is not None and b is not None and a >= 0 and a < b, "bad window: " + k
+        corr[k] = {"start": a, "end": b, "edited_by": c.get("edited_by", "Easy"),
+                   "edited_at": c.get("edited_at", "")}
+    for t in raw.get("player_tags", []):
+        k = t["key"]
+        assert k not in tags, "duplicate player tag: " + k
+        assert str(t.get("role_hint", "")) in ("passer", "midfielder", "defender"), \
+            "bad role for player tag: " + k
+        tags[k] = {"player_id": t.get("player_id", ""),
+                   "tagged_by": t.get("tagged_by", "Easy"), "tagged_at": t.get("tagged_at", "")}
+    return corr, tags
+
+
 def read_js_object(path, varname):
     """Read a `window.X = {...};` data file as JSON (one JS-only value stubbed)."""
     s = io.open(path, encoding="utf-8").read()
@@ -81,6 +107,21 @@ def main():
     starts = list(csv.DictReader(io.open(os.path.join(SRC, "starts.csv"), encoding="utf-8-sig", newline="")))
     assert len(times) == 19, "expected 19 rep windows, got %d" % len(times)
     assert len(starts) == 57, "expected 57 starting positions, got %d" % len(starts)
+
+    corr, tags = load_edits()
+    assert all(k in {key_of(r) for r in times} for k in corr), "correction has no matching window"
+    applied = 0
+    for t in times:
+        c = corr.get(key_of(t))
+        if not c:
+            continue
+        # Starts share the window IN as source_time_s; keep the join invariant.
+        for s in starts:
+            if key_of(s) == key_of(t):
+                s["source_time_s"] = str(c["start"])
+        t["window_start_s"], t["window_end_s"] = str(c["start"]), str(c["end"])
+        t["window_edited_by"], t["window_edited_at"] = c["edited_by"], c["edited_at"]
+        applied += 1
 
     index = {key_of(r): r for r in times}
     assert len(index) == len(times), "duplicate composite key in times.csv"
@@ -137,6 +178,9 @@ def main():
             time_base=t["time_base"], review_status="proposed",
             approval_owner="Easy", approval_required=True,
         )
+        if t.get("window_edited_at") or t.get("window_edited_by"):
+            rep["window_edited_by"] = t["window_edited_by"]
+            rep["window_edited_at"] = t["window_edited_at"]
         reps.append(rep)
         for s in sorted(by_rep[k], key=lambda x: [r["role"] for r in ROLES].index(x["role_hint"])):
             role = next(r for r in ROLES if r["role"] == s["role_hint"])
@@ -150,6 +194,20 @@ def main():
                 player_id="", review_status="proposed", approval_owner="Easy",
                 approval_required=True,
             ))
+
+    # Published player tags land in the SAME starts[].player_id field that the
+    # /tagging assignment panel reads; no separate published file is needed.
+    pkeys = {p["key"]: p for p in positions}
+    assert all(k in pkeys for k in tags), "player tag has no matching start"
+    roster_ids = {v["video_id"]: {x["id"] for x in v["roster"]} for v in videos}
+    applied_tags = 0
+    for k, t in tags.items():
+        p = pkeys[k]
+        assert not t["player_id"] or t["player_id"] in roster_ids[p["video_id"]], \
+            "player not in /tagging roster: " + k
+        p["player_id"] = t["player_id"]
+        p["tagged_by"], p["tagged_at"] = t["tagged_by"], t["tagged_at"]
+        applied_tags += 1
 
     payload = {
         "source": SRC,
@@ -182,7 +240,8 @@ def main():
                        "approved_by", "approved_at", "approval_owner"],
         },
         "counts": {"videos": len(videos), "rep_windows": len(reps), "starting_positions": len(positions),
-                   "proposed": len(reps) + len(positions), "confirmed": 0},
+                   "proposed": len(reps) + len(positions), "confirmed": 0,
+                   "time_corrections": applied, "player_tags": applied_tags},
     }
     with io.open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("/* Generated by tools/import_w15_proposals.py - do not hand-edit. */\n")
@@ -196,13 +255,18 @@ def main():
         "review_status": "proposed", "approval_owner": "Easy", "approval_required": True,
         "match_key": list(MATCH_KEY), "match_key_format": "video_id|cycle_id|revision|rep_id",
         "tagging_url": "/tagging/", "clip_base_url": "https://www.fcgfootball.com/tagging/",
-        "videos": [{k: v[k] for k in ("video_id", "cycle_id", "revision", "team", "drill",
-                                      "fcg_video_id", "clip_file", "duration_s")} for v in videos],
+        "videos": [dict({k: v[k] for k in ("video_id", "cycle_id", "revision", "team", "drill",
+                                           "fcg_video_id", "clip_file", "duration_s")},
+                        roster=v["roster"]) for v in videos],
         "reps": [{k: r[k] for k in ("key", "video_id", "fcg_video_id", "clip_file", "cycle_id",
                                     "revision", "rep_id", "window_start_s", "window_end_s",
                                     "verified_release_s", "truncated", "time_base", "review_status")}
                  for r in reps],
-        "counts": {"videos": len(videos), "rep_windows": len(reps)},
+        "starts": [{k: p[k] for k in ("key", "rep_key", "video_id", "rep_id", "role_hint",
+                                     "role_label", "track_id", "player_id")} for p in positions],
+        "counts": {"videos": len(videos), "rep_windows": len(reps),
+                   "starting_positions": len(positions), "time_corrections": applied,
+                   "player_tags": applied_tags},
     }
     with io.open(SITE_OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("/* Generated by tools/import_w15_proposals.py - do not hand-edit. */\n")
@@ -211,7 +275,8 @@ def main():
         f.write(";\n")
     print("wrote", SITE_OUT)
     print("wrote", OUT)
-    print("videos", len(videos), "reps", len(reps), "starts", len(positions))
+    print("videos", len(videos), "reps", len(reps), "starts", len(positions),
+          "time corrections", applied, "player tags", applied_tags)
     for v in videos:
         print(" ", v["video_id"], "->", v["fcg_video_id"], v["clip_file"], "roster", len(v["roster"]))
 
