@@ -5,6 +5,11 @@
    clicking its own Set start / Set end buttons; player + focus-point ratings
    stay in the normal tag form (no ledger, no cloud writes from here).
 
+   COMPACT STRIP: the table is replaced by one horizontal button per approved
+   rep (color swatch, #number, approved ✓/✗). One click selects the rep AND
+   plays its exact window. Coach-outcome / gap checks, the 16-column Copy
+   checks CSV and all data stay intact; the gaps tab is hidden.
+
    REP-ONLY TAGGING: on the approved clip, a player tag may use ONLY one of the
    13 approved windows. Manual start/end markers (buttons, keyboard S/E and the
    phone marker actions) are blocked, and every saved tag gets the full rep key
@@ -161,10 +166,10 @@
       : (clip ? "DRILLBOX · mark your own ≥ 20 s window" : "");
   }
   function activeRow(id) {
-    Array.prototype.forEach.call(host.querySelectorAll("tr.active"),
+    Array.prototype.forEach.call(host.querySelectorAll(".rr-rep.active"),
       function (x) { x.classList.remove("active"); });
-    var tr = host.querySelector('tr[data-rep="' + String(id).replace(/"/g, "") + '"]');
-    if (tr) tr.classList.add("active");
+    var b = host.querySelector('.rr-rep[data-rep="' + String(id).replace(/"/g, "") + '"]');
+    if (b) b.classList.add("active");
   }
   /* Prefill the app's OWN start/end markers via its existing buttons: no app.js
      changes, no bypass of its validation, lock or save path. */
@@ -191,13 +196,25 @@
     }
     at(r.start);
     chosenRep = String(r.id);
-    var form = document.getElementById("tagForm");
-    if (form && form.scrollIntoView) form.scrollIntoView({ behavior: "smooth", block: "start" });
     var ps = document.getElementById("playerSearch");
     if (ps) setTimeout(function () { try { ps.focus({ preventScroll: true }); } catch (e) {} }, 300);
     render("rep #" + r.id + " " + fmt(r.start) + "–" + fmt(r.end) +
       " · markers set · pick a player and rate every focus point · saves as " + repMark(r));
     activeRow(r.id);
+  }
+  /* One click on a rep button: select it (markers + rep key) AND play exactly
+     that window. Same approved-window data, same app-owned video element. */
+  function playRep(r) {
+    var v = document.getElementById("video");
+    if (!v) return;
+    watchStart = r.start;
+    watchEnd = r.end;
+    try { v.currentTime = r.start; v.play(); } catch (e) {}
+  }
+  function chooseRep(id) {
+    var r = repById(id);
+    tagRep(id);
+    if (r) playRep(r);
   }
   /* Pause when a watched rep window ends, so the frame stays in view. */
   var vEl = document.getElementById("video");
@@ -218,30 +235,25 @@
     return v === "Success" ? "ok" : (v === "Unclear" || v === "Incomplete" ? "unclear" : "");
   }
 
-  function repTable() {
-    var rows = D.reps.map(function (r) {
-      var v = state.reps[r.id] || "";
-      var final = r.approved || r.proposed;
-      return '<tr data-rep="' + esc(r.id) + '"' +
-        (chosenRep === String(r.id) ? ' class="active"' : "") + '>' +
-        '<td><span class="rr-sw" style="background:' + esc(r.rgb) + '"></span><span class="rr-num">#' + esc(r.id) + '</span></td>' +
-        '<td>' + esc(r.name) + '</td>' +
-        '<td class="rr-time">' + fmt(r.start) + "–" + fmt(r.end) + '</td>' +
-        '<td class="rr-out ' + outcomeCls(final) + '"' +
-          (r.approved && r.approved !== r.proposed ?
-            ' title="Approved by ' + esc(D.approval_owner) + '; proposed was ' + esc(r.proposed) + '"' : "") +
-          '>' + esc(final) + (r.approved && r.approved !== r.proposed ? " \u2713" : "") + '</td>' +
-        '<td><select class="rr-sel" data-kind="reps" data-id="' + esc(r.id) + '">' +
-          options(D.outcomes, v) + '</select></td>' +
-        '<td><button class="rr-play" type="button" data-seek="' + r.start + '" data-end="' + r.end +
-          '" title="Play exactly this rep window">▶</button></td>' +
-        '<td><button class="rr-tag" type="button" data-tag="' + esc(r.id) +
-          '" title="Use this window as the start/end markers, then tag a player and rate the focus points">Tag</button></td>' +
-        '<td class="rr-obs">' + esc(r.observation) + '</td></tr>';
-    }).join("");
-    return '<table class="rr-table"><thead><tr><th>Rep</th><th>Color</th><th>Window</th>' +
-      '<th>Approved</th><th>Coach outcome</th><th>Watch</th><th>Tag</th><th>Observation</th></tr></thead>' +
-      '<tbody>' + rows + '</tbody></table>';
+  /* Compact horizontal rep buttons: color swatch, rep number, approved outcome.
+     No color name, window, coach outcome, Tag column or observation in the UI;
+     all of that data still lives in D and in the Copy checks CSV. */
+  function repStrip() {
+    return '<div class="rr-strip" role="group" aria-label="Approved reps">' +
+      D.reps.map(function (r) {
+        var final = r.approved || r.proposed;
+        var mark = final === "Success" ? "\u2713" : (final === "Fail" ? "\u2717" : "?");
+        return '<button class="rr-rep' + (final === "Fail" ? " bad" : " ok") +
+          (chosenRep === String(r.id) ? " active" : "") + '" type="button"' +
+          ' data-rep="' + esc(r.id) + '" data-tag="' + esc(r.id) + '"' +
+          ' data-seek="' + r.start + '" data-end="' + r.end + '"' +
+          ' title="Rep #' + esc(r.id) + " · " + esc(r.name) + " · " +
+            fmt(r.start) + "\u2013" + fmt(r.end) + " · " + esc(final) +
+            '" aria-label="Rep ' + esc(r.id) + " " + esc(final) + '">' +
+          '<span class="rr-sw" style="background:' + esc(r.rgb) + '"></span>' +
+          '<span class="rr-num">#' + esc(r.id) + '</span>' +
+          '<span class="rr-mark">' + mark + '</span></button>';
+      }).join("") + '</div>';
   }
 
   function gapTable() {
@@ -263,8 +275,6 @@
   function render(msg) {
     visible();
     var c = D.counts;
-    var filled = Object.keys(state.reps).filter(function (k) { return state.reps[k]; }).length +
-                 Object.keys(state.gaps).filter(function (k) { return state.gaps[k]; }).length;
     host.innerHTML =
       '<div class="rr-head">' +
         '<h3>Rep review · ' + esc(D.team) + " " + esc(D.drill) + '</h3>' +
@@ -276,17 +286,10 @@
         '<span class="rr-spacer"></span>' +
         '<button class="rr-btn ghost" type="button" id="rrCopy">Copy checks</button>' +
       '</div>' +
-      '<div class="rr-body">' +
-        '<div class="rr-tabs">' +
-          '<button class="rr-tab' + (tab === 'reps' ? ' on' : '') + '" type="button" data-tab="reps">13 reps</button>' +
-          '<button class="rr-tab' + (tab === 'gaps' ? ' on' : '') + '" type="button" data-tab="gaps">13 gaps (' +
-            Object.keys(state.gaps).filter(function (k) { return state.gaps[k]; }).length + '/13)</button>' +
-        '</div>' +
-        (tab === "reps" ? repTable() : gapTable()) +
-      '</div>' +
+      '<div class="rr-body">' + repStrip() + '</div>' +
       '<div class="rr-foot"><span class="rr-gate-note" id="rrGateNote"></span>' +
-        esc(D.gate_reason) + ' · owner ' + esc(D.approval_owner) +
-        ' · ' + esc(D.revision_key.slice(0, 8)) + ' · ' + filled + '/26 checks on this device' +
+        'owner ' + esc(D.approval_owner) +
+        ' · ' + esc(D.revision_key.slice(0, 8)) +
         (msg ? ' · <span class="rr-msg">' + esc(msg) + '</span>' : '') + '</div>';
     applyGateUi();
   }
@@ -316,7 +319,7 @@
     var b = ev.target.closest ? ev.target.closest("button") : null;
     if (!b) return;
     if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
-    if (b.dataset.tag) { tagRep(b.dataset.tag); return; }
+    if (b.dataset.tag) { chooseRep(b.dataset.tag); return; }
     if (b.dataset.seek !== undefined) {
       var v = document.getElementById("video");
       if (v) {
