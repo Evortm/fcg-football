@@ -50,9 +50,12 @@
     display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
 .rr.rep-strip .rr-gate-note{display:inline;margin:0;flex:0 0 auto}
 .rr.rep-strip .rr-msg{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
-.rr-strip{display:flex;flex-wrap:wrap;gap:6px}
-.rr-rep{display:inline-flex;align-items:center;gap:5px;
-    padding:6px 9px;border:1px solid var(--fcg-border-strong);border-radius:7px;
+/* Two balanced rows that each stretch the full width: 13 reps -> 7 + 6.
+   flex-grow makes the shorter second row fill the same width as the first. */
+.rr-strip{display:flex;flex-wrap:wrap;gap:5px}
+.rr-rep{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    flex:1 1 calc((100% - 30px)/7);min-width:0;
+    padding:6px 8px;border:1px solid var(--fcg-border-strong);border-radius:7px;
     background:var(--fcg-surface-raised);color:var(--fcg-text);
     font:600 12px/1 var(--fcg-mono);white-space:nowrap;cursor:pointer}
 .rr-rep .rr-sw{display:inline-block;width:11px;height:11px;margin-right:0;
