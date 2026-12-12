@@ -21,19 +21,24 @@
   var KEY = "fcg.tagrestore.v1." + D.cycle_id;
   var POSCOL = "30px ";
   var LAPTOP = window.matchMedia("(min-width:1081px) and (min-height:560px)");
-  /* Tracking colors are their OWN palette. Never derived from --rc / REP colors. */
+  /* Tracking colors are their OWN palette. Never derived from --rc / REP colors.
+     Only 8 clearly distinct, solid colors: no shade ramps / near-duplicates.
+     Coaches never track 10 players in one REP, so 8 is plenty. */
   var COLORS = [
     { name: "Red", hex: "#FF4D5E" }, { name: "Orange", hex: "#FF9F1C" },
     { name: "Yellow", hex: "#FFE04B" }, { name: "Green", hex: "#4BD07A" },
-    { name: "Cyan", hex: "#2BCBD9" }, { name: "Blue", hex: "#4A7DFF" },
-    { name: "Purple", hex: "#A06BE8" }, { name: "Pink", hex: "#F472C0" },
-    { name: "White", hex: "#F2F6FA" }, { name: "Grey", hex: "#98A7B5" },
-    { name: "Brown", hex: "#B5794A" }, { name: "Lime", hex: "#C1F532" },
-    { name: "Coral", hex: "#FF6A3D" }, { name: "Amber", hex: "#FFC94B" },
-    { name: "Mint", hex: "#8CE05A" }, { name: "Teal", hex: "#2FD39B" },
-    { name: "Sky", hex: "#2E9BFF" }, { name: "Violet", hex: "#7B6BFF" },
-    { name: "Magenta", hex: "#D96BE8" }, { name: "Silver", hex: "#C0CFD8" }
+    { name: "Blue", hex: "#4A7DFF" }, { name: "Purple", hex: "#A06BE8" },
+    { name: "Pink", hex: "#F472C0" }, { name: "White", hex: "#F2F6FA" }
   ];
+  /* Old 20-color palette names stay readable: previously saved #track= tokens
+     and localStorage choices fold into the closest clear color instead of
+     silently losing their tracking color. */
+  var ALIASES = {
+    coral: "Red", brown: "Orange", amber: "Yellow", lime: "Yellow",
+    mint: "Green", teal: "Green", cyan: "Blue", sky: "Blue",
+    violet: "Purple", magenta: "Purple", grey: "White", silver: "White",
+    gray: "White"
+  };
   var state = load();
   var pending = false, restoring = false, bypass = false, lastPick = "", lastRep = "";
 
@@ -82,21 +87,25 @@
       if (COLORS[i].name.toLowerCase() === String(n || "").toLowerCase()) return COLORS[i];
     return null;
   }
-  function hexOf(n) { var c = byName(n); return c ? c.hex : ""; }
   function token(n) { return String(n || "").replace(/[^a-z0-9]/gi, "").toLowerCase(); }
-  function byToken(t) {
+  /* Resolve a canonical name or a legacy shade to one of the 8 clear colors. */
+  function canon(n) {
+    var s = String(n || "").toLowerCase();
     for (var i = 0; i < COLORS.length; i++)
-      if (token(COLORS[i].name) === String(t || "").toLowerCase()) return COLORS[i].name;
-    return "";
+      if (COLORS[i].name.toLowerCase() === s) return COLORS[i].name;
+    return ALIASES[token(n)] || "";
   }
+  function byToken(t) { return canon(t); }
+  function hexOf(n) { var c = byName(canon(n)); return c ? c.hex : ""; }
   /* Color state is keyed by REP ID + player ID, never by a position. */
   function colorOf(rid, pid) {
     var s = state.reps[String(rid)];
-    return (s && s[pid]) || "";
+    return canon((s && s[pid]) || "");
   }
   function setColor(rid, pid, name) {
     if (!rid || !pid) return;
     var k = String(rid), s = state.reps[k] || (state.reps[k] = {});
+    name = canon(name);
     if (name) { s[pid] = name; state.players[pid] = name; }
     else delete s[pid];
     save();
@@ -168,8 +177,12 @@
     if (!rid) return;
     var s = state.reps[String(rid)] || (state.reps[String(rid)] = {});
     var used = {};
-    Object.keys(s).forEach(function (pid) { if (s[pid]) used[s[pid]] = pid; });
+    Object.keys(s).forEach(function (pid) {
+      var c = canon(s[pid]);
+      if (c) { s[pid] = c; used[c] = pid; }
+    });
     function put(pid, name) {
+      name = canon(name);
       if (!pid || !name || s[pid] || used[name] || !byName(name)) return;
       s[pid] = name; used[name] = pid; save();
     }
@@ -198,24 +211,27 @@
   function openPicker(pid, anchor) {
     var p = picker();
     p.dataset.pid = pid;
+    var rid = activeRep(), current = colorOf(rid, pid);
     p.innerHTML = '<div class="rt-picker-head">Tracking color · ' + esc(shortName(pid)) + "</div>" +
       '<div class="rt-swatches">' + COLORS.map(function (c) {
-        var used = Object.keys(state.reps[String(activeRep())] || {}).some(function (k) {
-          return k !== pid && colorOf(activeRep(), k) === c.name;
+        var used = Object.keys(state.reps[String(rid)] || {}).some(function (k) {
+          return k !== pid && colorOf(rid, k) === c.name;
         });
-        return '<button type="button" class="rt-sw" data-color="' + esc(c.name) + '"' +
-          (used ? ' disabled' : '') + ' style="--tc:' + c.hex + '"' +
+        return '<button type="button" class="rt-sw' + (current === c.name ? " current" : "") +
+          '" data-color="' + esc(c.name) + '"' + (used ? ' disabled' : '') +
           ' title="' + esc(c.name) + (used ? " · already used in this REP" : "") + '">' +
-          '</button>';
+          '<span class="rt-sw-dot" style="--tc:' + c.hex + '"></span>' +
+          '<span class="rt-sw-name">' + esc(c.name) + "</span></button>";
       }).join("") + "</div>" +
       '<button type="button" class="rt-none" data-color="">No color</button>' +
-      '<p class="rt-hint">One player needs no color. With 2+ players on this REP, every player needs a unique color.</p>';
+      '<p class="rt-hint">8 clear colors. One player needs no color. With 2+ players on this REP, each needs a unique color.</p>';
     var r = anchor.getBoundingClientRect();
-    p.style.left = Math.max(6, Math.min(window.innerWidth - 216, r.left - 6)) + "px";
-    var top = r.bottom + 6;
-    if (top + 240 > window.innerHeight) top = Math.max(6, r.top - 240 - 6);
-    p.style.top = top + "px";
     p.hidden = false;
+    var ph = p.offsetHeight || 220, pw = p.offsetWidth || 190;
+    p.style.left = Math.max(6, Math.min(window.innerWidth - pw - 6, r.left - 6)) + "px";
+    var top = r.bottom + 6;
+    if (top + ph > window.innerHeight - 6) top = Math.max(6, r.top - ph - 6);
+    p.style.top = top + "px";
   }
   function applyPosColumn() {
     if (host.hidden) return;

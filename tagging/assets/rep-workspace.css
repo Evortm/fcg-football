@@ -25,16 +25,22 @@ body:has(#repReview:not([hidden]),#propReview:not([hidden])) .tl-grid-head{lette
 .rt-dot.set{background:var(--tc);border:2px solid var(--tc);
   box-shadow:0 0 0 2px rgba(255,255,255,.18),inset 0 0 0 1px rgba(0,0,0,.35)}
 .rt-dot.set:hover{box-shadow:0 0 0 2px var(--fcg-accent)}
-.rt-picker{position:fixed;z-index:200;width:206px;padding:10px;
+.rt-picker{position:fixed;z-index:200;width:190px;padding:10px;
   background:var(--fcg-card);border:1px solid var(--fcg-border-strong);
   border-radius:8px;box-shadow:0 18px 48px rgba(0,0,0,.6)}
 .rt-picker[hidden]{display:none}
 .rt-picker-head{font:700 11px/1.3 var(--fcg-font);color:var(--fcg-text);margin-bottom:8px}
-.rt-swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.rt-sw{width:24px;height:24px;padding:0;border-radius:50%;cursor:pointer;
-  background:var(--tc);border:2px solid rgba(255,255,255,.35)}
-.rt-sw:hover,.rt-sw:focus{border-color:var(--fcg-accent);transform:scale(1.1)}
-.rt-sw:disabled{opacity:.28;cursor:not-allowed;transform:none}
+/* 8 solid, clearly distinct colors in a readable 2-column list. No shade ramps. */
+.rt-swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.rt-sw{display:flex;align-items:center;gap:6px;width:100%;height:26px;padding:0 5px;
+  border:1px solid var(--fcg-border);border-radius:5px;
+  background:var(--fcg-surface);color:var(--fcg-text-secondary);
+  font:600 10.5px/1 var(--fcg-font);text-align:left;cursor:pointer}
+.rt-sw-dot{flex:0 0 14px;width:14px;height:14px;border-radius:50%;
+  background:var(--tc);border:1px solid rgba(255,255,255,.45)}
+.rt-sw:hover,.rt-sw:focus{border-color:var(--fcg-accent);color:var(--fcg-text)}
+.rt-sw.current{border-color:var(--fcg-accent);color:var(--fcg-accent)}
+.rt-sw:disabled{opacity:.3;cursor:not-allowed}
 .rt-none{width:100%;height:24px;margin-top:8px;border:1px solid var(--fcg-border);
   border-radius:5px;background:var(--fcg-surface);color:var(--fcg-text-secondary);
   font:500 10.5px/1 var(--fcg-font);cursor:pointer}
