@@ -1,0 +1,65 @@
+{
+  "_comment": "Config data for §9.4. Scope/UI literals live here or in exchange/*.json, never in applicatiecode. Consumed by tools/build_scope_config.py.",
+  "week": "W15",
+  "topic": "A2",
+  "drill": "D1",
+  "owner": "Easy",
+  "format_count_universe": 336,
+  "color_scope": "rep_only",
+  "animation_note": "D1 drawing not extracted in phase 1; nominal_start_animation is null until the animation's numbered symbols are measured.",
+  "active_text": "Phase 1 W15/A2 U8 + U9-W only. Created %s\n",
+  "legacy_videos": {
+    "W15-A2-U8-D1": {
+      "fcg_video_id": "VID-FCG-A2F-D1-U08G-TUE-01",
+      "fcg_team": "U08-G",
+      "clip_file": "media/w15/W15-A2-D1-U8-TUE.mp4",
+      "source_path": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/TUE/U8-D1.mp4",
+      "duration_s": 180.2667,
+      "cut_s": 170,
+      "sha1": "3e115e63d36cf56d45fbfa0417ba258a244de2c2"
+    },
+    "W15-A2-U9-W-D1": {
+      "fcg_video_id": "VID-FCG-A2F-D1-U08W-TUE-01",
+      "fcg_team": "U09-W",
+      "clip_file": "media/w15/W15-A2-D1-U9W-TUE.mp4",
+      "source_path": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/TUE/U9W-D1.mp4",
+      "duration_s": 170.966666,
+      "cut_s": 170,
+      "sha1": "f431e58db532e2fef7017355b9dea4130837c58d"
+    }
+  },
+  "legacy_roles": [
+    {"role": "passer", "label": "Passer", "track_id": "P1", "rgb": "#C1F532"},
+    {"role": "midfielder", "label": "Midfielder", "track_id": "P2", "rgb": "#54E6FF"},
+    {"role": "defender", "label": "Defender", "track_id": "P3", "rgb": "#FF94CE"}
+  ],
+  "phase_labels": {
+    "ACT": "ACT · fake-shot activation",
+    "D1": "D1 · individual defending",
+    "D2": "D2 · defending together",
+    "D3": "D3 · goalkeeper",
+    "D3M": "D3 · sprint / movement"
+  },
+  "clip_id_pattern": "^VID-FCG-([A-Z]\\d+)[A-Z]?-(ACT|D1|D2|D3|TG)-U(\\d+)([A-Z])-",
+  "drill_labels": {
+    "D1": "Press the GK ball",
+    "D2": "Push them outside",
+    "D3": "Shifting",
+    "D4": "Long balls"
+  },
+  "fallback_week": {"A8": "W12", "D1": "W13", "A1": "W14", "A2": "W15"},
+  "roster_group_additions_note": "Easy, 2026-12-13: on a shared List timeslot an FE clip is displayed with the PAR standard, i.e. FE players plus the PAR players present in that same session. Only sessions that actually contain the added group are affected.",
+  "roster_group_additions": {
+    "FE": ["PAR"]
+  },
+  "assess_focus_config": "assess-focus.json",
+  "assess_focus_config_note": "v1.2 W3: active Assess focus matrix + criteria_version are a staged config release in exchange/config/, never literals in app code (§6.2 / v1.1 §2.4).",
+  "selftest_fixture": {
+    "decision_key": "rep_window|W15-A2-U8-D1|U8-W15-D1-04|4|1",
+    "rep_key": "W15-A2-U8-D1|U8-W15-D1-04|4|1",
+    "video_id": "W15-A2-U8-D1",
+    "cycle_id": "U8-W15-D1-04",
+    "revision": "4",
+    "rep_id": "1"
+  }
+}

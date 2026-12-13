@@ -38,6 +38,10 @@ def main():
     d = read_js_object(PROPOSALS, "window.FCG_W15_PROPOSALS")
     index = {r["key"]: r for r in d["reps"]}
     assert len(index) == len(d["reps"]) == 19, "unexpected proposal set"
+    start_keys = {}
+    for s in d["starts"]:
+        rk = s.get("rep_key") or str(s["key"]).rsplit("|", 1)[0]
+        start_keys.setdefault(rk, []).append(s.get("start_key", ""))
 
     rows = []
     if os.path.isfile(SRC):
@@ -48,7 +52,8 @@ def main():
 
     out, seen = [], set()
     for r in rows:
-        k = str(r.get("key", ""))
+        # §10.2 dual-read: `key` stays the alias, `rep_key` is canonical.
+        k = str(r.get("key") or r.get("rep_key") or "")
         assert k in index, "unknown rep key: %s" % k
         assert k not in seen, "duplicate confirmation: %s" % k
         seen.add(k)
@@ -63,9 +68,14 @@ def main():
         outval = str(r.get("outcome", "") or "")
         assert not outval or outval in OUTCOMES, "bad outcome %s for %s" % (outval, k)
         out.append({
-            "key": k, "video_id": p["video_id"], "fcg_video_id": p["fcg_video_id"],
+            "key": k, "rep_key": k,
+            "start_key": "", "start_keys": sorted(start_keys.get(k, [])),
+            "video_id": p["video_id"], "fcg_video_id": p["fcg_video_id"],
             "cycle_id": p["cycle_id"], "revision": p["revision"], "rep_id": p["rep_id"],
             "window_start_s": p["window_start_s"], "window_end_s": p["window_end_s"],
+            "verified_release_s": p.get("verified_release_s"),
+            "truncated": p.get("truncated"), "time_base": p.get("time_base"),
+            "criteria_version": d.get("criteria_version", ""),
             "confirmed_by": OWNER,
             "confirmed_at": r.get("confirmed_at", r.get("approved_at", "")),
             "review_status": "confirmed", "approval_owner": OWNER,
@@ -80,6 +90,8 @@ def main():
         "review_status": "confirmed",
         "match_key_format": d["match_key_format"],
         "match_key": d["match_key"],
+        "key_semantics": "rep_key (key is the deprecated read-alias)",
+        "criteria_version": d.get("criteria_version", ""),
         "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds") if out else None,
         "confirmations": out,
         "keys": [r["key"] for r in out],

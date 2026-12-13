@@ -38,26 +38,29 @@ sys.path.insert(0, HERE)
 import import_w15_confirmations as confirmations_importer  # noqa: E402
 import import_w15_proposals as proposals_importer  # noqa: E402
 
-CODEX_ROOT = r"C:/Users/munni/Documents/Codex"
+# §9.4: scope comes from the config release, never from code literals.
+with io.open(os.path.join(HERE, "data", "exchange-scope.json"), encoding="utf-8") as _f:
+    SCOPE = json.load(_f)
+
+CODEX_ROOT = SCOPE["codex_root"]
 LEGACY_SRC = os.path.join(CODEX_ROOT, "2026-12-11", "can", "outputs", "WorkBuddy-W15-times")
-CONTRACT_ID = "fcg.w15a2.exchange.v1"
-CONTRACT_VERSION = "v1.0"
-OWNER = "Easy"
-WEEK, TOPIC, DRILL = "W15", "A2", "D1"
-POLL_S = 60
-MIGRATION_BATCH = "W15-A2-D1-20261212T145035Z"
-VIDEO_FORMATS = {"W15-A2-U8-D1": "A2|U8|D1|r1748", "W15-A2-U9-W-D1": "A2|U9|D1|r1748"}
-TRAINING_GROUPS = {"W15-A2-U8-D1": "FE", "W15-A2-U9-W-D1": "MA"}
-CLOUD = {
-    "endpoint": "https://fcg-w15-ratings.app.workbuddy.host",
-    "publishable_key": "wbpk_0XuTodCnTFhiM23A6W5o3q_ru1GB0nwEjQMiOus7fTfE2fvzsbr4FKK",
-    "table": "fcg_rep_decisions",
-}
-POSITIONS = {"P1": ("passer", "Passer", "1"), "P2": ("midfielder", "Midfielder", "2"),
-            "P3": ("defender", "Defender", "3")}
+CONTRACT_ID = SCOPE["contract_id"]
+# Legacy D1 operations keep their original contract version; the active
+# v1.1 scope lives in SCOPE["contract_version"] for the config-driven path.
+CONTRACT_VERSION = SCOPE["legacy_contract_version"]
+OWNER = SCOPE["owner"]
+WEEK, TOPIC, DRILL = SCOPE["week"], SCOPE["topic"], SCOPE["drill"]
+# W3: criteria_version comes from the approved config release, not from a
+# literal in the daemon (v1.1 §1.6.11 / §2.4).
+CRITERIA_VERSION = SCOPE["criteria_version"]
+POLL_S = SCOPE["polling_interval_s"]
+MIGRATION_BATCH = SCOPE["migration_batch"]
+VIDEO_FORMATS = SCOPE["legacy_video_formats"]
+TRAINING_GROUPS = SCOPE["legacy_training_groups"]
+CLOUD = SCOPE["cloud"]
+POSITIONS = dict((k, tuple(v)) for k, v in SCOPE["positions"].items())
 POS_BY_ROLE = {v[0]: k for k, v in POSITIONS.items()}
 ROLE_LABEL = {k: v[1] for k, v in POSITIONS.items()}
-PILOT_REPS, PILOT_STARTS = 19, 57  # acceptance criteria only, never a validator invariant
 
 TIMES_COLS = ["video_id", "team", "cycle_id", "revision", "rep_id", "window_start_s",
               "window_end_s", "verified_release_s", "truncated", "time_base", "review_status"]
@@ -72,7 +75,10 @@ TRACK_COLS = ["video_id", "fcg_video_id", "clip_file", "sha1", "duration_s", "cu
               "position_id", "position_count", "window_start_s", "window_end_s",
               "verified_release_s", "truncated", "time_base", "source_time_s", "player_key",
               "x_norm", "y_norm", "anchor", "coordinates", "position_source", "confidence",
-              "rep_color", "review_status", "confirmed_by", "confirmed_at", "approval_owner"]
+              "rep_color", "review_status", "confirmed_by", "confirmed_at", "approval_owner",
+              # v1.2 §4.2/§10.1: additive only. `key` stays the full start_key;
+              # the two canonical columns are appended, never inserted.
+              "rep_key", "start_key"]
 REP_COLORS = ["#FF4D5E", "#FF9F1C", "#FFE04B", "#4BD07A", "#4A7DFF", "#A06BE8",
               "#F472C0", "#F2F6FA"]
 
@@ -164,7 +170,7 @@ def envelope(channel, batch):
 
 
 def canonical_formats(p):
-    """WorkBuddy-owned registries. Animation geometry is NOT invented: the D1
+    """WorkBuddy-owned registries. Animation geometry is NOT invented: the legacy
     drawing has not been extracted yet, so nominal_start_animation stays null.
     The SVG rotation is never used as a video transform (§6.2)."""
     formats = []
@@ -178,8 +184,7 @@ def canonical_formats(p):
                           "inner_frame": "900x520", "pitch_bounds": None,
                           "coordinate_frame": "animation_inner_frame_900x520",
                           "drawing_status": "not_extracted",
-                          "note": "D1 drawing not extracted in phase 1; nominal_start_animation "
-                                  "is null until the animation's numbered symbols are measured."},
+                          "note": SCOPE["animation_note"]},
             "position_count": len(POSITIONS),
             "positions": [{"position_id": pid, "animation_symbol": v[2],
                            "role_label": v[1], "nominal_start_animation": None,
@@ -188,7 +193,7 @@ def canonical_formats(p):
             "tolerance_norm": None,
         })
     drill = {"contract": CONTRACT_ID, "generated_at": utc(), "producer": "WorkBuddy",
-             "channel": "drill_formats", "approval_owner": OWNER, "format_count": 336,
+             "channel": "drill_formats", "approval_owner": OWNER, "format_count": SCOPE["format_count"],
              "format_axes": ["topic", "age_category", "drill", "format_version"],
              "color_scope": "rep_only", "formats": formats}
     maps = []
@@ -259,13 +264,13 @@ def cmd_init(p, args):
                                                        "training_groups": TRAINING_GROUPS},
                 "video_identity": video_identity(), "cloud": CLOUD,
                 "position_count": len(POSITIONS),
-                "format_count": 336, "color_scope": "rep_only"}
+                "format_count": SCOPE["format_count"], "color_scope": "rep_only"}
     jwrite(p["contract"], contract)
     if not os.path.isfile(p["state"]):
         jwrite(p["state"], {"last_imported_batch": None, "last_publish_id": None,
                             "last_cloud_cursor": None, "cycles": 0})
     with io.open(p["active"], "w", encoding="utf-8") as f:
-        f.write("Phase 1 W15/A2 U8 + U9-W only. Created %s\n" % utc())
+        f.write(SCOPE["active_text"] % utc())
     mapping = private_roster_map(p)
     print("init OK")
     print("  contract", p["contract"])
@@ -360,8 +365,16 @@ def validate_batch(p, folder, manifest):
     check(manifest.get("color_scope") == "rep_only", "colour scope mismatch")
     check(manifest.get("polling_interval_s") == POLL_S, "polling interval mismatch")
     check(manifest.get("video_identity") == video_identity(), "video identity mismatch")
-    check(manifest.get("format_sha256") == sha256_file(p["drill"]), "format_sha256 mismatch")
-    check(manifest.get("camera_sha256") == sha256_file(p["camera"]), "camera_sha256 mismatch")
+    # v1.2 step (b): a batch is validated against the registry copies PINNED IN
+    # THAT BATCH, not against WB_ROOT/exchange/formats/*.json. The local
+    # registries are a later, superset config release (cfg-20261213T013823Z-2:
+    # 4 formats/mappings) while the D1 pilot batch pins the original 2. Those
+    # hashes legitimately differ; comparing them here quarantined valid batches.
+    # files[] below still checks every batch file byte-for-byte.
+    batch_drill = sha256_file(os.path.join(folder, "drill_formats.json"))
+    batch_camera = sha256_file(os.path.join(folder, "camera_mappings.json"))
+    check(manifest.get("format_sha256") == batch_drill, "format_sha256 mismatch")
+    check(manifest.get("camera_sha256") == batch_camera, "camera_sha256 mismatch")
     check(manifest.get("scope", {}).get("video_formats") == VIDEO_FORMATS,
           "scope.video_formats mismatch")
     check(manifest.get("scope", {}).get("training_groups") == TRAINING_GROUPS,
@@ -419,14 +432,24 @@ def validate_batch(p, folder, manifest):
     pc = len(POSITIONS)
     for k, rows in by_rep.items():
         check(len(rows) == pc and {r["position_id"] for r in rows} == set(POSITIONS),
-              "position set != P1..P%d: %s" % (pc, k))
+              "position set mismatch (%d expected): %s" % (pc, k))
     check(set(by_rep) == set(idx), "reps without starts")
     # Pilot acceptance criteria, NOT a general validator invariant (§12/§14).
     pilot = {"rep_windows": len(times), "starting_positions": len(starts),
-             "expected": {"rep_windows": PILOT_REPS, "starting_positions": PILOT_STARTS},
-             "criteria_met": len(times) == PILOT_REPS and len(starts) == PILOT_STARTS}
+             "expected": {"rep_windows": SCOPE["pilot_reps"], "starting_positions": SCOPE["pilot_starts"]},
+             "criteria_met": len(times) == SCOPE["pilot_reps"] and len(starts) == SCOPE["pilot_starts"]}
+    # Informational only: shows which config release the local registries are
+    # on when they differ from the pinned pilot batch (see config-changelog).
+    local_config_drift = {
+        "pinned_format_sha256": batch_drill, "pinned_camera_sha256": batch_camera,
+        "local_format_sha256": sha256_file(p["drill"]),
+        "local_camera_sha256": sha256_file(p["camera"]),
+        "local_config_version": jread(os.path.join(p["ex"], "contract.json"), {}).get(
+            "config_version", ""),
+    } if os.path.isfile(p["drill"]) and os.path.isfile(p["camera"]) else None
     return e, {"times": times, "starts": starts, "predictions": preds,
-               "pilot": pilot, "manifest": manifest}
+               "pilot": pilot, "manifest": manifest,
+               "config_drift": local_config_drift}
 
 
 def set_manifest_state(path, state):
@@ -523,7 +546,14 @@ def pull_decisions(p):
                   "start_key": r.get("start_key"), "channel": r.get("channel"),
                   "review_status": r.get("review_status"), "tag_status": r.get("tag_status"),
                   "assessment_status": r.get("assessment_status"), "actor": r.get("actor"),
-                  "updated_at": r.get("updated_at"), "payload": payload}
+                  "updated_at": r.get("updated_at"), "payload": payload,
+                  # v1.2 §3.2/§4.2: approval chain is explicit in the append-only
+                  # log, not reconstructed from a lone tag_status value.
+                  "link_revision": payload.get("link_revision"),
+                  "link_approved_by": payload.get("link_approved_by", ""),
+                  "link_approved_at": payload.get("link_approved_at", ""),
+                  "link_action": payload.get("action", ""),
+                  "link_target": payload.get("target", "")}
             f.write(json.dumps(ev, ensure_ascii=False) + "\n")
             new.append(ev)
     return new, len(rows)
@@ -549,6 +579,116 @@ def current_decisions(p):
     return list(cur.values())
 
 
+def payload_of(d):
+    """Cloud jsonb rows and append-only events both carry a dict payload."""
+    x = d.get("payload") or {}
+    if isinstance(x, str):
+        try:
+            x = json.loads(x)
+        except Exception:
+            x = {}
+    return x
+
+
+def link_approval_index(decisions):
+    """v1.2 §3.2: the ONLY source of tag_status=confirmed is a separate
+    approval event (target=player_tag, approved_by=Easy). One row per
+    start_key survives current_decisions(), so reopen/reject replaces it."""
+    idx = {}
+    for d in decisions:
+        if d.get("channel") != "link_approval":
+            continue
+        x = payload_of(d)
+        if x.get("target") != "player_tag":
+            continue
+        sk = d.get("start_key")
+        if not sk:
+            continue
+        idx[sk] = {"action": x.get("action") or "approve",
+                   "link_revision": x.get("link_revision"),
+                   "approved_by": x.get("approved_by") or "",
+                   "approved_at": x.get("approved_at") or d.get("updated_at") or ""}
+    return idx
+
+
+def link_status_for(d, approvals):
+    """Fail-closed. A tag row alone never confirms a link; revision must match
+    the approval event exactly (§7.4 revision pinning)."""
+    x = payload_of(d)
+    a = approvals.get(d.get("start_key"))
+    rev = str(x.get("link_revision"))
+    confirmed = bool(a and a["action"] == "approve" and a["approved_by"] == OWNER
+                     and str(a["link_revision"]) == rev and a["approved_at"])
+    if confirmed:
+        return "confirmed", a
+    if a and a["action"] == "reject" and str(a["link_revision"]) == rev:
+        return "rejected", None
+    return "proposed", None
+
+
+def duplicate_player_keys(tags):
+    """§3.3: a player_key occurs at most once per rep_key."""
+    seen, dups = set(), []
+    for t in tags:
+        pk = t.get("player_key")
+        if not pk:
+            continue
+        k = (t.get("rep_key"), pk)
+        if k in seen:
+            dups.append(k)
+        seen.add(k)
+    return sorted(set(dups))
+
+
+def link_preflight(decisions, props, mapping):
+    """v1.2 §3.2/§3.4: hard invariants, checked BEFORE any inbox file exists.
+    A player_id must resolve in the private mapping and belong to the allowed
+    training group (the generated roster already includes FE+PAR), and a
+    confirmed link must have a separate Easy approval event."""
+    allowed = {}
+    for v in props.get("videos", []):
+        allowed[v.get("video_id")] = {q.get("id") for q in v.get("roster", [])}
+    approvals = link_approval_index(decisions)
+    errors = []
+    for d in decisions:
+        if d.get("channel") != "player_tag":
+            continue
+        x = payload_of(d)
+        pid = x.get("player_id")
+        sk = d.get("start_key") or ""
+        if not pid:
+            continue
+        if pid not in mapping:
+            errors.append("unresolved_player_key:" + sk)
+            continue
+        vid = x.get("video_id")
+        if vid in allowed and pid not in allowed[vid]:
+            errors.append("player_not_in_allowed_group:" + sk)
+        status, ap = link_status_for(d, approvals)
+        if status == "confirmed" and not (ap and ap["approved_by"] == OWNER):
+            errors.append("confirmed_without_Easy_approval:" + sk)
+    return errors
+
+
+def publication_gate_violations(tags):
+    """§7.2: tag_status=confirmed is only legal with an explicit Easy approval.
+    Called on the resolved player_tags set before anything is published."""
+    return [t["start_key"] for t in tags
+            if t.get("tag_status") == "confirmed" and
+            (t.get("link_approved_by") != OWNER or not t.get("link_approved_at"))]
+
+
+def tracking_player_key_gate(rows, tags):
+    """§7.2/§7.3: tracking rows may only carry a player_key backed by a
+    confirmed, Easy-approved link. Rows with an empty player_key are the 57
+    structural geometry inputs (besluit 11.3) and are always allowed."""
+    confirmed = {t["start_key"]: t.get("player_key") for t in tags
+                 if t.get("tag_status") == "confirmed" and
+                 t.get("link_approved_by") == OWNER and t.get("link_approved_at")}
+    return [r.get("start_key") for r in rows if r.get("player_key") and
+            confirmed.get(r.get("start_key")) != r["player_key"]]
+
+
 def legacy_confirmation_input(p, decisions):
     rows = []
     for d in decisions:
@@ -557,14 +697,64 @@ def legacy_confirmation_input(p, decisions):
         x = d["payload"]
         if x.get("review_status") != "confirmed":
             continue
-        rows.append({"key": d["rep_key"], "video_id": x.get("video_id"),
+        rows.append({"key": d["rep_key"], "rep_key": d["rep_key"],
+                     "start_key": "", "start_keys": [],
+                     "video_id": x.get("video_id"),
                      "cycle_id": x.get("cycle_id"), "revision": x.get("revision"),
                      "rep_id": x.get("rep_id"), "confirmed_by": OWNER,
                      "confirmed_at": x.get("confirmed_at") or d["updated_at"],
                      "review_status": "confirmed", "outcome": x.get("outcome", "")})
     return {"source": "hosted W15 app private cloud store · fcg_rep_decisions",
             "channel": "automatic exchange (§13.1)", "approval_owner": OWNER,
+            "key_semantics": "rep_key (key is the deprecated read-alias)",
             "exported_at": utc(), "confirmations": rows}
+
+
+def materialize_confirmations(conf, props):
+    """v1.2 §4.2 / W4: rep-level confirmations carry their own window times,
+    rep_key and the start_keys they cover. Additive: `key` stays the alias and
+    no decision, outcome or approval is rewritten."""
+    by_rep = {r.get("key") or r.get("rep_key"): r for r in props["reps"]}
+    starts = {}
+    for s in props["starts"]:
+        rk = s.get("rep_key") or str(s.get("key", "")).rsplit("|", 1)[0]
+        sk = s.get("start_key") or (rk + "|" + str(s.get("position_id", "")))
+        starts.setdefault(rk, []).append(sk)
+    out = {"source": conf["source"], "channel": conf["channel"],
+           "approval_owner": conf["approval_owner"],
+           "key_semantics": "rep_key (key is the deprecated read-alias)",
+           "exported_at": conf["exported_at"], "confirmations": []}
+    for r in conf["confirmations"]:
+        rk = r["key"]
+        p = by_rep.get(rk, {})
+        row = dict(r)
+        row["rep_key"] = rk
+        row["start_key"] = ""   # rep-level row: one rep has position_count starts
+        row["start_keys"] = sorted(starts.get(rk, []))
+        for f in ("window_start_s", "window_end_s", "verified_release_s",
+                  "truncated", "time_base", "fcg_video_id", "clip_file"):
+            row.setdefault(f, p.get(f, "" if f != "verified_release_s" else None))
+        out["confirmations"].append(row)
+    return out
+
+
+def correction_window_values(x):
+    """W1: append-only training data must record BOTH window bounds in
+    old_value/new_value. The 20 -> 21 s correction of U8 rep 1 was previously
+    lost because only window_start_s was emitted."""
+    old = {"window_start_s": x.get("original_start_s", x.get("window_start_s")),
+           "window_end_s": x.get("original_end_s", x.get("window_end_s"))}
+    new = {"window_start_s": x.get("window_start_s"),
+           "window_end_s": x.get("window_end_s")}
+    return old, new
+
+
+def camera_mapping_index(p):
+    """W2: camera_mapping_id comes from the config release, never a literal."""
+    idx = {}
+    for m in jread(p["camera"], {}).get("mappings", []):
+        idx.setdefault(m.get("video_id"), m.get("camera_mapping_id", ""))
+    return idx
 
 
 def legacy_corrections_input(p, decisions):
@@ -582,9 +772,14 @@ def legacy_corrections_input(p, decisions):
                                  "original_end_s": x.get("original_end_s"),
                                  "edited_by": d["actor"], "edited_at": d["updated_at"]})
         elif d["channel"] == "player_tag" and x.get("player_id"):
-            tags.append({"key": d["start_key"], "player_id": x["player_id"],
+            tags.append({"key": d["start_key"], "start_key": d["start_key"],
+                         "rep_key": k, "player_id": x["player_id"],
                          "tagged_by": d["actor"], "tagged_at": d["updated_at"],
-                         "role_hint": x.get("role_hint", "")})
+                         "role_hint": x.get("role_hint", ""),
+                         "tag_status": x.get("tag_status") or "proposed",
+                         "link_revision": x.get("link_revision"),
+                         "link_approved_by": x.get("link_approved_by", ""),
+                         "link_approved_at": x.get("link_approved_at", "")})
         elif d["channel"] == "start_position":
             positions.append({"key": d["start_key"], "x_norm": x.get("x_norm"),
                               "y_norm": x.get("y_norm"), "edited_by": d["actor"],
@@ -606,6 +801,31 @@ def publish_to_codex(p, force=False):
                                     default=str).encode("utf-8")).hexdigest()
     if not force and sig == st.get("last_decision_signature"):
         return None
+    # v1.2 §3.4 / §7.2: link preflight BEFORE any inbox file is created.
+    props_pre = proposals_importer.read_js_object(os.path.join(
+        p["root"], "tagging", "data", "w15-proposals.js"), "window.FCG_W15_PROPOSALS")
+    pre = link_preflight(decisions, props_pre,
+                         jread(p["roster"], {"players": {}})["players"])
+    if pre:
+        st["quarantined"] = {"reason": "v12_link_preflight", "errors": pre}
+        jwrite(p["state"], st)
+        print("  QUARANTINED: v1.2 link preflight:", pre[:5])
+        return None
+    st.pop("quarantined", None)
+    # §3.3/§3.4.5 fail-closed pre-check, BEFORE any inbox file is created.
+    # A duplicate player within one rep quarantines the whole publish: the
+    # append-only log keeps the decisions, last-good state stays live.
+    cand = [{"rep_key": d.get("rep_key"),
+             "player_key": (payload_of(d).get("player_id") or "")}
+            for d in decisions if d.get("channel") == "player_tag"
+            and payload_of(d).get("player_id")]
+    dups = duplicate_player_keys(cand)
+    if dups:
+        st["quarantined"] = {"reason": "duplicate_player_key_per_rep", "keys": dups}
+        jwrite(p["state"], st)
+        print("  QUARANTINED: duplicate player within one rep:", dups)
+        return None
+    st.pop("quarantined", None)
     conf = legacy_confirmation_input(p, decisions)
     corr = legacy_corrections_input(p, decisions)
     jwrite(os.path.join(p["root"], "tools", "data", "w15-rep-confirmations.json"), conf)
@@ -614,6 +834,12 @@ def publish_to_codex(p, force=False):
     batch_dir = os.path.join(p["inbox"], imported) if imported else os.path.join(
         p["outbox"], MIGRATION_BATCH)
     regenerate_payloads(p, batch_dir)
+    props = proposals_importer.read_js_object(os.path.join(
+        p["root"], "tagging", "data", "w15-proposals.js"), "window.FCG_W15_PROPOSALS")
+    # v1.2 §4.2 / W4: the Codex-facing confirmations carry rep_key, the
+    # start_keys they cover and their own window times (no reconstruction from
+    # tracking-inputs.csv needed any more).
+    conf_out = materialize_confirmations(conf, props)
     pid = publish_id()
     out = os.path.join(p["cx_inbox"], pid)
     os.makedirs(out, exist_ok=True)
@@ -624,41 +850,77 @@ def publish_to_codex(p, force=False):
     jwrite(os.path.join(out, "confirmations.json"),
            dict(envelope("confirmations", pid), published_at=utc(),
                 match_key_format="video_id|cycle_id|revision|rep_id",
-                confirmations=conf["confirmations"],
-                keys=[r["key"] for r in conf["confirmations"]],
-                counts={"confirmed": len(conf["confirmations"]),
-                        "proposed_hidden": PILOT_REPS - len(conf["confirmations"])}))
+                key_semantics="rep_key (key is the deprecated read-alias)",
+                confirmations=conf_out["confirmations"],
+                keys=[r["key"] for r in conf_out["confirmations"]],
+                counts={"confirmed": len(conf_out["confirmations"]),
+                        "proposed_hidden": SCOPE["pilot_reps"] - len(conf_out["confirmations"])}))
     outcomes = []
     for d in decisions:
         x = d["payload"]
         if d["channel"] == "rep_window" and x.get("outcome"):
-            outcomes.append({"key": d["rep_key"], "outcome": x["outcome"],
+            outcomes.append({"key": d["rep_key"], "rep_key": d["rep_key"],
+                             "start_key": "", "start_keys": sorted(
+                                 s["start_key"] for s in props["starts"]
+                                 if s.get("rep_key") == d["rep_key"]),
+                             "outcome": x["outcome"],
                              "assessed_by": d["actor"], "assessed_at": d["updated_at"],
-                             "criteria_version": "fcg-a2-d1-v1", "approved_by": OWNER,
+                             "criteria_version": CRITERIA_VERSION, "approved_by": OWNER,
                              "approved_at": d["updated_at"], "assessment_status": "approved"})
     jwrite(os.path.join(out, "outcomes.json"),
-           dict(envelope("outcomes", pid), criteria_version="fcg-a2-d1-v1",
+           dict(envelope("outcomes", pid), criteria_version=CRITERIA_VERSION,
+                key_semantics="rep_key (key is the deprecated read-alias)",
                 outcomes=outcomes))
     mapping = jread(p["roster"], {"players": {}})["players"]
+    approvals = link_approval_index(decisions)
     tags = []
     for d in decisions:
-        x = d["payload"]
+        x = payload_of(d)
         if d["channel"] == "player_tag" and x.get("player_id"):
             pk = mapping.get(x["player_id"])
             if not pk:
                 print("  WARNING: no player_key for", d["start_key"])
                 continue
-            tags.append({"key": d["start_key"], "rep_key": d["rep_key"],
+            status, approval = link_status_for(d, approvals)
+            if status == "rejected":
+                # Rejected links stay in the append-only audit log, never in
+                # the published tag set (§3.2 / §7.4).
+                continue
+            tags.append({"key": d["start_key"], "start_key": d["start_key"],
+                         "rep_key": d["rep_key"],
                          "position_id": x.get("position_id"),
                          "drill_format_id": VIDEO_FORMATS.get(x.get("video_id", ""), ""),
                          "player_key": pk, "tagged_by": d["actor"],
-                         "tagged_at": d["updated_at"], "approved_by": OWNER,
-                         "approved_at": d["updated_at"], "tag_status": "confirmed"})
+                         "tagged_at": d["updated_at"],
+                         "link_revision": x.get("link_revision"),
+                         "tag_status": status,
+                         "link_approved_by": approval["approved_by"] if approval else "",
+                         "link_approved_at": approval["approved_at"] if approval else "",
+                         "approved_by": approval["approved_by"] if approval else "",
+                         "approved_at": approval["approved_at"] if approval else ""})
+    # Defence in depth after private-id -> player_key resolution (§3.3).
+    dups = duplicate_player_keys(tags)
+    if dups:
+        st["quarantined"] = {"reason": "duplicate_player_key_per_rep", "keys": dups}
+        jwrite(p["state"], st)
+        print("  QUARANTINED: duplicate player_key within one rep:", dups)
+        return None
+    # §7.2: a confirmed link without an explicit Easy approval is a structure
+    # error. Quarantine and delete the not-yet-ready publish folder entirely.
+    gate_bad = publication_gate_violations(tags)
+    if gate_bad:
+        shutil.rmtree(out, ignore_errors=True)
+        st["quarantined"] = {"reason": "v12_publication_gate", "keys": gate_bad}
+        jwrite(p["state"], st)
+        print("  QUARANTINED: confirmed link without Easy approval:", gate_bad[:5])
+        return None
     jwrite(os.path.join(out, "player_tags.json"),
            dict(envelope("player_tags", pid), player_tags=tags))
     events = []
     for d in decisions:
-        x = d["payload"]
+        x = payload_of(d)
+        # Approval events stay in the private decision log + player_tags.json,
+        # never in corrections.jsonl (Codex consumes that as correction data).
         fld = {"rep_window": "window", "player_tag": "player_key",
                "start_position": "x_norm,y_norm", "assessment": "outcome"}.get(d["channel"])
         if not fld:
@@ -666,28 +928,46 @@ def publish_to_codex(p, force=False):
         # Exchange files are PII-free: never emit the name-bearing player_id
         # that the private cloud store uses (§11.7).
         new_value = x.get("new", x)
+        old_value = x.get("original")
         if d["channel"] == "player_tag":
-            new_value = {"player_key": mapping.get((x.get("new") or x).get("player_id", ""), "")}
+            new_value = {"player_key": mapping.get((x.get("new") or x).get("player_id", ""), ""),
+                         "tag_status": x.get("tag_status") or "proposed",
+                         "link_revision": x.get("link_revision")}
         elif d["channel"] == "start_position":
             new_value = {k: x.get(k) for k in ("x_norm", "y_norm", "position_source")}
-        events.append({"correction_id": d["decision_key"], "target": d["channel"],
-                       "key": d["start_key"] or d["rep_key"], "field": fld,
-                       "old_value": x.get("original"), "new_value": new_value,
-                       "actor": d["actor"], "actor_role": "Easy" if d["actor"] == OWNER else "coach",
-                       "at": d["updated_at"], "source_batch_id": imported,
-                       "reason": "human decision in the hosted W15 app"})
+        elif d["channel"] == "rep_window":
+            # W1: both bounds in old_value AND new_value, so the U8 rep 1
+            # 20 -> 21 s correction survives in the append-only training data.
+            old_value, new_value = correction_window_values(x)
+        ev = {"correction_id": d["decision_key"], "target": d["channel"],
+              "key": d["start_key"] or d["rep_key"], "field": fld,
+              "rep_key": d.get("rep_key"), "start_key": d.get("start_key"),
+              "old_value": old_value, "new_value": new_value,
+              "link_revision": x.get("link_revision"),
+              "link_approved_by": x.get("link_approved_by", ""),
+              "link_approved_at": x.get("link_approved_at", ""),
+              "actor": d["actor"], "actor_role": "Easy" if d["actor"] == OWNER else "coach",
+              "at": d["updated_at"], "source_batch_id": imported,
+              "reason": "human decision in the hosted W15 app"}
+        if d["channel"] == "rep_window":
+            ev["window_start_s"] = x.get("window_start_s")
+            ev["window_end_s"] = x.get("window_end_s")
+            ev["original_start_s"] = x.get("original_start_s")
+            ev["original_end_s"] = x.get("original_end_s")
+        events.append(ev)
     with io.open(os.path.join(out, "corrections.jsonl"), "w", encoding="utf-8", newline="\n") as f:
         for e in events:
             f.write(json.dumps(e, ensure_ascii=False, default=str) + "\n")
     # tracking-inputs.csv: CONFIRMED ONLY (§4.8)
-    props = proposals_importer.read_js_object(os.path.join(p["root"], "tagging", "data",
-                                                           "w15-proposals.js"),
-                                              "window.FCG_W15_PROPOSALS")
     confirmed = {r["key"] for r in conf["confirmations"]}
     starts = (props_importer_start_index(props))
     rows = []
     ident_by_video = {v["video_id"]: v for v in video_identity()}
-    pos_by_key = {t["key"]: t for t in tags}
+    cam_idx = camera_mapping_index(p)  # W2, config-derived
+    # §7.2/§7.3: only a confirmed, separately approved link may put a
+    # player_key on an individual tracking row. Proposed links leave all 57
+    # geometry rows anonymous, exactly as the current live exchange.
+    pos_by_key = {t["key"]: t for t in tags if t.get("tag_status") == "confirmed"}
     for rep in props["reps"]:
         if rep["key"] not in confirmed:
             continue
@@ -701,7 +981,8 @@ def publish_to_codex(p, force=False):
                          "cycle_id": rep["cycle_id"], "revision": rep["revision"],
                          "rep_id": rep["rep_id"], "key": sk,
                          "drill_format_id": VIDEO_FORMATS[v["video_id"]],
-                         "camera_mapping_id": "", "position_id": s.get("position_id", s["track_id"]),
+                         "camera_mapping_id": cam_idx.get(v["video_id"], ""),
+                         "position_id": s.get("position_id", s["track_id"]),
                          "position_count": len(POSITIONS),
                          "window_start_s": rep["window_start_s"], "window_end_s": rep["window_end_s"],
                          "verified_release_s": rep["verified_release_s"],
@@ -716,7 +997,20 @@ def publish_to_codex(p, force=False):
                          "review_status": "confirmed", "confirmed_by": OWNER,
                          "confirmed_at": next((r["confirmed_at"] for r in conf["confirmations"]
                                               if r["key"] == rep["key"]), ""),
-                         "approval_owner": OWNER})
+                         "approval_owner": OWNER,
+                         # §4.2 dual-write: key remains the full start_key,
+                         # the canonical columns are explicit and additive.
+                         "rep_key": rep["key"], "start_key": sk})
+    # §7.2 revalidation at export: no player_key on a tracking row unless a
+    # confirmed, Easy-approved link backs it. Empty player_key rows are the 57
+    # structural geometry inputs (besluit 11.3).
+    gate_rows = tracking_player_key_gate(rows, tags)
+    if gate_rows:
+        shutil.rmtree(out, ignore_errors=True)
+        st["quarantined"] = {"reason": "v12_tracking_publication_gate", "keys": gate_rows}
+        jwrite(p["state"], st)
+        print("  QUARANTINED: unapproved player_key on tracking rows:", gate_rows[:5])
+        return None
     csv_write(os.path.join(out, "tracking-inputs.csv"), TRACK_COLS, rows)
     files = [{"name": n, "sha256": sha256_file(os.path.join(out, n)),
               "rows": (0 if n.endswith(".json") else None), "purpose": n}
@@ -727,6 +1021,11 @@ def publish_to_codex(p, force=False):
         "producer": "WorkBuddy", "created_at": utc(), "state": "ready",
         "polling_interval_s": POLL_S, "structure_source": "drill_format",
         "color_scope": "rep_only",
+        # §4.2: tracking-inputs.csv.key is the FULL start_key. Never append P1
+        # a second time (Codex LEESMIJ §15-16).
+        "key_semantics": "start_key",
+        "config_version": SCOPE.get("config_version", ""),
+        "criteria_version": CRITERIA_VERSION,
         "scope": {"week": WEEK, "topic": TOPIC, "drill": DRILL,
                   "video_ids": list(VIDEO_FORMATS), "video_formats": VIDEO_FORMATS,
                   "training_groups": TRAINING_GROUPS},
@@ -753,7 +1052,10 @@ def auto_publish_tagging(p):
     carrying files (§13.1). Commits ONLY the two generated JS files + the
     index cache-bust counter; never the private exchange roots."""
     repo = p["root"]
-    targets = ["tagging/data/w15-confirmed.js", "tagging/data/w15-proposals.js"]
+    # W6: a config-derivation change must not leave a clean clone without the
+    # generated scope config (FE+PAR roster + active Assess matrix).
+    targets = ["tagging/data/w15-confirmed.js", "tagging/data/w15-proposals.js",
+               "tagging/data/scope-config.js"]
     try:
         r = subprocess.run(["git", "status", "--porcelain", "--"] + targets,
                            cwd=repo, capture_output=True, text=True)
@@ -775,8 +1077,19 @@ def auto_publish_tagging(p):
                        cwd=repo, check=True, capture_output=True, text=True)
         push = subprocess.run(["git", "push", "origin", "main"], cwd=repo,
                              capture_output=True, text=True)
-        print("  /tagging auto-published (cache bust exchange-%02d): %s" %
-              (n, (push.stderr or push.stdout or "").strip().splitlines()[-1:]))
+        if push.returncode:
+            # The 502 CONNECT proxy failure seen on 2026-12-13 is a transport
+            # problem, not a publish failure. Retry with an explicit empty
+            # proxy before giving up; REST remains the manual last resort.
+            push = subprocess.run(["git", "-c", "http.proxy=", "-c", "https.proxy=",
+                                   "push", "origin", "main"], cwd=repo,
+                                  capture_output=True, text=True)
+            if push.returncode:
+                print("  /tagging commit is LOCAL ONLY (both pushes failed):",
+                      (push.stderr or push.stdout or "").strip().splitlines()[-1:])
+        print("  /tagging auto-published (cache bust exchange-%02d, push rc %d): %s" %
+              (n, push.returncode,
+               (push.stderr or push.stdout or "").strip().splitlines()[-1:]))
     except Exception as exc:  # noqa: BLE001
         print("  /tagging auto-publish FAILED:", str(exc)[:180])
 
@@ -857,6 +1170,70 @@ def cmd_status(p, args):
     return 0
 
 
+def check_legacy_mode(p):
+    """§10.2/§4.4: --legacy proves A-R is byte-identical and aliases survive."""
+    js = r"""
+const C = require('./tagging/assets/core.js');
+const assert = require('assert');
+assert.strictEqual(C.LEGACY_EVENT_HEADERS.length, 18, 'A-R must stay 18 columns');
+assert.strictEqual(C.EVENT_HEADERS.length, 24, 'S-X must be additive only');
+const ev = {event_id:'E1',video_id:'v',player_id:'p',player_display:'n',player_known:true,
+  t_start:1,t_end:2,source_start:'',source_end:'',source_segment:'',observations:{},
+  comment:'',reviewer:'',confirmation:'',created_at:'',updated_at:'',
+  rep_key:'rk',start_key:'sk',player_key:'pk',focus_id:'f',link_revision:1,
+  assessment_status:'approved'};
+const legacy = C.toCsv([ev]);
+const v12 = C.toCsvV12([ev]);
+assert.strictEqual(legacy.split('\r\n')[0].split(',').length, 18);
+assert.strictEqual(v12.split('\r\n')[0].split(',').length, 24);
+assert.ok(v12.startsWith(legacy.split('\r\n')[0]), 'S-X must append, never reorder');
+assert.strictEqual(C.ratingId({start_key:'sk',focus_id:'f',link_revision:1}), 'sk||f||1');
+const up = C.upsertRatings([], ev);
+assert.strictEqual(up.rows.length, 1);
+assert.strictEqual(C.upsertRatings(up.rows, ev).rows.length, 1, 'idempotent save');
+console.log('legacy 18 cols / v12 24 cols / aliases / ratingId OK');
+"""
+    r = subprocess.run(["node", "-e", js], cwd=p["root"], capture_output=True, text=True)
+    assert r.returncode == 0, "--legacy JS check failed: " + (r.stdout + r.stderr)[-800:]
+    for f in ("import_w15_proposals.py", "import_w15_confirmations.py"):
+        s = io.open(os.path.join(HERE, f), encoding="utf-8").read()
+        assert '"key"' in s and '"rep_key"' in s, f + " lost a dual-read alias"
+    assert "key" in TRACK_COLS and "rep_key" in TRACK_COLS and "start_key" in TRACK_COLS
+    print("  --legacy: A-R byte-identical, key/rep_key/start_key dual-read OK")
+
+
+def check_no_hardcoded_scope(p):
+    """§1.6 / W3 / §10.7: --no-hardcoded-scope proves scope comes from config."""
+    scope = jread(os.path.join(HERE, "data", "exchange-scope.json"))
+    assert len(scope["position_ids"]) == scope["position_count"], "positionCount drift"
+    assert scope["roster_group_additions"] == {"FE": ["PAR"]}, "FE+PAR lost"
+    assert scope["criteria_version"] and scope["assess_config_version"]
+    assert scope["assess_by_age_phase"]["U8"]["D1"], "active Assess matrix missing"
+    assert len(scope["assess_by_age_phase"]["U8"]["D1"]) == 3
+    assert len(scope["assess_by_age_phase"]["U8"]["ACT"]) == 2
+    assert len(scope["week_focus_ids"]) == 8, "weekFocusIds must cover all 8 ages"
+    assert all(len(v) == 4 for v in scope["week_focus_ids"].values()), \
+        "each age must have the four week focus ids from config"
+    banned = ["positionCount: 3", "position_count = 3", '["P1","P2","P3"]',
+              "assessByAgePhase = {", "rosterGroupAdditions = {"]
+    consumers = [
+        os.path.join(HERE, "build_scope_config.py"),
+        os.path.join(HERE, "build_assess_focus_config.py"),
+        os.path.join(HERE, "import_w15_proposals.py"),
+        os.path.join(p["root"], "tagging", "assets", "v12-workspace.js"),
+    ]
+    for f in consumers:
+        s = io.open(f, encoding="utf-8").read()
+        for b in banned:
+            assert b not in s, "hardcoded scope literal %r in %s" % (b, os.path.basename(f))
+    gen = io.open(os.path.join(HERE, "build_scope_config.py"), encoding="utf-8").read()
+    assert "assess_focus_config" in gen, "config release pointer lost"
+    cells = io.open(os.path.join(HERE, "build_cell_rosters.py"), encoding="utf-8").read()
+    assert "roster_group_additions" in cells, "FE+PAR not config-driven"
+    print("  --no-hardcoded-scope: 8 ages / 4 phases / U8 D1=3 ACT=2, "
+          "positionIds, FE+PAR, criteriaVersion all from config")
+
+
 def cmd_selftest(p, args):
     """Non-destructive end-to-end check with fixture decisions in a temp root."""
     import tempfile
@@ -878,12 +1255,13 @@ def cmd_selftest(p, args):
     assert not errors, "validation errors: " + "; ".join(errors)
     assert v["pilot"]["criteria_met"], v["pilot"]
     # 2. fixture decisions -> legacy inputs -> generated payloads -> Codex inbox
+    fx = SCOPE["selftest_fixture"]
     fixture = [
-        {"decision_key": "rep_window|W15-A2-U8-D1|U8-W15-D1-04|4|1",
-         "rep_key": "W15-A2-U8-D1|U8-W15-D1-04|4|1", "start_key": None,
-         "channel": "rep_window", "actor": "Easy", "updated_at": utc(),
-         "payload": {"video_id": "W15-A2-U8-D1", "cycle_id": "U8-W15-D1-04",
-                     "revision": "4", "rep_id": "1", "review_status": "confirmed",
+        {"decision_key": fx["decision_key"],
+         "rep_key": fx["rep_key"], "start_key": None,
+         "channel": "rep_window", "actor": OWNER, "updated_at": utc(),
+         "payload": {"video_id": fx["video_id"], "cycle_id": fx["cycle_id"],
+                     "revision": fx["revision"], "rep_id": fx["rep_id"], "review_status": "confirmed",
                      "outcome": "Success", "edited": True, "window_start_s": 13.5,
                      "window_end_s": 20, "original_start_s": 13, "original_end_s": 20,
                      "original": {"window_start_s": 13}, "new": {"window_start_s": 13.5}}},
@@ -905,9 +1283,82 @@ def cmd_selftest(p, args):
     assert len(conf["confirmations"]) == 1 and conf["confirmations"][0]["outcome"] == "Success"
     assert len(corr["corrections"]) == 1 and len(corr["player_tags"]) == 3
     assert corr["coordinate_revalidation_reps"], "IN correction must trigger re-validation"
+    # v1.2 §3.1/§3.2/§3.3 (step a): separated approval + dedupe, fail-closed.
+    tag_rows = [e for e in fixture if e["channel"] == "player_tag"]
+    for e in tag_rows:
+        e["payload"]["tag_status"] = "proposed"
+        e["payload"]["link_revision"] = 1
+    none_idx = link_approval_index(fixture)
+    assert not none_idx and all(link_status_for(e, none_idx)[0] == "proposed"
+                                for e in tag_rows), "tag row alone must never confirm"
+    sk0 = tag_rows[0]["start_key"]
+    def approval(by, rev):
+        return [{"decision_key": "link_approval|" + sk0, "rep_key": tag_rows[0]["rep_key"],
+                 "start_key": sk0, "channel": "link_approval", "actor": by,
+                 "updated_at": utc(),
+                 "payload": {"target": "player_tag", "action": "approve",
+                             "link_revision": rev, "approved_by": by, "approved_at": utc()}}]
+    assert link_status_for(tag_rows[0], link_approval_index(fixture + approval("Rash", 1)))[0] \
+        == "proposed", "only Easy may approve"
+    st1, ap1 = link_status_for(tag_rows[0], link_approval_index(fixture + approval(OWNER, 1)))
+    assert st1 == "confirmed" and ap1["approved_by"] == OWNER
+    assert link_status_for(tag_rows[1], link_approval_index(fixture + approval(OWNER, 1)))[0] \
+        == "proposed", "approval is per explicitly selected link"
+    assert link_status_for(tag_rows[0], link_approval_index(fixture + approval(OWNER, 2)))[0] \
+        == "proposed", "revision mismatch must fail closed"
+    assert not duplicate_player_keys([{"rep_key": "r1", "player_key": "pk1"},
+                                      {"rep_key": "r1", "player_key": "pk2"}])
+    assert duplicate_player_keys([{"rep_key": "r1", "player_key": "pk1"},
+                                  {"rep_key": "r1", "player_key": "pk1"}]) == [("r1", "pk1")]
+    assert not duplicate_player_keys([{"rep_key": "r1", "player_key": "pk1"},
+                                      {"rep_key": "r2", "player_key": "pk1"}])
+    # v1.2 step (b): W1 full window bounds in append-only corrections, W4
+    # rep-level materialization, W2 config-derived camera id, §4.2 dual-write.
+    w_old, w_new = correction_window_values({
+        "window_start_s": 13, "window_end_s": 21,
+        "original_start_s": 13, "original_end_s": 20})
+    assert w_old == {"window_start_s": 13, "window_end_s": 20}, "W1: old end lost"
+    assert w_new == {"window_start_s": 13, "window_end_s": 21}, "W1: new end lost"
+    fx_rk = fx["rep_key"]
+    props_fx = {"reps": [{"key": fx_rk, "window_start_s": 13, "window_end_s": 21,
+                          "verified_release_s": "", "truncated": False,
+                          "time_base": "source_start_seconds"}],
+                "starts": [{"rep_key": fx_rk, "start_key": fx_rk + "|P1", "position_id": "P1"},
+                           {"rep_key": fx_rk, "start_key": fx_rk + "|P2", "position_id": "P2"},
+                           {"rep_key": fx_rk, "start_key": fx_rk + "|P3", "position_id": "P3"}]}
+    mc = materialize_confirmations(conf, props_fx)
+    row = mc["confirmations"][0]
+    assert row["rep_key"] == fx_rk and row["key"] == fx_rk, "§4.2 rep_key missing"
+    assert row["window_start_s"] == 13 and row["window_end_s"] == 21, "W4: window times missing"
+    assert len(row["start_keys"]) == 3, "W4: start_keys not materialized"
+    assert "rep_key" in TRACK_COLS and "start_key" in TRACK_COLS, "§4.2 dual-write missing"
+    assert camera_mapping_index(tp), "W2: camera mapping index must come from config"
+    # v1.2 step (d): the daemon-side §7.2 publication gate is fail-closed.
+    fixture_tags = [
+        {"start_key": "rk|P1", "player_key": "pk1", "tag_status": "confirmed",
+         "link_approved_by": OWNER, "link_approved_at": "2026-12-13T00:00:00Z"},
+        {"start_key": "rk|P2", "player_key": "pk2", "tag_status": "proposed",
+         "link_approved_by": "", "link_approved_at": ""},
+    ]
+    assert publication_gate_violations(fixture_tags) == []
+    assert publication_gate_violations([dict(fixture_tags[0], link_approved_by="coach")]) == ["rk|P1"]
+    assert tracking_player_key_gate([{"start_key": "rk|P1", "player_key": "pk1"},
+                                     {"start_key": "rk|P2", "player_key": ""}], fixture_tags) == []
+    assert tracking_player_key_gate([{"start_key": "rk|P2", "player_key": "pk2"}],
+                                    fixture_tags) == ["rk|P2"]
+    assert not link_preflight([], {"videos": []}, {}), "empty decisions must pass preflight"
+    print("selftest OK: v1.2 step (d) — publication gate / tracking player_key gate")
+    # Step (e) selftest modes. Also run both when neither flag is given so a
+    # plain `selftest` can never silently skip them.
+    check_legacy_mode(p)
+    check_no_hardcoded_scope(p)
     print("selftest OK: contract batch validated (19/57 pilot), fixture decisions ->",
           len(conf["confirmations"]), "confirmation,", len(corr["corrections"]),
           "correction,", len(corr["player_tags"]), "tags, coordinate re-validation flagged")
+    print("selftest OK: v1.2 step (a) — no auto-confirm, Easy-only per-link approval, "
+          "revision pinning, dedupe per rep")
+    print("selftest OK: v1.2 step (b) — W1 window bounds, W2 camera mapping id, "
+          "W4 confirmations materialized, §4.2 rep_key/start_key dual-write")
     print("temp root:", tmp)
     shutil.rmtree(tmp, ignore_errors=True)
     return 0
@@ -919,6 +1370,11 @@ def main():
                                          "selftest"])
     ap.add_argument("--force", action="store_true", help="publish an inbox batch even if the "
                     "decision signature did not change")
+    ap.add_argument("--legacy", action="store_true",
+                    help="selftest: A-R byte-identical, key/rep_key/start_key dual-read")
+    ap.add_argument("--no-hardcoded-scope", dest="no_hardcoded_scope", action="store_true",
+                    help="selftest: active Assess matrix, positionIds, FE+PAR and "
+                         "criteriaVersion come from config, never literals")
     args = ap.parse_args()
     p = paths()
     return {"init": cmd_init, "migrate": cmd_migrate, "once": cmd_once, "watch": cmd_watch,

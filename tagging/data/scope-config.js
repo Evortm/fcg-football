@@ -14,6 +14,181 @@ window.FCG_SCOPE = {
     "U10W",
     "U15"
   ],
+  "assessByAgePhase": {
+    "U10": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "social",
+        "agility-endurance"
+      ],
+      "D3": [
+        "passing",
+        "social",
+        "agility-endurance"
+      ]
+    },
+    "U11": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "social",
+        "agility-endurance"
+      ],
+      "D3": [
+        "passing",
+        "social",
+        "agility-endurance"
+      ]
+    },
+    "U12": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "social",
+        "agility-endurance"
+      ],
+      "D3": [
+        "passing",
+        "social",
+        "agility-endurance"
+      ]
+    },
+    "U5": {
+      "ACT": [
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D3": [
+        "insights-in",
+        "agility-endurance",
+        "social"
+      ]
+    },
+    "U6": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D3": [
+        "insights-in",
+        "agility-endurance",
+        "social"
+      ]
+    },
+    "U7": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D3": [
+        "insights-in",
+        "agility-endurance",
+        "social"
+      ]
+    },
+    "U8": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D3": [
+        "insights-in",
+        "agility-endurance",
+        "social"
+      ]
+    },
+    "U9": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "social",
+        "agility-endurance"
+      ],
+      "D3": [
+        "passing",
+        "social",
+        "agility-endurance"
+      ]
+    }
+  },
+  "assessConfigState": "active",
+  "assessConfigVersion": "assess-cfg-20261213T033710Z-1",
   "batchPrefix": {
     "W15-A2-U5-ACT": "W15-A2-ACT",
     "W15-A2-U6-ACT": "W15-A2-ACT",
@@ -39,6 +214,7 @@ window.FCG_SCOPE = {
   ],
   "configVersion": "cfg-20261213T013823Z-2",
   "contractVersion": "v1.1",
+  "criteriaVersion": "fcg-a2-d1-v1",
   "cycleDefaults": {
     "counting_rule": "unique_rep_key",
     "cycle_boundary": "observed_attempts",
@@ -63,6 +239,19 @@ window.FCG_SCOPE = {
     "A2": "W15",
     "A8": "W12",
     "D1": "W13"
+  },
+  "focusNames": {
+    "agility-endurance": "PD & GK · Agility / Endurance",
+    "finishing": "Actions with ball · Finishing",
+    "goalkeeping": "PD & GK · Goalkeeping",
+    "insights-in": "Game Insight · In possession",
+    "motivation": "Mindset · Motivation",
+    "passing": "Actions with ball · Passing",
+    "receiving": "Actions with ball · Receiving",
+    "social": "Communication · Social",
+    "strength-reaction": "PD & GK · Strength & Reaction",
+    "technical": "Communication · Technical",
+    "without-ball-in": "Actions without ball · In possession"
   },
   "groups": [
     "BEN",
@@ -140,5 +329,55 @@ window.FCG_SCOPE = {
     "W15-A2-U8-D1": "A2|U8|D1|r1748",
     "W15-A2-U9-W-D1": "A2|U9|D1|r1748"
   },
-  "week": "W15"
+  "week": "W15",
+  "weekFocusIds": {
+    "U10": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U11": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U12": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U5": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U6": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U7": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U8": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U9": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ]
+  }
 };

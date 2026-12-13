@@ -1,0 +1,445 @@
+{
+  "active_text": "Phase 1 W15/A2 U8 + U9-W only. Created %s\n",
+  "animation_note": "D1 drawing not extracted in phase 1; nominal_start_animation is null until the animation's numbered symbols are measured.",
+  "assess_by_age_phase": {
+    "U10": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "social",
+        "agility-endurance"
+      ],
+      "D3": [
+        "passing",
+        "social",
+        "agility-endurance"
+      ]
+    },
+    "U11": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "social",
+        "agility-endurance"
+      ],
+      "D3": [
+        "passing",
+        "social",
+        "agility-endurance"
+      ]
+    },
+    "U12": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "social",
+        "agility-endurance"
+      ],
+      "D3": [
+        "passing",
+        "social",
+        "agility-endurance"
+      ]
+    },
+    "U5": {
+      "ACT": [
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D3": [
+        "insights-in",
+        "agility-endurance",
+        "social"
+      ]
+    },
+    "U6": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D3": [
+        "insights-in",
+        "agility-endurance",
+        "social"
+      ]
+    },
+    "U7": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D3": [
+        "insights-in",
+        "agility-endurance",
+        "social"
+      ]
+    },
+    "U8": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D3": [
+        "insights-in",
+        "agility-endurance",
+        "social"
+      ]
+    },
+    "U9": {
+      "ACT": [
+        "receiving",
+        "agility-endurance"
+      ],
+      "D1": [
+        "receiving",
+        "insights-in",
+        "agility-endurance"
+      ],
+      "D2": [
+        "receiving",
+        "insights-in",
+        "social",
+        "agility-endurance"
+      ],
+      "D3": [
+        "passing",
+        "social",
+        "agility-endurance"
+      ]
+    }
+  },
+  "assess_config_state": "active",
+  "assess_config_version": "assess-cfg-20261213T033710Z-1",
+  "batch_prefix": {
+    "W15-A2-U5-ACT": "W15-A2-ACT",
+    "W15-A2-U6-ACT": "W15-A2-ACT",
+    "W15-A2-U8-D1": "W15-A2-D1",
+    "W15-A2-U9-W-D1": "W15-A2-D1"
+  },
+  "cloud": {
+    "endpoint": "https://fcg-w15-ratings.app.workbuddy.host",
+    "publishable_key": "wbpk_0XuTodCnTFhiM23A6W5o3q_ru1GB0nwEjQMiOus7fTfE2fvzsbr4FKK",
+    "table": "fcg_rep_decisions"
+  },
+  "codex_root": "C:/Users/munni/Documents/Codex",
+  "color_scope": "rep_only",
+  "concept_exclusions": [
+    {
+      "exclude_from": [
+        "rep",
+        "score",
+        "tracking",
+        "cycle_count"
+      ],
+      "reason": "lane_id/active_position_id ontbreken (Easy besluit 5)",
+      "status": "concept",
+      "until": "position assigned by Easy/coach",
+      "video_id": "W15-A2-U6-ACT",
+      "window_end_s": 114,
+      "window_start_s": 102
+    }
+  ],
+  "config_version": "cfg-20261213T013823Z-2",
+  "contract_id": "fcg.w15a2.exchange.v1",
+  "contract_version": "v1.1",
+  "criteria_version": "fcg-a2-d1-v1",
+  "cycle_defaults": {
+    "counting_rule": "unique_rep_key",
+    "cycle_boundary": "observed_attempts",
+    "cycle_id_scope": [
+      "video_id",
+      "revision"
+    ],
+    "required_reps_per_cycle": 8,
+    "total_time_rule": "union_span",
+    "wave_atomic": false,
+    "zero_attempt_players_allowed": true
+  },
+  "drill": "D1",
+  "focus_names": {
+    "agility-endurance": "PD & GK · Agility / Endurance",
+    "finishing": "Actions with ball · Finishing",
+    "goalkeeping": "PD & GK · Goalkeeping",
+    "insights-in": "Game Insight · In possession",
+    "motivation": "Mindset · Motivation",
+    "passing": "Actions with ball · Passing",
+    "receiving": "Actions with ball · Receiving",
+    "social": "Communication · Social",
+    "strength-reaction": "PD & GK · Strength & Reaction",
+    "technical": "Communication · Technical",
+    "without-ball-in": "Actions without ball · In possession"
+  },
+  "format_count": 336,
+  "legacy_contract_version": "v1.0",
+  "legacy_roles": [
+    {
+      "label": "Passer",
+      "rgb": "#C1F532",
+      "role": "passer",
+      "track_id": "P1"
+    },
+    {
+      "label": "Midfielder",
+      "rgb": "#54E6FF",
+      "role": "midfielder",
+      "track_id": "P2"
+    },
+    {
+      "label": "Defender",
+      "rgb": "#FF94CE",
+      "role": "defender",
+      "track_id": "P3"
+    }
+  ],
+  "legacy_training_groups": {
+    "W15-A2-U8-D1": "FE",
+    "W15-A2-U9-W-D1": "MA"
+  },
+  "legacy_video_formats": {
+    "W15-A2-U8-D1": "A2|U8|D1|r1748",
+    "W15-A2-U9-W-D1": "A2|U9|D1|r1748"
+  },
+  "legacy_videos": {
+    "W15-A2-U8-D1": {
+      "clip_file": "media/w15/W15-A2-D1-U8-TUE.mp4",
+      "cut_s": 170,
+      "duration_s": 180.2667,
+      "fcg_team": "U08-G",
+      "fcg_video_id": "VID-FCG-A2F-D1-U08G-TUE-01",
+      "sha1": "3e115e63d36cf56d45fbfa0417ba258a244de2c2",
+      "source_path": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/TUE/U8-D1.mp4"
+    },
+    "W15-A2-U9-W-D1": {
+      "clip_file": "media/w15/W15-A2-D1-U9W-TUE.mp4",
+      "cut_s": 170,
+      "duration_s": 170.966666,
+      "fcg_team": "U09-W",
+      "fcg_video_id": "VID-FCG-A2F-D1-U08W-TUE-01",
+      "sha1": "f431e58db532e2fef7017355b9dea4130837c58d",
+      "source_path": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/TUE/U9W-D1.mp4"
+    }
+  },
+  "migration_batch": "W15-A2-D1-20261212T145035Z",
+  "owner": "Easy",
+  "pilot_reps": 19,
+  "pilot_starts": 57,
+  "polling_interval_s": 60,
+  "position_by_role": {
+    "defender": "P3",
+    "midfielder": "P2",
+    "passer": "P1"
+  },
+  "position_count": 3,
+  "position_ids": [
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "position_range": "P1–P3",
+  "positions": {
+    "P1": [
+      "passer",
+      "Passer",
+      "1"
+    ],
+    "P2": [
+      "midfielder",
+      "Midfielder",
+      "2"
+    ],
+    "P3": [
+      "defender",
+      "Defender",
+      "3"
+    ]
+  },
+  "publish_id": "pub-20261212T154333Z-v1",
+  "role_by_position": {
+    "P1": "passer",
+    "P2": "midfielder",
+    "P3": "defender"
+  },
+  "role_hints": [
+    "passer",
+    "midfielder",
+    "defender"
+  ],
+  "roster_group_additions": {
+    "FE": [
+      "PAR"
+    ]
+  },
+  "selftest_fixture": {
+    "cycle_id": "U8-W15-D1-04",
+    "decision_key": "rep_window|W15-A2-U8-D1|U8-W15-D1-04|4|1",
+    "rep_id": "1",
+    "rep_key": "W15-A2-U8-D1|U8-W15-D1-04|4|1",
+    "revision": "4",
+    "video_id": "W15-A2-U8-D1"
+  },
+  "topic": "A2",
+  "training_groups": {
+    "W15-A2-U5-ACT": "KS",
+    "W15-A2-U6-ACT": "CEL",
+    "W15-A2-U8-D1": "FE",
+    "W15-A2-U9-W-D1": "MA"
+  },
+  "video_formats": {
+    "W15-A2-U5-ACT": "A2|U5|ACT|r1751",
+    "W15-A2-U6-ACT": "A2|U6|ACT|r1752",
+    "W15-A2-U8-D1": "A2|U8|D1|r1748",
+    "W15-A2-U9-W-D1": "A2|U9|D1|r1748"
+  },
+  "video_identity": [
+    {
+      "clip_file": "media/w15/W15-A2-D1-U8-TUE.mp4",
+      "cut_s": 170,
+      "duration_s": 180.2667,
+      "fcg_video_id": "VID-FCG-A2F-D1-U08G-TUE-01",
+      "sha1": "3e115e63d36cf56d45fbfa0417ba258a244de2c2",
+      "video_id": "W15-A2-U8-D1"
+    },
+    {
+      "clip_file": "media/w15/W15-A2-D1-U9W-TUE.mp4",
+      "cut_s": 170,
+      "duration_s": 170.966666,
+      "fcg_video_id": "VID-FCG-A2F-D1-U08W-TUE-01",
+      "sha1": "f431e58db532e2fef7017355b9dea4130837c58d",
+      "video_id": "W15-A2-U9-W-D1"
+    },
+    {
+      "clip_file": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/TUE/U5-ACT.MP4",
+      "cut_s": 170,
+      "duration_s": 180.1466,
+      "fcg_video_id": "VID-FCG-A2F-ACT-U05G-TUE-01",
+      "sha1": "85b72b160a998d3783092bf2f6ca80d984967ba5",
+      "video_id": "W15-A2-U5-ACT"
+    },
+    {
+      "clip_file": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/THU/U6-ACT.MP4",
+      "cut_s": 170,
+      "duration_s": 179.8797,
+      "fcg_video_id": "VID-FCG-A2F-ACT-U06G-THU-01",
+      "sha1": "12152c8237c18a254684e9885228162162bc1058",
+      "video_id": "W15-A2-U6-ACT"
+    }
+  ],
+  "wb_root": "C:\\Users\\munni\\WorkBuddy\\2026-11-15-18-51-29\\fcg-football",
+  "week": "W15",
+  "week_focus_ids": {
+    "U10": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U11": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U12": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U5": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U6": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U7": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U8": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ],
+    "U9": [
+      "receiving",
+      "insights-in",
+      "social",
+      "agility-endurance"
+    ]
+  }
+}

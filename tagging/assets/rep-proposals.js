@@ -151,6 +151,9 @@
 
   /* ------------------------------------------------------------- approval */
   function approve(rep) {
+    /* §3.2: no second approval round in /tagging, even if a stale listener
+       still fires. Easy approves links only in Rep Confirmation. */
+    if (window.FCG_V12_READONLY) return;
     if (!rep || !siteConfirmed(rep.key)) {
       msg = "Only repetitions confirmed on the W15 review site can be exported.";
       render(); return;
@@ -195,6 +198,7 @@
     render();
   }
   function reopen(rep) {
+    if (window.FCG_V12_READONLY) return;
     if (reviewer() !== D.approval_owner) {
       msg = "Only " + D.approval_owner + " can reopen a confirmed REP."; render(); return;
     }
@@ -280,6 +284,15 @@
     /* Always-current confirmed snapshot for Codex / inspection. Reimports and
        reopens can never resurrect a proposed row in this export view. */
     window.FCG_W15_CONFIRMED_EXPORT = exportRows();
+    /* v1.2 §2.2/§3.2: /tagging is read-only. Hide (never delete) the second
+       edit round; link approval now lives in Rep Confirmation. The legacy
+       export view above stays available behind the §10.4 fallback. */
+    if (window.FCG_V12_READONLY) {
+      host.hidden = true; panel.hidden = true;
+      var ro = document.getElementById("rpOverlay");
+      if (ro) { ro.hidden = true; ro.innerHTML = ""; }
+      return;
+    }
     var id = fcgId(), v = videoFor(id);
     curVideo = v;
     var list = repsFor(v);

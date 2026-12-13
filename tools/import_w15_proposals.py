@@ -4,7 +4,7 @@
 Reads times.csv + starts.csv from the Codex output folder, joins them on the
 composite key (video_id, cycle_id, revision, rep_id), attaches the EXISTING FCG
 clip ID / raw video file / roster (no new uploads or rendering), and writes
-tagging/data/w15-proposals.js.
+tagging/data/w15-proposals.js + track1/w15-proposed-data.js.
 
 The selectable player list is the TRAINING GROUP, not the game team: it mirrors
 tagging/assets/app.js currentTeamlist() - the clip's own List session, filtered
@@ -24,6 +24,9 @@ import re
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# §9.4: scope/identity/positions come from the config release.
+with io.open(os.path.join(ROOT, "tools", "data", "exchange-scope.json"), encoding="utf-8") as _f:
+    SCOPE = json.load(_f)
 # Phase 1: tools/fcg_exchange.py points this at the validated exchange batch.
 # The legacy folder stays as the fallback / provenance source (contract §2).
 SRC = os.environ.get("FCG_W15_SRC") or \
@@ -39,31 +42,8 @@ CORR = os.path.join(ROOT, "tools", "data", "w15-rep-time-corrections.json")
 # Codex video_id -> existing FCG clip (verified against tagging/data/w15-data.js
 # and the raw files in tagging/media/w15/). Durations come from the Codex
 # A2-D1-videobronnen.csv / source.json files and match the FCG clip metadata.
-VIDEOS = {
-    "W15-A2-U8-D1": {
-        "fcg_video_id": "VID-FCG-A2F-D1-U08G-TUE-01",
-        "fcg_team": "U08-G",
-        "clip_file": "media/w15/W15-A2-D1-U8-TUE.mp4",
-        "source_path": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/TUE/U8-D1.mp4",
-        "duration_s": 180.2667,
-        "cut_s": 170,
-        "sha1": "3e115e63d36cf56d45fbfa0417ba258a244de2c2",
-    },
-    "W15-A2-U9-W-D1": {
-        "fcg_video_id": "VID-FCG-A2F-D1-U08W-TUE-01",
-        "fcg_team": "U09-W",
-        "clip_file": "media/w15/W15-A2-D1-U9W-TUE.mp4",
-        "source_path": "C:/Users/munni/Documents/Dashboard/SesVid/A2-W15/TUE/U9W-D1.mp4",
-        "duration_s": 170.966666,
-        "cut_s": 170,
-        "sha1": "f431e58db532e2fef7017355b9dea4130837c58d",
-    },
-}
-ROLES = [
-    {"role": "passer", "label": "Passer", "track_id": "P1", "rgb": "#C1F532"},
-    {"role": "midfielder", "label": "Midfielder", "track_id": "P2", "rgb": "#54E6FF"},
-    {"role": "defender", "label": "Defender", "track_id": "P3", "rgb": "#FF94CE"},
-]
+VIDEOS = SCOPE["legacy_videos"]
+ROLES = SCOPE["legacy_roles"]
 MATCH_KEY = ("video_id", "cycle_id", "revision", "rep_id")
 
 
@@ -81,9 +61,9 @@ def num(v):
 def legacy_start_key(k):
     """Accept both the legacy `...|role_hint` key and the contract
     `start_key = <rep_key>|<position_id>` (§4.3, §5)."""
-    if k and k.rsplit("|", 1)[-1] in ("P1", "P2", "P3"):
-        return k.rsplit("|", 1)[0] + "|" + {"P1": "passer", "P2": "midfielder",
-                                             "P3": "defender"}[k.rsplit("|", 1)[-1]]
+    ids, by_pos = SCOPE["position_ids"], SCOPE["role_by_position"]
+    if k and k.rsplit("|", 1)[-1] in ids:
+        return k.rsplit("|", 1)[0] + "|" + by_pos[k.rsplit("|", 1)[-1]]
     return k
 
 
@@ -140,8 +120,14 @@ def group_roster(clip, teamlist, pidx):
     assert code, "no List session mapped for " + clip["id"]
     session = teamlist["sessions"][code]
     group = clip.get("group") or teamlist.get("group")
+    # Easy, 2026-12-13: on a shared timeslot an FE clip uses the PAR standard
+    # (FE + PAR players). Extra groups come from the generated scope config;
+    # sessions without them are unchanged. Mirrors app.js currentTeamlist().
+    extras = SCOPE.get("roster_group_additions", {}).get(group, [])
+    allowed = {group}
+    allowed.update(extras)
     players = session["players"] if session.get("keepsGuests") else [
-        p for p in session["players"] if p["group"] == group]
+        p for p in session["players"] if p["group"] in allowed]
     assert players, "empty training-group roster for " + clip["id"]
     roster = []
     seen = set()
@@ -154,7 +140,7 @@ def group_roster(clip, teamlist, pidx):
                        "cn": p.get("cn") or rp.get("cn", ""),
                        "team": p.get("team") or rp.get("team", ""),
                        "group": p.get("group") or rp.get("group", "")})
-    return roster, code, group
+    return roster, code, group, extras
 
 
 def normalize_starts(starts):
@@ -179,8 +165,8 @@ def main():
     times = list(csv.DictReader(io.open(os.path.join(SRC, "times.csv"), encoding="utf-8-sig", newline="")))
     starts = normalize_starts(list(csv.DictReader(
         io.open(os.path.join(SRC, "starts.csv"), encoding="utf-8-sig", newline=""))))
-    assert len(times) == 19, "expected 19 rep windows, got %d" % len(times)
-    assert len(starts) == 57, "expected 57 starting positions, got %d" % len(starts)
+    assert len(times) == SCOPE["pilot_reps"], "unexpected rep window count: %d" % len(times)
+    assert len(starts) == SCOPE["pilot_starts"], "unexpected start count: %d" % len(starts)
 
     corr, tags, pos_corr, revalidate = load_edits()
     assert all(k in {key_of(r) for r in times} for k in corr), "correction has no matching window"
@@ -206,8 +192,9 @@ def main():
         assert num(s["source_time_s"]) == num(index[k]["window_start_s"]), \
             "start time does not match its window: %s" % k
         by_rep.setdefault(k, []).append(s)
-    assert len(by_rep) == 19 and all(len(v) == 3 for v in by_rep.values())
-    assert all({x["role_hint"] for x in v} == {"passer", "midfielder", "defender"}
+    assert len(by_rep) == SCOPE["pilot_reps"] and all(
+        len(v) == SCOPE["position_count"] for v in by_rep.values())
+    assert all({x["role_hint"] for x in v} == set(SCOPE["role_hints"])
                for v in by_rep.values())
     assert all(r["review_status"] == "proposed" for r in times + starts)
 
@@ -227,14 +214,15 @@ def main():
             "raw video missing for " + vid
         cycle = next((r for r in times if r["video_id"] == vid), None)
         assert cycle is not None
-        roster, code, group = group_roster(c, teamlist, pidx)
+        roster, code, group, extras = group_roster(c, teamlist, pidx)
         videos.append(dict(
             video_id=vid, cycle_id=cycle["cycle_id"], revision=num(cycle["revision"]),
             team=cycle["team"], fcg_video_id=meta["fcg_video_id"], fcg_team=meta["fcg_team"],
-            drill="D1", clip_file=meta["clip_file"], source_path=meta["source_path"],
+            drill=SCOPE["drill"], clip_file=meta["clip_file"], source_path=meta["source_path"],
             duration_s=meta["duration_s"], cut_s=meta["cut_s"], sha1=meta["sha1"],
             roster=roster, roster_group=group, roster_session=code,
-            roster_source="W15-2026Fall List tab session " + code + " / group " + group,
+            roster_source="W15-2026Fall List tab session " + code + " / group " + group +
+                          (" + " + "+".join(extras) if extras else ""),
             club_roster_ids=c["rosterIds"],
         ))
 
@@ -245,7 +233,8 @@ def main():
         k = key_of(t)
         rep = dict(
             video_id=t["video_id"], cycle_id=t["cycle_id"], revision=num(t["revision"]),
-            rep_id=str(t["rep_id"]), key=k, fcg_video_id=v["fcg_video_id"],
+            rep_id=str(t["rep_id"]), key=k, rep_key=k,
+            fcg_video_id=v["fcg_video_id"],
             clip_file=v["clip_file"],
             window_start_s=num(t["window_start_s"]), window_end_s=num(t["window_end_s"]),
             verified_release_s=num(t["verified_release_s"]), truncated=t["truncated"] == "1",
@@ -311,11 +300,17 @@ def main():
     payload = {
         "source": SRC,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "week": "W15", "topic": "A2", "drill": "D1",
+        "week": SCOPE["week"], "topic": SCOPE["topic"], "drill": SCOPE["drill"],
         "import_status": "proposed", "review_status": "proposed",
         "approval_owner": "Easy", "approval_required": True,
         "match_key": list(MATCH_KEY),
         "match_key_format": "video_id|cycle_id|revision|rep_id",
+        # v1.2 §4.2/§4.5: `key` stays a deprecated read-alias during the
+        # dual-read transition; the canonical columns are explicit.
+        "key_semantics": {"reps.key": "rep_key", "starts.start_key": "start_key",
+                          "starts.key": "legacy role alias (deprecated read-only)",
+                          "tracking_inputs.key": "start_key"},
+        "criteria_version": SCOPE["criteria_version"],
         "unique_key": "video_id + cycle_id + revision + rep_id (starts add role_hint)",
         "mode": "upsert (no duplicate rows on reimport; confirmed data is never overwritten)",
         "time_base": "source_start_seconds",
@@ -328,7 +323,10 @@ def main():
         "starts": positions,
         "export_contract": {
             "consumer": "Codex individual player tracking videos",
-            "join_keys": list(MATCH_KEY) + ["track_id"],
+            "join_keys": ["rep_key", "start_key", "position_id"],
+            "legacy_read_aliases": ["key", "track_id", "role_hint"],
+            "no_join_on": ["time", "color", "rep_number_only"],
+            "key_semantics": "start_key",
             "preserve_string_ids": True,
             "review_status": "confirmed only; proposed records are never exported",
             "approval_write": "approved_by=Easy + approved_at + review_status=confirmed, only after explicit approval",
@@ -337,7 +335,8 @@ def main():
                        "time_base", "source_time_s", "role_hint", "track_id", "player_id",
                        "x_norm", "y_norm", "anchor", "coordinates", "review_status",
                        "approved_by", "approved_at", "approval_owner", "position_id",
-                       "start_key", "player_key", "drill_format_id"],
+                       "start_key", "player_key", "drill_format_id",
+                       "rep_key", "camera_mapping_id", "link_revision", "assessment_status"],
         },
         "counts": {"videos": len(videos), "rep_windows": len(reps), "starting_positions": len(positions),
                    "proposed": len(reps) + len(positions), "confirmed": 0,
@@ -353,17 +352,20 @@ def main():
     site = {
         "source": SRC,
         "generated_at": payload["generated_at"],
-        "week": "W15", "topic": "A2", "drill": "D1",
+        "week": SCOPE["week"], "topic": SCOPE["topic"], "drill": SCOPE["drill"],
         "review_status": "proposed", "approval_owner": "Easy", "approval_required": True,
         "match_key": list(MATCH_KEY), "match_key_format": "video_id|cycle_id|revision|rep_id",
+        "key_semantics": "reps.key = rep_key; starts.start_key = start_key",
+        "criteria_version": SCOPE["criteria_version"],
         "tagging_url": "/tagging/", "clip_base_url": "https://www.fcgfootball.com/tagging/",
         "videos": [dict({k: v[k] for k in ("video_id", "cycle_id", "revision", "team", "drill",
                                            "fcg_video_id", "clip_file", "duration_s",
                                            "roster_group", "roster_session", "roster_source")},
                         roster=v["roster"]) for v in videos],
-        "reps": [{k: r[k] for k in ("key", "video_id", "fcg_video_id", "clip_file", "cycle_id",
-                                    "revision", "rep_id", "window_start_s", "window_end_s",
-                                    "verified_release_s", "truncated", "time_base", "review_status")}
+        "reps": [{k: r[k] for k in ("key", "rep_key", "video_id", "fcg_video_id", "clip_file",
+                                    "cycle_id", "revision", "rep_id", "window_start_s",
+                                    "window_end_s", "verified_release_s", "truncated",
+                                    "time_base", "review_status")}
                  for r in reps],
         "starts": [{k: p[k] for k in ("key", "start_key", "rep_key", "video_id", "rep_id",
                                      "role_hint", "role_label", "track_id", "position_id",

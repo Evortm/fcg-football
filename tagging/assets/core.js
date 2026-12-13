@@ -30,12 +30,17 @@
 
   /* One generic observations column: "SM=Demonstrated; DC=Needs improvement; ..."
      Codes come from the clip's focus points, so any clip fits the register. */
-  var EVENT_HEADERS = [
+  /* v1.2 §4.4: columns A-R stay byte-identical. The canonical key/rating
+     fields are APPENDED as S-X, never inserted or renamed. */
+  var LEGACY_EVENT_HEADERS = [
     "event_id", "video_id", "player_id", "player_display", "player_known",
     "t_start", "t_end", "t_start_sec", "t_end_sec",
     "source_start", "source_end", "source_segment",
     "observations", "comment", "reviewer", "confirmation", "created_at", "updated_at"
   ];
+  var V12_HEADERS = ["rep_key", "start_key", "player_key", "focus_id",
+                     "link_revision", "assessment_status"];
+  var EVENT_HEADERS = LEGACY_EVENT_HEADERS.concat(V12_HEADERS);
 
   var LEGACY_FIELDS = {
     shooting_motion: "SM", direction_change: "DC",
@@ -295,7 +300,7 @@
   }
 
   function eventRow(ev) {
-    return [
+    var legacy = [
       ev.event_id, ev.video_id, ev.player_id, ev.player_display,
       ev.player_known ? "TRUE" : "FALSE",
       fmtTime(ev.t_start), fmtTime(ev.t_end),
@@ -304,15 +309,69 @@
       encodeObservations(ev),
       ev.comment, ev.reviewer, ev.confirmation, ev.created_at, ev.updated_at
     ];
+    return legacy.concat([
+      ev.rep_key == null ? "" : ev.rep_key,
+      ev.start_key == null ? "" : ev.start_key,
+      ev.player_key == null ? "" : ev.player_key,
+      ev.focus_id == null ? "" : ev.focus_id,
+      ev.link_revision == null ? "" : ev.link_revision,
+      ev.assessment_status == null ? "" : ev.assessment_status
+    ]);
   }
 
-  function toCsv(events, delimiter) {
+  function legacyEventRow(ev) {
+    return eventRow(ev).slice(0, LEGACY_EVENT_HEADERS.length);
+  }
+
+  /* Default = the unchanged A-R output used by "Copy rows" / weekfile and by
+     the existing CSV download. Pass extended=true (or use toCsvV12) for the
+     additive S-X export consumed by the v1.2 publication gate. */
+  function toCsv(events, delimiter, extended) {
     var sep = delimiter || ",";
-    var lines = [EVENT_HEADERS.join(sep)];
+    var head = extended ? EVENT_HEADERS : LEGACY_EVENT_HEADERS;
+    var row = extended ? eventRow : legacyEventRow;
+    var lines = [head.join(sep)];
     (events || []).forEach(function (ev) {
-      lines.push(eventRow(ev).map(csvCell).join(sep));
+      lines.push(row(ev).map(csvCell).join(sep));
     });
     return lines.join("\r\n");
+  }
+
+  function toCsvV12(events, delimiter) {
+    return toCsv(events, delimiter, true);
+  }
+
+  /* v1.2 §7.4: (start_key, focus_id, link_revision) is the idempotency key. */
+  function ratingId(r) {
+    return [r.start_key, r.focus_id, r.link_revision].join("||");
+  }
+
+  /* Repeated saves update in place. A changed link_revision/player_key blocks
+     the older rating for audit instead of silently reassigning it. */
+  function upsertRatings(current, rating) {
+    var rows = (current || []).map(function (r) {
+      return Object.assign({}, r);
+    });
+    var id = ratingId(rating);
+    var hit = -1;
+    rows.forEach(function (r, i) { if (ratingId(r) === id) hit = i; });
+    if (hit >= 0) {
+      rows[hit].rating = rating.rating;
+      rows[hit].comment = rating.comment;
+      rows[hit].reviewer = rating.reviewer;
+      rows[hit].updated_at = rating.updated_at;
+      return { rows: rows, saved: false, duplicate: false, reason: "idempotent_update" };
+    }
+    rows.forEach(function (r) {
+      if (r.start_key === rating.start_key && r.focus_id === rating.focus_id &&
+          !r.blocked && (r.link_revision !== rating.link_revision ||
+                         r.player_key !== rating.player_key)) {
+        r.blocked = true;
+        r.blocked_reason = "link_revision_or_player_changed";
+      }
+    });
+    rows.push(rating);
+    return { rows: rows, saved: true, duplicate: false, id: id };
   }
 
   function mergeEvents(current, incoming) {
@@ -340,6 +399,8 @@
     DRILLBOX_PLAYER_ID: DRILLBOX_PLAYER_ID,
     DRILLBOX_MARK: DRILLBOX_MARK,
     EVENT_HEADERS: EVENT_HEADERS,
+    LEGACY_EVENT_HEADERS: LEGACY_EVENT_HEADERS,
+    V12_HEADERS: V12_HEADERS,
     isDrillboxTag: isDrillboxTag,
     eventMode: eventMode,
     stripMarks: stripMarks,
@@ -360,7 +421,11 @@
     validateEvent: validateEvent,
     replayTarget: replayTarget,
     eventRow: eventRow,
+    legacyEventRow: legacyEventRow,
     toCsv: toCsv,
+    toCsvV12: toCsvV12,
+    ratingId: ratingId,
+    upsertRatings: upsertRatings,
     mergeEvents: mergeEvents
   };
 });

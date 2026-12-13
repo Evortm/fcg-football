@@ -463,6 +463,11 @@
 
   function queueUpsert(ev) {
     if (!ev || !ev.event_id) return;
+    /* v1.2 §7.2: an individual result may never reach the shared TRACK 1
+       database without a confirmed, Easy-approved link. Legacy A-R rows stay
+       on the §10.4 emergency fallback path. */
+    if (window.FCG_V12 && window.FCG_V12.gateEventForSync &&
+        !window.FCG_V12.gateEventForSync(ev)) return;
     if (tagSync.tombstones[ev.event_id]) {
       delete tagSync.tombstones[ev.event_id];
       writeTombstones();
@@ -2701,15 +2706,32 @@
   }
 
   /* ------------------------------------------------------------ export/import */
+  /* v1.2 §7.2/§7.4: revalidate the full chain at EVERY export. Rows carrying
+     v1.2 keys that fail the gate are skipped (kept for audit), never silently
+     rewritten. A-R rows without keys remain the §10.4 legacy fallback. */
+  function v12Rows() {
+    var events = store.events;
+    if (!(window.FCG_V12 && window.FCG_V12.filterEvents)) {
+      return { rows: events, blocked: [] };
+    }
+    return window.FCG_V12.filterEvents(events);
+  }
+
   function exportCsv() {
     if (!store.events.length) { toast("No tags to export yet.", "bad"); return; }
-    download("tagging-ui-trial-events-" + fileTag() + ".csv", C.toCsv(store.events, ","), "text/csv;charset=utf-8");
-    toast("CSV ready — paste into Events (columns A–R).", "good");
+    var v = v12Rows();
+    if (!v.rows.length) { toast("No publishable rows · " + v.blocked.length + " blocked (audit kept).", "bad"); return; }
+    download("tagging-ui-trial-events-" + fileTag() + ".csv", C.toCsv(v.rows, ","), "text/csv;charset=utf-8");
+    toast("CSV ready — paste into Events (columns A–R)." +
+      (v.blocked.length ? " · " + v.blocked.length + " v1.2 rows gated" : ""), "good");
   }
 
   function copyRows() {
     if (!store.events.length) { toast("No tags to copy yet.", "bad"); return; }
-    var tsv = C.toCsv(store.events, "\t");
+    var v = v12Rows();
+    if (!v.rows.length) { toast("No publishable rows · " + v.blocked.length + " blocked (audit kept).", "bad"); return; }
+    var tsv = C.toCsv(v.rows, "\t");
+    var gated = v.blocked.length ? " · " + v.blocked.length + " v1.2 rows gated" : "";
     function fallback() {
       var area = document.createElement("textarea");
       area.value = tsv;
@@ -2717,13 +2739,13 @@
       area.style.opacity = "0";
       document.body.appendChild(area);
       area.select();
-      try { document.execCommand("copy"); toast("Rows copied — paste into the current weekfile > Tags > A2.", "good"); }
+      try { document.execCommand("copy"); toast("Rows copied — paste into the current weekfile > Tags > A2." + gated, "good"); }
       catch (err) { toast("Copy failed. Use Quick start → Events CSV.", "bad"); }
       document.body.removeChild(area);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(tsv).then(function () {
-        toast("Rows copied — paste into the current weekfile > Tags > A2.", "good");
+        toast("Rows copied — paste into the current weekfile > Tags > A2." + gated, "good");
       }).catch(fallback);
     } else {
       fallback();

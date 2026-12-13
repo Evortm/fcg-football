@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCG · W15 · A2 Inside turn · Track 1</title>
+<link rel="icon" href="data:,">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  :root{
+    --bg:#08110f; --panel:#0c1816; --panel2:#112420; --line:#243a34;
+    --lime:#90bf1d; --white:#f2f7f1; --soft:#9db4a8; --amber:#e2a83a;
+    --red:#d05a4e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--white);
+       font:13px/1.45 Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--lime);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);
+         color:var(--white);padding:6px 12px;border-radius:4px}
+  button:hover{border-color:var(--lime);color:var(--lime)}
+  button.primary{background:var(--lime);border-color:var(--lime);color:#0b160b;font-weight:bold}
+  button.primary:hover{color:#0b160b;filter:brightness(1.1)}
+  .wrap{max-width:1680px;margin:0 auto;padding:0 18px 40px}
+
+  /* ---------- topic + week row ---------- */
+  header{background:var(--panel);border-bottom:3px solid var(--lime);
+         display:flex;align-items:center;gap:24px;padding:12px 20px;flex-wrap:wrap}
+  .topic{font-size:22px;font-weight:bold;letter-spacing:.4px}
+  .topic em{color:var(--lime);font-style:normal}
+  .kicker{font-size:10px;letter-spacing:1.6px;color:var(--lime);text-transform:uppercase}
+  .club{font-size:11px;color:var(--soft);letter-spacing:.8px;margin-left:auto}
+  .week{text-align:right;margin-left:auto}
+  .week b{font-size:20px;color:var(--lime)}
+  .week span{display:block;font-size:10px;color:var(--soft);letter-spacing:1px}
+  .doclink{font-size:11px}
+  /* Direct entry to the Drillbox overview: stays visible in phone view. */
+  .doclink.dblink{color:var(--lime);border:1px solid var(--lime);border-radius:4px;
+                  padding:4px 9px;font-weight:bold;text-decoration:none;white-space:nowrap}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:bold;
+        letter-spacing:1.2px;color:var(--lime);border:1px solid var(--lime);
+        border-radius:20px;padding:3px 9px}
+  .live.off{color:var(--amber);border-color:var(--amber)}
+  .live i{width:7px;height:7px;border-radius:50%;background:currentColor;
+          animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .dl{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+  .dl:hover{border-color:var(--lime);text-decoration:none}
+
+  /* ---------- player controls ---------- */
+  .bar{display:flex;align-items:center;gap:10px;padding:12px 2px 14px;flex-wrap:wrap}
+  .bar .grow{flex:1}
+  .time{font-variant-numeric:tabular-nums;font-size:12px;color:var(--soft);white-space:nowrap}
+  .track{height:5px;background:#1c2f29;border-radius:3px;overflow:hidden;min-width:180px;flex:1}
+  .track i{display:block;height:100%;width:0;background:var(--lime)}
+  .hint{font-size:11px;color:var(--soft)}
+
+  /* ---------- 12-cell grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cell{position:relative;background:#000;border:1px solid var(--line);border-radius:5px;
+        overflow:hidden;aspect-ratio:16/9;cursor:zoom-in}
+  .cell video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+  .cell .black{position:absolute;inset:0;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:6px;background:#000}
+  .cell .black b{color:var(--amber);font-size:14px;letter-spacing:1.5px}
+  .cell .black span{color:#6f8078;font-size:10px;letter-spacing:1px}
+  .badge{position:absolute;top:0;left:0;right:0;display:flex;align-items:baseline;gap:8px;
+         padding:6px 9px;background:linear-gradient(#000c,transparent);pointer-events:none}
+  .badge b{color:var(--lime);font-size:15px}
+  .badge .sheet{color:var(--white);font-size:11px;font-weight:bold}
+  .badge .meta{margin-left:auto;color:#c6d6cd;font-size:10px;letter-spacing:.5px}
+  .ov{position:absolute;left:0;right:0;bottom:0;padding:16px 9px 6px;
+      background:linear-gradient(transparent,#000e 55%);pointer-events:none}
+  .ov div{font-size:10px;line-height:1.35;white-space:nowrap;overflow:hidden;
+          text-overflow:ellipsis;text-shadow:0 1px 2px #000,0 0 3px #000}
+  .ov b{color:var(--lime)}
+  .ov .fp b{color:var(--lime)}
+  .ov span{color:#dfeae2}
+  .cell.rating{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+  .todotag{position:absolute;top:30px;right:6px;z-index:4;background:var(--amber);
+        color:#1a1205;font-size:9px;font-weight:bold;letter-spacing:.8px;padding:2px 6px;
+        border-radius:3px;pointer-events:none;box-shadow:0 1px 4px #000b}
+  .cell.todo{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+  .cell.todo.rating{border-color:var(--lime);
+        box-shadow:0 0 0 2px var(--lime),0 0 0 4px var(--amber)}
+  .badge .rate{pointer-events:auto;font-size:9px;letter-spacing:.8px;padding:2px 6px;
+        border:1px solid #6d8a3a;border-radius:3px;background:#0b1a16cc;color:var(--lime)}
+  .badge .rate:hover{background:var(--lime);color:#0b160b}
+
+  /* ---------- watch & rate: 4 dropdowns in a row, below the video ----- */
+  .quick{position:sticky;bottom:0;z-index:12;margin-top:9px;padding:9px 11px 11px;
+         background:#0b1a16f5;border:1px solid var(--lime);border-radius:6px;
+         box-shadow:0 -8px 26px #000b;backdrop-filter:blur(7px)}
+  .qhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .qtitle{font-size:10px;font-weight:bold;letter-spacing:1.4px;color:var(--lime);
+          text-transform:uppercase;white-space:nowrap}
+  .qteams{display:flex;gap:4px;flex:1 1 auto;min-width:0;flex-wrap:wrap;overflow:visible;padding:1px 0}
+  .qteam,.qpart{font-size:10px;font-weight:bold;letter-spacing:.4px;padding:4px 8px;
+        border:1px solid var(--line);border-radius:3px;background:#0a1513;color:var(--soft);
+        white-space:nowrap;cursor:pointer}
+  .qteam.on,.qpart.on{background:var(--lime);border-color:var(--lime);color:#0b160b}
+  .qteam.on:hover,.qpart.on:hover{color:#0b160b;filter:brightness(1.1)}
+  .qteam.todo:not(.on),.qpart.todo:not(.on){border-color:var(--amber);color:var(--amber)}
+  .qteam.todo.on,.qpart.todo.on{box-shadow:0 0 0 1px var(--amber)}
+  .qpart sup{font-size:8px;opacity:.7;margin-left:3px;vertical-align:super}
+  .qparts{display:flex;gap:3px}
+  .qphase{font-size:10px;font-weight:bold;letter-spacing:.7px;color:var(--lime);
+          border:1px solid var(--lime);border-radius:3px;padding:4px 8px;white-space:nowrap;
+          cursor:pointer}
+  .qphase:hover{background:var(--lime);color:#0b160b}
+  .qjump{font-size:10px;letter-spacing:.5px;padding:4px 8px;border:1px solid var(--line);
+         border-radius:3px;background:#0a1513;color:var(--soft);white-space:nowrap;cursor:pointer}
+  .qjump:hover{border-color:var(--lime);color:var(--lime)}
+  .qavg{font-size:11px;font-variant-numeric:tabular-nums;color:var(--soft);
+        border:1px solid var(--line);border-radius:3px;padding:4px 9px;white-space:nowrap}
+  .qavg.on{color:var(--lime);border-color:var(--lime);font-weight:bold}
+  .qavg.low{color:var(--red);border-color:var(--red);font-weight:bold}
+  .qavg.off{color:var(--amber);border-color:var(--amber);font-weight:bold}
+  .qrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .qfield{min-width:0;display:flex;align-items:center;gap:7px;background:var(--panel2);
+          border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+  .qfield label{font-size:10px;color:var(--soft);text-transform:uppercase;letter-spacing:.6px;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .qfield select{margin-left:auto;flex:0 0 auto;min-width:64px;background:#0a1513;
+        border:1px solid var(--line);color:var(--white);border-radius:3px;
+        padding:4px 5px;font:inherit;font-size:12px;text-align:center}
+  .qfield select:focus{outline:none;border-color:var(--lime)}
+  .qfield select.rated{border-color:var(--lime);color:var(--lime);font-weight:bold}
+  .qfield select.missing,select.score.missing{border-color:var(--amber);color:var(--amber)}
+  .qfield select:disabled{background:#08110f;border-color:#1c2f29;color:#6f8078;
+        cursor:not-allowed;opacity:.75}
+  .qwho{font-size:10px;color:var(--soft);display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .qwho select{background:#0a1513;border:1px solid var(--line);color:var(--white);
+        padding:4px 6px;border-radius:3px;font:inherit;font-size:11px}
+
+  /* ---------- phone / focus view: one team, big video, full labels ----- */
+  .focusview{display:none;margin-top:9px}
+  body.focus .focusview{display:block}
+  body.focus #grid,body.focus .quick{display:none}
+  body.focus .bar #play,body.focus .bar #pause,body.focus .bar #restart,
+  body.focus .bar .track,body.focus .bar .time,body.focus .bar .hint{display:none}
+  .fpick{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .fnav{padding:5px 12px;font-size:17px;line-height:1}
+  .fpick select{flex:1;min-width:0;background:#0a1513;border:1px solid var(--lime);
+        color:var(--white);border-radius:4px;padding:7px 8px;font:inherit;
+        font-size:14px;font-weight:bold}
+  .fmeta{font-size:10px;color:var(--soft);white-space:nowrap;overflow:hidden;
+         text-overflow:ellipsis;max-width:38%}
+  .fstage{position:relative;width:100%;aspect-ratio:16/9;background:#000;
+          border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  .fstage video{width:100%;height:100%;object-fit:cover;display:block}
+  .fstage .badge b{font-size:18px}
+  .fstage .badge .sheet{font-size:12px}
+  .fstage .blackbig{position:absolute;inset:0;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:8px;color:var(--amber);
+        font-weight:bold;letter-spacing:1.5px}
+  .fstage .blackbig span{font-size:10px;color:#6f8078;letter-spacing:1px;
+        font-weight:normal;text-align:center}
+  .fstage .todotag{position:absolute;top:38px;left:8px;right:auto;font-size:11px;padding:3px 8px}
+  .fcurr{margin-top:8px;background:var(--panel);border:1px solid var(--line);
+         border-radius:4px;padding:8px 10px}
+  .fcurr summary{font-size:10px;letter-spacing:1.2px;color:var(--lime);
+        font-weight:bold;cursor:pointer;text-transform:uppercase}
+  .fcurr p{margin:6px 0 0;font-size:11px;line-height:1.45;color:#dfeae2}
+  .fcurr p b{color:var(--lime)}
+  .fparts{display:flex;gap:5px;margin-top:9px}
+  .fparts .qpart{flex:1;text-align:center;padding:7px 4px;font-size:11px}
+  .frate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}
+  .frate .qfield{flex-direction:column;align-items:stretch;gap:4px;padding:7px 9px}
+  .frate .qfield label{white-space:normal;font-size:10px}
+  .frate .qfield select{width:100%;margin-left:0;min-width:0;padding:7px 5px;
+        font-size:14px;font-weight:bold}
+  .ffoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px;
+         font-size:11px;color:var(--soft)}
+  .ffoot .favg{font-size:14px;font-weight:bold;color:var(--lime)}
+  .ffoot .favg.low{color:var(--red)}
+  .ffoot .favg.off{color:var(--amber)}
+  .ffoot .fcloud{margin-left:auto}
+
+  /* ---------- summary ---------- */
+  h2{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--lime);
+     margin:26px 0 12px;font-weight:bold}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:12px 14px}
+  .card .k{font-size:10px;letter-spacing:1.2px;color:var(--soft);text-transform:uppercase}
+  .card .v{font-size:24px;font-weight:bold;margin-top:4px}
+  .card .s{font-size:11px;color:var(--soft);margin-top:2px}
+  .card .v.lime{color:var(--lime)}
+  .card .v.todo{color:var(--amber)}
+
+  /* ---------- ratings ---------- */
+  .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .tools .status{margin-left:auto;font-size:11px;color:var(--soft)}
+  .who{font-size:11px;color:var(--soft);display:flex;align-items:center;gap:6px}
+  .who select{background:#0a1513;border:1px solid var(--line);color:var(--white);
+              padding:5px 8px;border-radius:4px;font:inherit}
+  .livebar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;
+           background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lime);
+           border-radius:4px;font-size:11px}
+  .livebar.warn{border-left-color:var(--amber)}
+  .livebar .cloud{font-weight:bold;color:var(--lime)}
+  .livebar.warn .cloud{color:var(--amber)}
+  .livebar .last{color:var(--soft);margin-left:auto}
+  table{width:100%;border-collapse:collapse;background:var(--panel);
+        border:1px solid var(--line);font-size:12px}
+  thead th{position:sticky;top:0;background:#12231f;color:var(--soft);font-size:10px;
+           letter-spacing:1px;text-transform:uppercase;text-align:left;
+           padding:8px 10px;border-bottom:1px solid var(--line);z-index:2}
+  tbody td{padding:5px 10px;border-bottom:1px solid #182a25;vertical-align:middle}
+  tbody tr.teamstart td{border-top:2px solid var(--lime)}
+  tbody tr:hover{background:#10201c}
+  tbody tr.lowavg{background:#2c1f11}
+  tbody tr.lowavg:hover{background:#3a2915}
+  tbody tr.lowavg td{border-bottom-color:#5a4322}
+  tbody tr.novideo{opacity:.58}
+  tbody tr.novideo:hover{background:transparent}
+  tbody tr.novideo td.part{color:#8a9b92}
+  tbody tr.novideo td.avg{color:#6f8078;font-weight:normal}
+  tbody tr.novideo .noclip{color:var(--amber);font-size:9px;letter-spacing:.5px;margin-left:5px}
+  tbody tr.pending td.team{border-left:3px solid var(--amber)}
+  tbody tr.pending td.part{color:var(--amber)}
+  tbody tr.pending .todomark{color:var(--amber);font-size:9px;font-weight:bold;
+        letter-spacing:.5px;margin-left:5px}
+  td.team{font-weight:bold;color:var(--lime);white-space:nowrap}
+  td.coach{color:var(--soft);font-size:11px;white-space:nowrap}
+  td.part{color:#cfddd4;text-transform:capitalize;white-space:nowrap}
+  .score{width:58px;background:#0a1513;border:1px solid var(--line);color:var(--white);
+         padding:4px 6px;border-radius:3px;font:inherit;text-align:center}
+  .score:focus{outline:none;border-color:var(--lime)}
+  .score.changed{border-color:var(--amber);color:var(--amber)}
+  select.score{width:64px;text-align:center;padding:3px 4px}
+  select.score.changed{border-color:var(--amber);color:var(--amber)}
+  .score:disabled,.remark:disabled{background:#08110f;border-color:#1c2f29;
+        color:#6f8078;cursor:not-allowed;opacity:.8}
+  .remark{width:100%;background:#0a1513;border:1px solid var(--line);color:var(--white);
+          padding:4px 7px;border-radius:3px;font:inherit;min-width:120px}
+  .remark:focus{outline:none;border-color:var(--lime)}
+  td.avg{font-variant-numeric:tabular-nums;color:var(--lime);font-weight:bold;text-align:center}
+  td.avg.zero{color:#5c7067;font-weight:normal}
+  td.avg.low{color:var(--red)}
+  .foot{margin-top:18px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);
+        border-left:3px solid var(--lime);border-radius:4px;font-size:11px;color:var(--soft)}
+  .foot b{color:var(--white)}
+  .foot code{color:var(--lime);font-size:11px}
+  .foot .pagenav{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .foot .pagenav a{color:var(--lime);text-decoration:none;font-weight:bold}
+
+  /* ---------- cell detail ---------- */
+  #modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;
+         justify-content:center;z-index:20;padding:24px}
+  #modal.on{display:flex}
+  .box{background:var(--panel);border:1px solid var(--lime);border-radius:6px;
+       max-width:900px;width:100%;max-height:90vh;overflow:auto}
+  .box .top{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .box .top b{font-size:18px;color:var(--lime)}
+  .box .top button{margin-left:auto}
+  .box video,.box .blackbig{width:100%;aspect-ratio:16/9;background:#000;display:block}
+  .box .blackbig{display:flex;align-items:center;justify-content:center;color:var(--amber);
+                 font-weight:bold;letter-spacing:2px}
+  .box .lines{padding:14px 18px 20px}
+  .box .lines p{margin:0 0 9px;font-size:13px;line-height:1.5}
+  .box .lines p b{color:var(--lime);letter-spacing:.6px}
+  .mratebox{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .mratehead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px;
+             font-size:10px;font-weight:bold;letter-spacing:1.2px;color:var(--lime);text-transform:uppercase}
+  .mratehead .qavg{font-size:11px;letter-spacing:0}
+  .mratehead .qwho{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:normal}
+  .mremark{display:flex;align-items:center;gap:9px;margin-top:9px}
+  .mremark label{font-size:10px;font-weight:bold;letter-spacing:1.2px;color:var(--lime);
+                 text-transform:uppercase;white-space:nowrap}
+  .mremark .remark{flex:1;font-size:12px;padding:6px 8px}
+
+  /* -------- laptop review modal: ratings > video > rep cards ------------ */
+  .box.repmode{display:flex;flex-direction:column;max-width:1440px;
+               max-height:90vh;overflow-y:auto;overflow-x:hidden}
+  /* .lines is transparent so its children can be ordered around the video */
+  .box.repmode .lines{display:contents}
+  .box.repmode>.top,.box.repmode>#m-media,.box.repmode>.lines>*{flex:0 0 auto}
+  .box.repmode .top{order:0}
+  .box.repmode .mratebox{order:1;display:block;margin:0;padding:9px 16px 11px;
+                         border-bottom:1px solid var(--line);background:var(--panel)}
+  .box.repmode .mratehead{margin:0 0 7px}
+  .box.repmode .qrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .box.repmode .qfield{padding:5px 8px;gap:6px}
+  .box.repmode .qfield label{font-size:10px;letter-spacing:.4px}
+  .box.repmode .qfield select{min-width:64px;padding:3px 5px;font-size:12px}
+  .box.repmode .mremark{margin:8px 0 0;display:flex}
+  .box.repmode .mremark .remark{font-size:12px;padding:5px 8px}
+  .box.repmode #m-media{order:2;width:100%}
+  .box.repmode #m-media video{width:100%;height:auto;aspect-ratio:16/9;
+                              object-fit:contain;background:#000}
+  .box.repmode #m-media .blackbig{aspect-ratio:16/9}
+  .box.repmode #m-reps{order:3;margin:10px 16px 0}
+  .box.repmode #m-lines{order:4;padding:10px 16px 18px}
+  .box.repmode #m-lines p{font-size:12px;margin:0 0 6px}
+  .box.repmode #m-lines p:last-of-type{display:none}
+  /* live border follows the video clock and the rep's border color */
+  #m-media{position:relative}
+  #m-media.rclive{box-shadow:0 0 0 4px var(--rclive,var(--lime))}
+  #m-media.rclive::after{content:attr(data-rclabel);position:absolute;top:6px;left:8px;
+    padding:2px 7px;border-radius:3px;background:#000c;color:var(--rclive,var(--lime));
+    border:1px solid var(--rclive,var(--lime));pointer-events:none;
+    font:bold 10px ui-monospace,Consolas,monospace;letter-spacing:.5px}
+  /* P1-Px draggable start-position markers on the decoded video rectangle.
+     Neutral colour on purpose: colour identifies REPS only (contract §4.10). */
+  .rc-overlay{position:absolute;z-index:8;pointer-events:none}
+  .rc-overlay[hidden]{display:none}
+  .rc-mark{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;
+    gap:3px;pointer-events:auto;cursor:grab;touch-action:none;white-space:nowrap;
+    color:var(--lime);font:bold 10px ui-monospace,Consolas,monospace}
+  .rc-mark-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--lime);
+    background:#071824c9;box-shadow:0 0 0 2px #0009}
+  .rc-mark-label{padding:1px 4px;border:1px solid var(--lime);border-radius:3px;
+    background:#071824d9;text-shadow:0 1px 2px #000}
+  .rc-mark.dragging{cursor:grabbing;filter:brightness(1.35)}
+  .rc-mark:focus{outline:2px solid var(--white)}
+  .rc-chip.playing{background:var(--panel2);box-shadow:inset 0 0 0 2px var(--rc,#666)}
+  /* laptop cleanup: no header row, no GAPS block, no curriculum meta line */
+  .box.repmode #m-reps .rc-head,
+  .box.repmode #m-reps .rc-gaphead,
+  .box.repmode #m-reps .rc-gaps,
+  .box.repmode #m-reps .rc-checks,
+  .box.repmode #m-reps .rc-gate,
+  .box.repmode #m-reps .rc-counts i:last-of-type{display:none}
+  #m-reps{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:10px 12px;
+          font-size:12px;min-width:0}
+  .rc-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+  .rc-head b{color:var(--lime);font-size:11px;letter-spacing:.6px}
+  .rc-badge{font-size:9px;font-weight:bold;letter-spacing:.6px;border:1px solid var(--lime);
+            color:var(--lime);border-radius:20px;padding:2px 7px}
+  .rc-badge.off{color:var(--amber);border-color:var(--amber)}
+  .rc-link{margin-left:auto;font-size:10px;white-space:nowrap}
+  /* three former count rows now share one line */
+  .rc-counts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:9px;
+             font-size:11.5px;color:var(--soft)}
+  .rc-counts span{font-size:10px;letter-spacing:.7px;color:var(--lime);font-weight:bold}
+  .rc-counts .rc-checks{color:var(--soft);font-size:11.5px;font-weight:normal;letter-spacing:0}
+  .rc-counts b{color:var(--white)}
+  .rc-counts i{width:1px;height:12px;background:var(--line);margin:0 6px}
+  /* four cards per row => 13 reps in four rows on a laptop */
+  .rc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 8px}
+  .rc-chip{position:relative;display:flex;align-items:center;gap:3px;white-space:nowrap;height:36px;
+           padding:3px 9px 3px 10px;border:1px solid var(--line);border-radius:4px;
+           background:var(--panel);color:var(--white);font-size:12px;overflow:hidden;cursor:pointer}
+  .rc-chip:hover,.rc-chip:focus{border-color:var(--lime);outline:none}
+  .rc-chip .rc-bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--rc,#666)}
+  .rc-chip b{flex:0 0 22px;font-size:12px}
+  .rc-name{display:inline;flex:0 1 66px;color:var(--soft);font-size:11px;min-width:0;max-width:none;
+           overflow:hidden;text-overflow:ellipsis}
+  .rc-time{display:flex;align-items:center;gap:1px;font:11px ui-monospace,Consolas,monospace}
+  .rc-time i{font-style:normal;color:var(--soft)}
+  .rc-t{width:36px;min-width:0;padding:0 2px;border:1px solid transparent;
+        border-bottom:1px dotted var(--line);border-radius:2px;cursor:text;
+        background:#0a1513;color:var(--soft);font:11px ui-monospace,Consolas,monospace;text-align:center}
+  .rc-t:hover,.rc-t:focus{border-color:var(--lime);color:var(--white);outline:none}
+  .rc-t.edited{color:var(--amber);border-color:var(--amber)}
+  /* watch button belongs to the time window, not next to the approval tick */
+  .rc-play{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+           width:22px;height:22px;margin-left:3px;padding:0;
+           border:1px solid var(--lime);border-radius:3px;
+           color:var(--lime);font-size:11px;cursor:pointer}
+  .rc-play:hover{border-color:var(--lime);background:var(--panel2)}
+  /* full outcome name visible + directly adjustable inside each rep row */
+  .rc-sel{flex:0 0 auto;width:80px;min-width:0;height:23px;padding:0 3px;
+          border:1px solid var(--line);border-radius:3px;background:#0a1513;
+          color:var(--soft);font:bold 11px ui-monospace,Consolas,monospace;cursor:pointer}
+  .rc-sel:hover,.rc-sel:focus{border-color:var(--lime);outline:none}
+  .rc-sel.long{font-size:9.5px;letter-spacing:0}
+  .rc-sel.coach{box-shadow:inset 0 -2px 0 var(--amber)}
+  .rc-chip.ok .rc-sel{color:var(--lime)}
+  .rc-chip.bad .rc-sel{color:var(--red)}
+  .rc-chip.unc .rc-sel{color:var(--amber)}
+  .rc-chip.approved{border-color:var(--lime)}
+  .rc-chip.edited{border-style:dashed}
+  .rc-chip.selected{border-color:var(--white)}
+  .rc-chip.added{background:#132a20}
+  /* explicit editor: full outcome names + add / remove rep */
+  .rc-edit,.rc-add{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px;
+    padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:var(--panel);font-size:11px}
+  .rc-add{border-color:var(--lime)}
+  .rc-edit b,.rc-add b{color:var(--lime);font-size:10px;white-space:nowrap}
+  .rc-edit label,.rc-add label{font-size:9px;letter-spacing:.6px;color:var(--lime);font-weight:bold}
+  .rc-edit select,.rc-add select,.rc-add input[type=text]{background:#0a1513;border:1px solid var(--line);
+    color:var(--white);border-radius:3px;font-size:10px;padding:2px 4px;max-width:150px}
+  .rc-add input[type=color]{width:26px;height:18px;padding:0;border:1px solid var(--line);background:#0a1513}
+  .rc-e{width:56px}
+  .rc-edit button,.rc-add button{font-size:10.5px;padding:4px 8px}
+  .rc-edit button:disabled,.rc-add button:disabled{opacity:.4;cursor:not-allowed}
+  .rc-hint{color:var(--soft);font-size:9px}
+  /* approval tick in its own fixed slot: never collides with the play button */
+  .rc-ok{flex:0 0 12px;text-align:center;font-size:13px;color:#42564c;cursor:pointer}
+  .rc-ok.on{color:var(--lime);font-weight:bold}
+  .rc-gaphead{display:flex;gap:8px;align-items:baseline;margin:6px 0 3px;
+              font-size:9px;letter-spacing:.8px;color:var(--lime);font-weight:bold}
+  .rc-gaphead span{color:var(--soft);font-weight:normal;letter-spacing:0;font-size:9px}
+  .rc-gaps{display:flex;flex-wrap:wrap;gap:3px}
+  .rc-gap{border:1px solid var(--line);background:var(--panel);color:var(--soft);
+          font:9px ui-monospace,Consolas,monospace;padding:2px 5px;border-radius:3px;cursor:pointer}
+  .rc-gap.done{border-color:var(--lime);color:var(--lime)}
+  .rc-gap.missed{border-color:var(--amber);color:var(--amber)}
+  .rc-gap.edited{border-style:dashed;border-color:var(--amber)}
+  .rc-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:9px}
+  .rc-actions button{font-size:10.5px;padding:5px 9px}
+  .rc-actions button:disabled{opacity:.4;cursor:not-allowed}
+  .rc-actions select{background:#0a1513;border:1px solid var(--line);color:var(--white);
+                     border-radius:3px;font-size:10.5px;padding:4px 6px;max-width:130px}
+  .rc-lab{font-size:9px;font-weight:bold;letter-spacing:.7px;color:var(--lime)}
+  .rc-now{font:9px ui-monospace,Consolas,monospace;color:var(--soft);white-space:nowrap}
+  .rc-msg{color:var(--lime);font-size:10px}
+  .rc-foot{margin-top:9px;color:var(--soft);font-size:10px;line-height:1.4}
+  /* laptop widths: four cards per row, contents scaled down a touch */
+  @media(max-width:1280px){
+    .rc-grid{gap:6px}
+    .rc-chip{height:32px;padding:3px 7px 3px 8px;gap:2px;font-size:11px}
+    .rc-chip b{flex:0 0 20px;font-size:11px}
+    .rc-name{flex:0 1 52px;font-size:10px}
+    .rc-sel{width:70px;height:21px;font-size:10px}
+    .rc-sel.long{font-size:8.5px}
+    .rc-t{width:32px;font-size:10px}
+    .rc-time{font-size:10px}
+    .rc-play{width:20px;height:20px;font-size:10px;margin-left:2px}
+    .rc-ok{flex:0 0 10px;font-size:12px}}
+  @media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(2,1fr)}
+    /* rating fields wrap neatly over two rows on smaller screens */
+    .box.repmode .qrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:1000px){.rc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:760px){
+    header{padding:8px 12px;gap:10px}
+    .topic{font-size:18px}
+    .week{margin-left:0;text-align:left}
+    .week b{font-size:16px}
+    .week span,.doclink:not(.dblink),.fmeta{display:none}
+    .bar{padding:8px 2px 10px}
+    .grid{grid-template-columns:repeat(2,1fr)}.club{display:none}
+    .qrow{grid-template-columns:repeat(2,1fr)}
+    .frate{grid-template-columns:repeat(2,1fr)}
+    .fmeta{max-width:30%}
+    .qrow .qfield,.frate .qfield{flex-direction:column;align-items:stretch;gap:3px}
+    .qrow .qfield label,.frate .qfield label{white-space:normal}
+    .qrow .qfield select{width:100%;margin-left:0;min-width:0}
+    /* tiny 2-column cells cannot hold 3 overlay lines: keep badge, tap for full text */
+    .grid .ov,.grid .badge .meta{display:none}
+    .grid .cell .black b{font-size:11px;letter-spacing:1px}
+    .grid .cell .black span{font-size:9px}
+    .box.repmode .qrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .box.repmode .qrow .qfield{flex-direction:row;align-items:center}
+    .box.repmode .qrow .qfield select{width:auto;min-width:64px;margin-left:auto}
+    .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+    .rc-name{flex:0 1 60px}
+    .rc-sel{width:74px;height:21px;font-size:10px}
+    .rc-sel.long{font-size:8.5px}
+    .rc-t{width:34px;font-size:10px}
+    .rc-chip{height:32px}
+    .rc-play{width:20px;height:20px;font-size:10px}
+  }
+  @media(max-width:640px){.rc-grid{grid-template-columns:1fr}}
+
+  /* ---------- phone / touch: real fullscreen + finger-sized rep cards ----
+     Keeps 2 cards per row. Also catches touch devices reporting a wider
+     CSS viewport (desktop-mode browsers), where 3 tiny columns appeared. */
+  @media (max-width:760px), (any-pointer:coarse) and (max-width:1100px){
+    #modal.on{padding:0}
+    /* only the review modal goes fullscreen; other cells keep their centered box.
+       The fixed overlay itself is the scrollport: dvh can be much smaller than the
+       layout viewport in in-app browsers, which left half the screen unused. */
+    #modal.on:has(.box.repmode){align-items:stretch;justify-content:stretch;
+                 background:var(--panel);overflow-y:auto;overflow-x:hidden;
+                 -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+    .box.repmode{width:100%;max-width:none;height:auto;min-height:100%;max-height:none;
+                 border:0;border-radius:0;overflow:visible;background:var(--panel)}
+    .box.repmode>.top{position:sticky;top:0;z-index:6;padding:10px 12px;background:var(--panel)}
+    .box .top b{font-size:15px}
+    .box .top button{font-size:13px;padding:8px 12px;min-height:38px}
+    .box.repmode .mratebox{padding:10px 12px}
+    .box.repmode .mratehead{font-size:11px;gap:8px}
+    .box.repmode .mratehead .qavg{font-size:12px}
+    .box.repmode .qrow{gap:8px}
+    .box.repmode .qfield{padding:6px 8px;gap:5px;min-height:40px}
+    .box.repmode .qfield label{font-size:10px}
+    .box.repmode .qfield select{min-width:0;font-size:14px;padding:6px 4px;min-height:32px}
+    .box.repmode .mremark{margin-top:10px}
+    .box.repmode .mremark label{font-size:11px}
+    .box.repmode .mremark .remark{font-size:14px;padding:9px 10px;min-height:40px}
+    .box.repmode #m-media.rclive::after{top:8px;left:8px;padding:3px 8px;font-size:12px}
+    .box.repmode #m-reps{margin:8px 8px 0;padding:10px}
+    .rc-counts{font-size:12px;line-height:1.5;gap:4px 8px;margin-bottom:10px}
+    .rc-counts span{font-size:11px}
+    /* two cards per row, each card two comfortable lines */
+    .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .rc-chip{height:auto;min-height:88px;display:flex;flex-wrap:wrap;align-content:center;
+             gap:6px 5px;padding:7px 8px 7px 12px;font-size:13px;border-radius:5px;
+             white-space:nowrap}
+    .rc-chip .rc-bar{width:5px}
+    /* line 1: outcome + rep number + approval tick */
+    .rc-sel{flex:1 1 0;min-width:0;width:auto;height:34px;font-size:12px;padding:0 4px;order:1}
+    .rc-sel.long{font-size:11px}
+    .rc-chip b{flex:0 0 22px;font-size:14px;order:2}
+    .rc-ok{flex:0 0 20px;height:34px;line-height:34px;font-size:17px;order:3}
+    /* hard wrap: the two time boxes + play get their own line */
+    .rc-chip::before{content:"";flex:0 0 100%;height:0;order:4}
+    /* color name stays in the chip tooltip, the live video badge and the editor */
+    .rc-name{display:none}
+    .rc-time{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;font-size:14px;order:5}
+    .rc-time i{display:inline;font-style:normal;color:var(--lime);font-size:13px}
+    .rc-t{flex:1 1 0;min-width:0;max-width:64px;width:auto;height:34px;padding:0 2px;
+          border:1px solid var(--line);border-radius:3px;background:#0a1513;
+          color:var(--white);font:bold 14px ui-monospace,Consolas,monospace;text-align:center}
+    .rc-t:hover,.rc-t:focus{border-color:var(--lime);color:var(--white)}
+    .rc-t.edited{border-color:var(--amber);color:var(--amber)}
+    .rc-play{flex:0 0 38px;width:38px;height:34px;font-size:16px;margin-left:0;
+             border-radius:4px;order:6}
+    .rc-edit,.rc-add{gap:8px;margin-top:10px;padding:8px;font-size:13px}
+    .rc-edit b,.rc-add b{font-size:12px}
+    .rc-edit label,.rc-add label{font-size:10px}
+    .rc-edit select,.rc-add select,.rc-add input[type=text]{font-size:13px;padding:6px;min-height:34px}
+    .rc-add input[type=color]{width:34px;height:30px}
+    .rc-e{width:62px;height:34px;font:bold 14px ui-monospace,Consolas,monospace;
+          border:1px solid var(--line);color:var(--white)}
+    .rc-e.edited{border-color:var(--amber);color:var(--amber)}
+    .rc-edit button,.rc-add button{font-size:12px;padding:8px 11px;min-height:36px}
+    .rc-actions{gap:8px;margin-top:10px}
+    .rc-actions button{font-size:12px;padding:8px 11px;min-height:36px}
+    .rc-actions select{font-size:12px;padding:7px;min-height:36px}
+    .rc-lab,.rc-now,.rc-msg{font-size:11px}
+    .rc-foot{font-size:11px;margin-top:10px}
+    .box.repmode #m-lines{padding:10px 12px 24px}
+    .box.repmode #m-lines p{font-size:13px;line-height:1.5}
+  }
+  /* very narrow phones: one full-width card per row keeps every control tappable */
+  @media(max-width:360px){.rc-grid{grid-template-columns:1fr}}
+
+  /* ---------- landscape laptop: video left, scrollable rep pane right ----
+     WIDTH *and* HEIGHT decide: portrait / tall-narrow / short viewports keep
+     the stacked layout above. Only #m-reps scrolls, so the video never moves
+     while a rep is played or rated. Ratings stay compact above both columns. */
+  @media (min-width:1101px) and (min-height:480px) and (orientation:landscape){
+    .box.repmode{display:grid;
+      /* left pane capped by available HEIGHT so a 16:9 video always fits */
+      grid-template-columns:min(56%,calc(177.78vh - 515.5px)) minmax(0,1fr);
+      grid-template-rows:auto auto minmax(0,1fr) auto;
+      width:100%;max-width:1440px;height:calc(100vh - 48px);max-height:none;
+      overflow:hidden;align-self:center}
+    /* .lines stays display:contents, so all of its children are grid items */
+    .box.repmode>.top{grid-column:1 / -1;grid-row:1}
+    .box.repmode .mratebox{grid-column:1 / -1;grid-row:2;padding:6px 14px 7px}
+    .box.repmode .mratehead{margin:0 0 4px}
+    .box.repmode .mremark{margin:4px 0 0}
+    /* full 16:9 field with its native play controls, centered in the left pane */
+    .box.repmode #m-media{grid-column:1;grid-row:3;align-self:center;
+      width:100%;margin:0;min-height:0;overflow:hidden}
+    .box.repmode #m-media video{width:100%;height:auto;aspect-ratio:16/9;
+      max-height:calc(100vh - 290px);object-fit:contain;background:#000}
+    .box.repmode #m-lines{grid-column:1;grid-row:4;align-self:end;
+      margin:0;padding:5px 14px 6px;border-top:1px solid var(--line)}
+    .box.repmode #m-lines p{font-size:11px;line-height:1.25;margin:0 0 2px}
+    /* the ONLY scrollport in the modal */
+    .box.repmode #m-reps{grid-column:2;grid-row:3 / span 2;
+      margin:0;padding:9px 12px 14px;min-height:0;min-width:0;
+      overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+      border:0;border-left:1px solid var(--line);border-radius:0;background:var(--panel2)}
+    .box.repmode #m-reps .rc-counts{margin-bottom:8px;font-size:11px}
+    /* two compact cards per row: all reps reachable while the video plays */
+    .box.repmode #m-reps .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .box.repmode #m-reps .rc-chip{height:38px;padding:3px 7px 3px 10px;gap:2px;font-size:11px}
+    .box.repmode #m-reps .rc-chip b{flex:0 0 20px;font-size:11px}
+    .box.repmode #m-reps .rc-name{display:none}
+    .box.repmode #m-reps .rc-sel{flex:0 1 74px;width:auto;min-width:0;height:24px;font-size:10px}
+    .box.repmode #m-reps .rc-sel.long{font-size:9px}
+    .box.repmode #m-reps .rc-time{flex:1 1 auto;min-width:0;gap:1px;font-size:10px}
+    .box.repmode #m-reps .rc-t{flex:1 1 0;min-width:0;max-width:44px;width:auto;
+      height:24px;font-size:10px}
+    .box.repmode #m-reps .rc-play{flex:0 0 22px;width:22px;height:22px;margin-left:2px;font-size:11px}
+    .box.repmode #m-reps .rc-ok{flex:0 0 12px;font-size:13px}
+    .box.repmode #m-reps .rc-edit,.box.repmode #m-reps .rc-add{margin-top:8px}
+    .box.repmode #m-reps .rc-foot{font-size:10px}
+  }
+
+  /* -------- inline rep confirmation (U8 / U9-W and future GPT preselects) ----
+     Reuses the U7 RepCheck .repmode / .rc-* layout verbatim, including editable
+     IN/OUT boxes and the live coloured border on the video. One clear named
+     colour per rep; lime = confirmed/published, amber = proposed/edited. */
+  #m-reps[data-inline-confirm] .rc-chip{border-color:var(--line)}
+  #m-reps[data-inline-confirm] .rc-chip.published,
+  #m-reps[data-inline-confirm] .rc-chip.local{border-color:var(--lime)}
+  #m-reps[data-inline-confirm] .rc-chip.pending:hover{border-color:var(--amber)}
+  #m-reps[data-inline-confirm] .rc-status{display:flex;align-items:center;justify-content:center;
+    letter-spacing:.2px;color:var(--amber);cursor:default}
+  #m-reps[data-inline-confirm] .rc-status:hover,#m-reps[data-inline-confirm] .rc-status:focus{
+    border-color:var(--line);outline:none}
+  #m-reps[data-inline-confirm] .rc-chip.local .rc-status,
+  #m-reps[data-inline-confirm] .rc-chip.published .rc-status{color:var(--lime)}
+  /* time boxes are editable proposals, exactly like U7's RepCheck */
+  #m-reps[data-inline-confirm] .rc-t{width:42px;font-size:10px;color:var(--white)}
+  #m-reps[data-inline-confirm] .rc-chip.edited{border-style:dashed;border-color:var(--amber)}
+  #m-reps[data-inline-confirm] .rc-actions{gap:5px}
+  #m-reps[data-inline-confirm] .rc-actions button{padding:4px 7px}
+  #m-reps[data-inline-confirm] .rc-actions select{max-width:112px}
+  /* the .rc-head (with its link) is hidden in repmode, so keep a table link
+     in the actions row where it is reachable on a phone too */
+  #m-reps[data-inline-confirm] .rc-tbl{margin-left:auto;font-size:10.5px;padding:5px 9px;
+    border:1px solid var(--line);border-radius:4px;white-space:nowrap}
+  #m-reps[data-inline-confirm] .rc-tbl:hover{border-color:var(--lime);text-decoration:none}
+  /* AGE / DRILL click-through, and player tagging with the /tagging roster */
+  #m-reps[data-inline-confirm] .rc-nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+    margin:0 0 8px;padding:5px 7px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+  #m-reps[data-inline-confirm] .rc-nav select{background:#0a1513;border:1px solid var(--lime);
+    color:var(--white);border-radius:3px;font-size:11px;padding:4px 6px;max-width:170px}
+  #m-reps[data-inline-confirm] .rc-nav button{font-size:12px;padding:3px 8px;min-height:26px}
+  #m-reps[data-inline-confirm] .rc-navhint{font-size:9px;color:var(--soft);margin-left:auto}
+  #m-reps[data-inline-confirm] .rc-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    margin-top:9px;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+  #m-reps[data-inline-confirm] .rc-tags b{color:var(--lime);font-size:10px;white-space:nowrap}
+  #m-reps[data-inline-confirm] .rc-tags label{font-size:9px;color:var(--lime);font-weight:bold;letter-spacing:.5px}
+  #m-reps[data-inline-confirm] .rc-player{background:#0a1513;border:1px solid var(--line);
+    color:var(--white);border-radius:3px;font-size:10.5px;padding:3px 4px;max-width:140px}
+  #m-reps[data-inline-confirm] .rc-tags .rc-msg{margin-left:auto}
+  #m-reps[data-inline-confirm] .rc-tagrow{display:inline-flex;align-items:center;gap:5px;min-width:0}
+  /* v1.2 §3.2: explicit link approval on a selected set, per-link status */
+  #m-reps[data-inline-confirm] .rc-linkpick-lab{display:inline-flex;align-items:center;gap:3px;
+    color:var(--soft);font-weight:normal;font-size:9px;white-space:nowrap;text-transform:none;
+    letter-spacing:0}
+  #m-reps[data-inline-confirm] .rc-linkpick{width:12px;height:12px;margin:0;accent-color:var(--lime)}
+  #m-reps[data-inline-confirm] .rc-linkstat{font-size:9px;letter-spacing:.4px;color:var(--soft);
+    border:1px solid var(--line);border-radius:3px;padding:2px 4px;white-space:nowrap}
+  #m-reps[data-inline-confirm] .rc-linkstat.confirmed{color:var(--lime);border-color:var(--lime)}
+  #m-reps[data-inline-confirm] .rc-linkstat.rejected{color:var(--amber);border-color:var(--amber)}
+  #m-reps[data-inline-confirm] .rc-actions button[disabled]{opacity:.45}
+  /* Default workspace on cells without a validated rep batch */
+  #m-reps[data-inline-confirm] .rc-grid.rc-empty{display:flex;flex-direction:column;gap:5px;
+    padding:14px 12px;border:1px dashed var(--line);border-radius:4px;background:var(--panel)}
+  #m-reps[data-inline-confirm] .rc-grid.rc-empty b{color:var(--amber);font-size:11px;letter-spacing:.4px}
+  #m-reps[data-inline-confirm] .rc-grid.rc-empty span{font-size:10.5px;color:var(--soft);line-height:1.5}
+  /* AI prediction = separate hint, never the selected official outcome */
+  #m-reps[data-inline-confirm] .rc-ai{flex:0 0 auto;font-size:9px;color:var(--soft);
+    border:1px solid var(--line);border-radius:3px;padding:2px 4px;white-space:nowrap}
+  /* Phone: tenths in the editable windows must stay readable. The two boxes
+     get their own full-width line, keeping the 3-line card like U7 RepCheck.
+     Player tags stack into three full-width rows so every name is readable. */
+  @media (max-width:760px), (any-pointer:coarse) and (max-width:1100px){
+    #m-reps[data-inline-confirm] .rc-time{flex:1 1 100%;font-size:12px;gap:4px}
+    #m-reps[data-inline-confirm] .rc-t{flex:1 1 0;width:auto;max-width:none;height:30px;
+      font:bold 12px ui-monospace,Consolas,monospace}
+    #m-reps[data-inline-confirm] .rc-play{flex:0 0 34px;width:34px;height:30px}
+    #m-reps[data-inline-confirm] .rc-tags{flex-direction:column;align-items:stretch;gap:6px}
+    #m-reps[data-inline-confirm] .rc-tagrow{width:100%}
+    #m-reps[data-inline-confirm] .rc-tagrow label{flex:0 0 82px;font-size:11px}
+    #m-reps[data-inline-confirm] .rc-tagrow .rc-linkpick-lab{flex:0 0 auto;font-size:9px}
+    #m-reps[data-inline-confirm] .rc-tagrow .rc-player{flex:1 1 auto;max-width:none;
+      height:34px;font-size:13px}
+    #m-reps[data-inline-confirm] .rc-tags .rc-msg{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="kicker">Track 1 · activation · 02:50</div>
+    <div class="topic"><em id="h-topic">A2</em> · <span id="h-name">Inside turn</span></div>
+  </div>
+  <div class="club">FCG · SHENZHEN GREENFIELD FOOTBALL CLUB</div>
+  <div class="week">
+    <b id="h-week">W15</b> · FALL 2026
+    <span>12 TEAMS · 3 × 4 GRID</span>
+  </div>
+  <span class="live off" id="live"><i></i><span id="live-text">CONNECTING</span></span>
+  <a class="doclink dblink" href="drillbox-status.html?sharecode=XL2NZY7V2G&amp;week=W15&amp;topic=A2">↗ Drillbox videos per week</a>
+  <a class="doclink dblink" href="rep-review.html?sharecode=XL2NZY7V2G">↗ RepCheck · U7 D1 (13 reps)</a>
+  <a class="doclink dblink" href="rep-confirm.html?sharecode=XL2NZY7V2G">↗ Confirm reps · U8 / U9-W</a>
+  <a class="doclink" id="sheetlink" href="#" target="_blank" rel="noopener">↗ W15 ratings sheet</a>
+  <a class="doclink" href="overview.html">↗ Central overview</a>
+  <a class="doclink" href="review.html?week=W15&amp;topic=A2">↗ Other week / topic</a>
+  <a class="doclink" href="tags.html?sharecode=XL2NZY7V2G&amp;week=W15&amp;topic=A2">↗ Saved tags</a>
+</header>
+
+<div class="bar">
+  <button class="primary" id="play">▶ Play all 12</button>
+  <button id="pause">❚❚ Pause all</button>
+  <button id="restart">↺ Restart</button>
+  <button id="viewtoggle">▣ Phone view</button>
+  <div class="track"><i id="progress"></i></div>
+  <div class="time"><span id="cur">0:00</span> / 2:50</div>
+  <div class="hint" id="livehint">10 of 12 teams have ACT footage · black = not filmed yet</div>
+  <a class="dl" id="dl" href="media/W15-A2-TRACK1-12grid.mp4" download>⇩ ACT 12-grid MP4 (02:50)</a>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="quick" id="quick">
+  <div class="qhead">
+    <span class="qtitle">Watch &amp; rate</span>
+    <div class="qteams" id="qteams"></div>
+    <div class="qparts" id="qparts"></div>
+    <span class="qphase" id="qphase" title="Click to jump back to the clips">SHOWING ACT · 10/12</span>
+    <button type="button" class="qjump" id="qjump" title="Scroll back to the clips">↑ Clips</button>
+    <span class="qavg" id="qavg">AVG —</span>
+    <label class="qwho" id="wholabel">Editing as
+      <select id="who"><option>Easy</option><option>Rash</option><option>Guest</option></select>
+    </label>
+  </div>
+  <div class="qrow" id="qrow"></div>
+</div>
+
+<section class="focusview" id="focusview">
+  <div class="fpick">
+    <button type="button" class="fnav" id="fprev" aria-label="Previous team">‹</button>
+    <select id="fteam" aria-label="Team"></select>
+    <button type="button" class="fnav" id="fnext" aria-label="Next team">›</button>
+    <span class="fmeta" id="fmeta"></span>
+  </div>
+  <div class="fstage" id="fstage"></div>
+  <details class="fcurr" id="fcurr" open>
+    <summary>Success objective &amp; focus points</summary>
+    <div id="fcurrbody"></div>
+  </details>
+  <div class="fparts" id="fparts"></div>
+  <div class="frate" id="frate"></div>
+  <div class="ffoot">
+    <span class="favg" id="favg">AVG —</span>
+    <span id="fwhoholder"></span>
+    <span class="fcloud" id="fcloud">Connecting…</span>
+  </div>
+</section>
+
+<h2>Week summary</h2>
+<div class="cards" id="cards"></div>
+
+<h2>Team ratings · <span id="tabname">A1-W15</span></h2>
+<div class="tools">
+  <button id="tsv">⇩ Export TSV (paste in sheet at D3)</button>
+  <button id="json">⇩ Export JSON (for sync back)</button>
+  <button id="reset">↺ Reset to sheet</button>
+  <span class="status" id="status">Loading…</span>
+</div>
+<div class="livebar" id="livebar">
+  <span class="cloud" id="cloudstatus">Connecting to shared backend…</span>
+  <span id="clouddetail">Both coaches share the same live ratings · amber = still to rate · no-clip rows stay read-only.</span>
+  <span class="last" id="lastedit">—</span>
+</div>
+<table>
+  <thead><tr>
+    <th>Team</th><th>Coach</th><th>Part</th>
+    <th>Organization</th><th>Learning time</th><th>Focus points</th><th>Inspire &amp; engage</th>
+    <th>Remarks</th><th>Avg</th>
+  </tr></thead>
+  <tbody id="tbody"></tbody>
+</table>
+
+<div class="foot">
+  <b>Live shared backend:</b> you and Rash open this same link, pick your name under <i>Editing as</i> and rate with the
+  four dropdowns while the video plays. Click any team cell (or its <b>RATE</b> button) to open that clip with the same four
+  dropdowns and rate it immediately. On a phone, <b>Phone view</b> shows one team at a time with a full-width video
+  and untruncated labels; use the team dropdown or ‹ › to move between teams. <b>12-grid</b> returns to all 12 cells.
+  <b>ACT / D1 / D2 / D3 switch both the video and the rating row</b>: clicking D2 shows the D2 take for every team
+  (black where that drill was not filmed) and selects the D2 scores. The download button follows the selected part.
+  Every change is written to one shared table and picked up by the other coach
+  within ~3 seconds. No login, no refresh needed. The 48-row matrix below uses the same dropdowns and stays in sync.
+  Rows with an average below <b>3.0</b> are highlighted; clips that still need a rating are outlined in
+  <b>amber</b> and tagged <b>TO RATE</b> (or <b>n LEFT</b> when partly scored), with the empty dropdowns amber too.
+  Team/phase rows with no uploaded clip are marked
+  <b>NO CLIP</b>, opted out of rating and excluded from the averages until their footage arrives.
+  <b>A new or replaced clip erases that team/phase's four scores and remark</b>, so it immediately shows as <b>TO RATE</b> again.
+  Exports still include all 48 rows so the sheet layout stays intact.
+  <div class="pagenav">
+    <a class="doclink" href="overview.html">↗ Central overview · all topics</a> ·
+    <a class="doclink" href="review.html?week=W15&amp;topic=A2">↗ Rate another week / topic</a>
+  </div>
+  The <a id="sheetlink2" href="#" target="_blank" rel="noopener">FCG Fall 2026 – internal training report</a>
+  sheet supplied the starting scores (imported 10 Dec 15:33 · 108 rated cells, 4 remarks) and stays available as the archive/Excel copy.<br>
+  <b>The website is now the source of truth.</b> Ratings live in one central table keyed by
+  <b>week + topic + team + drill</b>, so every topic gets its own review and the
+  <a href="overview.html">central overview</a> can average them. The sheet is a snapshot only:
+  <code>python tools/sync_w15_ratings.py pull</code> refreshes the local W15 snapshot,
+  <code>push --file w15-edits.json</code> or <b>Export TSV</b> can still copy values back if needed.
+  Column I (Average) is a formula and is never overwritten. Anyone with this link can edit the ratings.
+</div>
+</div>
+
+<div id="modal"><div class="box">
+  <div class="top"><b id="m-title"></b><button id="m-close">✕ Close</button></div>
+  <div id="m-media"></div>
+  <div class="lines">
+    <div class="mratebox">
+      <div class="mratehead">
+        <span>Rate <span id="m-label">this team</span></span>
+        <span class="qavg" id="m-avg">AVG —</span>
+        <label class="qwho">Editing as
+          <select id="mwho"><option>Easy</option><option>Rash</option><option>Guest</option></select>
+        </label>
+      </div>
+      <div class="qrow" id="mrate"></div>
+      <div class="mremark" id="mremark">
+        <label for="m-remark">Remarks</label>
+        <input id="m-remark" class="remark" type="text" autocomplete="off"
+               placeholder="Coach comment for this take...">
+      </div>
+    </div>
+    <div id="m-reps" hidden></div>
+    <div id="m-lines"></div>
+  </div>
+</div></div>
+
+<!-- Form B: the official SDK IIFE, vendored locally so Rash can open the page in China -->
+<script src="workbuddy-cloud-sdk.js"></script>
+<script src="cloud-config.js"></script>
+<script src="w15-grid.js"></script>
+<script src="w15-ratings.js"></script>
+<script src="review-topics.js"></script>
+<script>
+(function(){
+  "use strict";
+  var G = window.W15_GRID || {teams:[]}, R = window.W15_RATINGS || {teams:[]};
+  var QS = new URLSearchParams(location.search);
+  var WEEK = String(QS.get("week") || G.week || "W15").toUpperCase();
+  var TOPIC = String(QS.get("topic") || G.topic || "A2").toUpperCase();
+  var TABLE = "fcg_training_reviews";
+  var CONFLICT = "week,topic,team_key,part";
+  /* W15/A2 keeps its original local-storage key so existing browser edits survive. */
+  var KEY = (WEEK === "W15" && TOPIC === "A2")
+    ? "fcg-w15-ratings-v1" : "fcg-review-" + WEEK + "-" + TOPIC;
+  /* A replaced take invalidates browser-cached ratings; the shared DB is authoritative. */
+  var FOOTAGE_EPOCH = String(G.footageEpoch || R.footageEpoch || "v1");
+  try {
+    if(localStorage.getItem("fcg-w15-footage-epoch") !== FOOTAGE_EPOCH){
+      localStorage.removeItem(KEY);
+      localStorage.setItem("fcg-w15-footage-epoch", FOOTAGE_EPOCH);
+    }
+  } catch(e){}
+  /* This page carries W15/A2 footage; any other week/topic belongs on review.html. */
+  if(WEEK !== "W15" || TOPIC !== "A2"){
+    location.replace("review.html?week=" + encodeURIComponent(WEEK) +
+                     "&topic=" + encodeURIComponent(TOPIC));
+    return;
+  }
+  var parts = R.parts || ["activation","drill1","drill2","drill3"];
+  var gridTeams = G.teams || [];
+  var byKey = {};
+  gridTeams.forEach(function(t){ byKey[t.key] = t; });
+  var SCORE_VALUES = [0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5];
+  var SHORT = ["Organization","Learning time","Focus points","Inspire & engage"];
+  var PART_LABEL = {activation:"ACT",drill1:"D1",drill2:"D2",drill3:"D3"};
+  var PHASES = G.phases || ["ACT","D1","D2","D3"];
+  var PHASE_LONG = {ACT:"Activation",D1:"Drill 1",D2:"Drill 2",D3:"Drill 3"};
+  var qTeam = 0, qPart = 0;                 // index into state[] / state[].rows[]
+  var lastPhase = "";
+  function phase(){ return PHASES[qPart] || "ACT"; }
+  function partInfo(){ return G.parts ? G.parts[phase()] : null; }
+  function phaseTeam(i){
+    var p=partInfo();
+    return p ? p.teams[i] : gridTeams[i];
+  }
+  function liveCount(){
+    var p=partInfo();
+    return p ? p.live : gridTeams.filter(function(t){return t.hasVideo;}).length;
+  }
+  function partCount(i){
+    var p=G.parts&&G.parts[PHASES[i]];
+    return p ? p.live : gridTeams.filter(function(t){return t.hasVideo;}).length;
+  }
+  function footageFor(ti, ri){
+    var p=G.parts&&G.parts[PHASES[ri]];
+    if(!p || !p.teams) return true;
+    var key=state[ti]&&state[ti].key;
+    for(var i=0;i<p.teams.length;i++)
+      if(p.teams[i].key===key) return !!p.teams[i].hasVideo;
+    return false;
+  }
+  function takeFor(ti, ri){
+    var p=G.parts&&G.parts[PHASES[ri]];
+    if(!p || !p.teams) return null;
+    var key=state[ti]&&state[ti].key;
+    for(var i=0;i<p.teams.length;i++)
+      if(p.teams[i].key===key) return p.teams[i].take||null;
+    return null;
+  }
+  /* A rating belongs to one specific take: new footage erases that row. */
+  var footageResetKeys={};
+  function enforceFootageReset(){
+    state.forEach(function(t,ti){
+      t.rows.forEach(function(r,ri){
+        var tk=takeFor(ti,ri);
+        if(!tk){ r.take=null; return; }
+        if(r.take && r.take!==tk){
+          r.scores=[0,0,0,0]; r.remark=""; r.take=tk;
+          footageResetKeys[rowKey(ti,ri)]=true;
+          rowVisual(ti,ri);
+          queuePush(ti,ri);
+        } else if(!r.take){ r.take=tk; }
+      });
+    });
+  }
+  function isLow(avg){ return avg!==null && avg<3; }
+  /* a row still needs rating when its clip exists but 1-4 scores are empty */
+  function rowPending(ti, ri){
+    if(!footageFor(ti,ri)) return 0;
+    var r=state[ti]&&state[ti].rows[ri];
+    if(!r||!r.scores) return 0;
+    return r.scores.filter(function(v){ return Number(v)<=0; }).length;
+  }
+  function partPending(ri){
+    var n=0;
+    for(var ti=0;ti<state.length;ti++) if(rowPending(ti,ri)>0) n++;
+    return n;
+  }
+  function pendingRows(){
+    var n=0;
+    for(var ri=0;ri<parts.length;ri++) n+=partPending(ri);
+    return n;
+  }
+  function pendingCells(){
+    var n=0;
+    state.forEach(function(t,ti){
+      t.rows.forEach(function(r,ri){ n+=rowPending(ti,ri); });
+    });
+    return n;
+  }
+  function phaseBadge(){
+    var pend=partPending(qPart);
+    return "SHOWING "+phase()+" · "+liveCount()+"/12"+
+      (!footageFor(qTeam,qPart)?" · RATING OFF":"")+
+      (pend?" · "+pend+" TO RATE":" · ALL RATED");
+  }
+  function rowClass(ti, ri, avg){
+    var c=[];
+    if(ri===0) c.push("teamstart");
+    if(!footageFor(ti,ri)) c.push("novideo");
+    else {
+      if(isLow(avg)) c.push("lowavg");
+      if(rowPending(ti,ri)>0) c.push("pending");
+    }
+    return c.join(" ");
+  }
+  function avgBadgeClass(off, avg){
+    return "qavg"+(off?" off":(avg===null?"":" on"))+(!off&&isLow(avg)?" low":"");
+  }
+  function avgCellClass(off, avg){
+    return "avg"+(off?" off":(avg===null?" zero":""))+(!off&&isLow(avg)?" low":"");
+  }
+  function rateableCells(){
+    var n=0;
+    state.forEach(function(t,ti){
+      t.rows.forEach(function(r,ri){ if(footageFor(ti,ri)) n+=r.scores.length; });
+    });
+    return n;
+  }
+  function syncRateRow(container, ti, ri, except){
+    var off=!footageFor(ti,ri), r=state[ti]&&state[ti].rows[ri], avg=r?rowAvg(r):null;
+    Array.prototype.forEach.call(container.querySelectorAll("select"),function(sel){
+      if(!r) return;
+      var c=+sel.dataset.c, v=Number(r.scores[c]);
+      if(sel!==except) sel.value=String(v);
+      sel.className=v>0?"rated":(off?"":"missing");
+      sel.disabled=off;
+      sel.title=off?("NO "+(PHASES[ri]||"")+" FOOTAGE · rating off"):
+                   ((criteria&&criteria[c])||SHORT[c]||"Rating");
+    });
+    return {off:off,avg:avg};
+  }
+  function scoreOptions(v){
+    return SCORE_VALUES.map(function(n){
+      return '<option value="'+n+'"'+(Number(v)===n?' selected':'')+'>'+
+             (n===0?'—':n.toFixed(1))+'</option>';
+    }).join("");
+  }
+  function stateIndex(gridIndex){
+    var k = gridTeams[gridIndex] && gridTeams[gridIndex].key;
+    for(var i=0;i<state.length;i++) if(state[i].key===k) return i;
+    return 0;
+  }
+
+  /* ---------- state: sheet snapshot + local edits -------------------- */
+  var base = JSON.parse(JSON.stringify(R.teams || []));
+  var state = JSON.parse(JSON.stringify(R.teams || []));
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && saved.length === state.length) state = saved;
+  } catch(e){}
+  var edits = 0;
+  function team(k){ return state.filter(function(t){return t.key===k;})[0]; }
+  function save(){
+    localStorage.setItem(KEY, JSON.stringify(state));
+    var n=0;
+    state.forEach(function(t,i){
+      t.rows.forEach(function(r,j){
+        r.scores.forEach(function(v,c){
+          if (Number(v) !== Number(base[i].rows[j].scores[c])) n++;
+        });
+        if ((r.remark||"") !== (base[i].rows[j].remark||"")) n++;
+      });
+    });
+    edits=n;
+    var s=document.getElementById("status");
+    s.textContent = "Snapshot " + (R.pulledAt||"—") + " · " + (n ? n+" local edit"+(n===1?"":"s")+" (not in sheet yet)" : "no local edits");
+  }
+
+  /* ---------- video grid -------------------------------------------- */
+  var grid=document.getElementById("grid"), videos=[], cells=[];
+  function ovHTML(tx){
+    tx=tx||{};
+    var focus=(tx.focus||[]).join("  |  ");
+    return '<div title="'+esc(tx.objective)+'"><b>OBJECTIVE · </b><span>'+esc(tx.objective)+'</span></div>'+
+           '<div title="'+esc(tx.success)+'"><b>SUCCESS · </b><span>'+esc(tx.success)+'</span></div>'+
+           '<div class="fp" title="'+esc(focus)+'"><b>FOCUS POINTS · ASSESS · </b><span>'+esc(focus)+'</span></div>';
+  }
+  gridTeams.forEach(function(t,i){
+    var d=document.createElement("div"); d.className="cell"; d.dataset.i=i;
+    var media = '<video muted playsinline preload="metadata"'+
+                (t.src?' src="'+t.src+'"':'')+'></video>'+
+                '<div class="black"'+(t.hasVideo?' style="display:none"':'')+
+                '><b>NO FOOTAGE</b><span>ACT · 02:50</span></div>';
+    d.innerHTML = media +
+      '<div class="badge"><b>'+t.key+'</b><span class="sheet">'+t.sheet+'</span>'+
+      '<button type="button" class="rate" title="Rate this team">RATE</button>'+
+      '<span class="meta">GROUP '+t.group+' · '+(t.coach||"").toUpperCase()+'</span></div>'+
+      '<span class="todotag" style="display:none">TO RATE</span>'+
+      '<div class="ov">'+ovHTML(t.text)+'</div>';
+    grid.appendChild(d);
+    cells.push({el:d, v:d.querySelector("video"), black:d.querySelector(".black"),
+                ov:d.querySelector(".ov")});
+    var rb=d.querySelector(".rate");
+    if(rb) rb.addEventListener("click", function(ev){
+      ev.stopPropagation(); qTeam=stateIndex(i); syncQuick(); openModal(i);
+    });
+    d.addEventListener("click", function(){ qTeam=stateIndex(i); syncQuick(); openModal(i); });
+  });
+  videos=cells.filter(function(c){return c.v.getAttribute("src");}).map(function(c){return c.v;});
+  document.getElementById("livehint").textContent =
+    liveCount() + " of " + gridTeams.length +
+    " teams have ACT footage · black = not filmed · amber = still to rate";
+  var REG = window.FCG_REVIEW || {names:{}};
+  var isDefault = (WEEK === "W15" && TOPIC === "A2");
+  document.getElementById("h-topic").textContent = TOPIC;
+  document.getElementById("h-name").textContent = isDefault
+    ? (G.topicName || "Inside turn") : (REG.names[TOPIC] || TOPIC);
+  document.getElementById("h-week").textContent = WEEK;
+  document.getElementById("tabname").textContent = WEEK + " / " + TOPIC;
+  var url=(R.sheetUrl||G.sheetUrl||"#");
+  document.getElementById("sheetlink").href=url;
+  document.getElementById("sheetlink2").href=url;
+
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function mmss(s){ s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+
+  document.getElementById("play").onclick=function(){
+    videos.forEach(function(v){ try{ v.muted=true; v.play(); }catch(e){} });
+  };
+  document.getElementById("pause").onclick=function(){ videos.forEach(function(v){v.pause();}); };
+  document.getElementById("restart").onclick=function(){
+    videos.forEach(function(v){ try{ v.currentTime=0; v.muted=true; v.play(); }catch(e){} });
+  };
+  setInterval(function(){
+    if(!videos.length) return;
+    var t=videos[0].currentTime;
+    document.getElementById("cur").textContent=mmss(t);
+    document.getElementById("progress").style.width=(t/170*100).toFixed(2)+"%";
+  },250);
+
+  /* ---------- ACT / D1 / D2 / D3 switches the real footage ----------- */
+  function applyPhase(force){
+    var ph=phase(), p=partInfo();
+    if(ph===lastPhase && !force) return;
+    lastPhase=ph;
+    var info=p?p.teams:gridTeams;
+    var wasPlaying=videos.some(function(v){return !v.paused && !v.ended;});
+    cells.forEach(function(c,i){
+      var t=info[i]||gridTeams[i];
+      var cur=c.v.getAttribute("src")||"";
+      if(t.hasVideo && t.src){
+        if(cur!==t.src){ c.v.pause(); c.v.src=t.src; c.v.load(); }
+        c.v.style.display="block"; c.black.style.display="none";
+      }else{
+        c.v.pause();
+        if(cur){ c.v.removeAttribute("src"); c.v.load(); }
+        c.v.style.display="none"; c.black.style.display="flex";
+      }
+      c.black.querySelector("span").textContent=ph+" · 02:50";
+      c.ov.innerHTML=ovHTML(t.text);
+    });
+    videos=cells.filter(function(c){return c.v.getAttribute("src");}).map(function(c){return c.v;});
+    videos.forEach(function(v){
+      try{ v.muted=true; v.currentTime=0; }catch(e){}
+      if(wasPlaying){ try{ v.play(); }catch(e){} }
+    });
+    var n=liveCount();
+    document.querySelector(".kicker").textContent="Track 1 · "+(PHASE_LONG[ph]||ph)+" · 02:50";
+    document.getElementById("livehint").textContent=
+      n+" of 12 teams have "+ph+" footage · black = not filmed · amber = still to rate";
+    document.getElementById("qphase").textContent=phaseBadge();
+    var dl=document.getElementById("dl");
+    dl.href=(p&&p.master)||"media/W15-A2-TRACK1-12grid.mp4";
+    dl.textContent="⇩ "+ph+" 12-grid MP4 (02:50)";
+    if(focusOn){ lastStageKey=""; renderFocusStage(); syncFocus(); }
+    if(modalIndex>=0) openModal(modalIndex);
+    updateSummary();
+  }
+  function jumpToClips(){
+    var target=focusOn?document.getElementById("fstage"):grid;
+    if(target&&target.scrollIntoView) target.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  document.getElementById("qjump").onclick=jumpToClips;
+  document.getElementById("qphase").onclick=jumpToClips;
+
+  /* ---------- cell detail ------------------------------------------- */
+  var modal=document.getElementById("modal"), modalIndex=-1;
+  function openModal(i){
+    var t=phaseTeam(i)||gridTeams[i], tx=t.text||{};
+    modalIndex=i;
+    qTeam=stateIndex(i);
+    document.getElementById("m-title").textContent=t.key+"  ·  "+t.sheet+"  ·  "+
+      (G.topic||"A2")+" "+(G.week||"W15")+"  ·  "+phase()+"  ·  "+(PHASE_LONG[phase()]||"");
+    document.getElementById("m-media").innerHTML = t.hasVideo
+      ? '<video controls muted playsinline src="'+t.src+'"></video>'
+      : '<div class="blackbig">NO '+phase()+' FOOTAGE</div>';
+    document.getElementById("m-lines").innerHTML =
+      '<p><b>OBJECTIVE</b> · '+esc(tx.objective)+'</p>'+
+      '<p><b>SUCCESS</b> · '+esc(tx.success)+'</p>'+
+      '<p><b>FOCUS POINTS · ASSESS</b> · '+esc((tx.focus||[]).join(" · "))+'</p>'+
+      '<p style="color:var(--soft)">Group '+t.group+' · Coach '+esc(t.coach||"—")+' · curriculum row '+t.age+'</p>';
+    modal.classList.add("on");
+    syncQuick();
+    var mv=document.querySelector("#m-media video"); if(mv){ try{mv.play();}catch(e){} }
+  }
+  document.getElementById("m-close").onclick=closeModal;
+  modal.addEventListener("click",function(e){ if(e.target===modal) closeModal(); });
+  function closeModal(){
+    modal.classList.remove("on");
+    modalIndex=-1;
+    document.getElementById("m-media").innerHTML="";
+  }
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeModal(); });
+
+  /* ---------- ratings table ----------------------------------------- */
+  var tbody=document.getElementById("tbody");
+  var criteria = R.criteria || SHORT;
+  function renderTable(){
+    var html="";
+    state.forEach(function(t,ti){
+      var g=byKey[t.key]||{};
+      t.rows.forEach(function(r,ri){
+        var avg=rowAvg(r), off=!footageFor(ti,ri), pend=rowPending(ti,ri);
+        var plabel=PART_LABEL[r.part]||r.part;
+        html+='<tr id="row-'+ti+'-'+ri+'" class="'+rowClass(ti,ri,avg)+'">'+
+          '<td class="team">'+(ri===0?t.key:"")+'</td>'+
+          '<td class="coach">'+(ri===0?esc(g.coach||t.coach||""):"")+'</td>'+
+          '<td class="part" data-label="'+esc(plabel)+'">'+esc(plabel)+
+            (off?' <span class="noclip">NO CLIP</span>':
+             (pend?' <span class="todomark" title="'+pend+' of 4 scores missing">TO RATE</span>':''))+'</td>';
+        r.scores.forEach(function(v,c){
+          var changed=Number(v)!==Number(base[ti].rows[ri].scores[c]);
+          var title=off?("No "+(PHASES[ri]||"")+" footage · rating off"):
+                        (criteria[c]||SHORT[c]||"Rating");
+          html+='<td><select class="score'+(changed?' changed':'')+
+                (!off&&Number(v)<=0?' missing':'')+'" '+
+                'data-t="'+ti+'" data-r="'+ri+'" data-c="'+c+'" '+
+                (off?'disabled ':'')+
+                'title="'+esc(title)+'">'+scoreOptions(v)+'</select></td>';
+        });
+        html+='<td><input class="remark" data-t="'+ti+'" data-r="'+ri+'" data-remark="1" '+
+              (off?'disabled ':'')+'value="'+esc(r.remark||"")+'" placeholder="—"></td>'+
+              '<td class="'+avgCellClass(off,avg)+'" id="avg-'+ti+'-'+ri+'">'+
+              (avg===null?"—":avg.toFixed(1))+'</td></tr>';
+      });
+    });
+    tbody.innerHTML=html;
+  }
+  function rowAvg(r){
+    var a=r.scores.map(Number).filter(function(v){return v>0;});
+    return a.length ? a.reduce(function(x,y){return x+y;},0)/a.length : null;
+  }
+  function rowVisual(ti,ri){
+    var r=state[ti]&&state[ti].rows[ri], avg=r?rowAvg(r):null,
+        off=!footageFor(ti,ri), pend=rowPending(ti,ri);
+    var tr=document.getElementById("row-"+ti+"-"+ri);
+    if(tr){
+      tr.className=rowClass(ti,ri,avg);
+      var pc=tr.querySelector("td.part");
+      if(pc) pc.innerHTML=esc(pc.dataset.label||"")+
+        (off?' <span class="noclip">NO CLIP</span>':
+         (pend?' <span class="todomark" title="'+pend+' of 4 scores missing">TO RATE</span>':''));
+      Array.prototype.forEach.call(tr.querySelectorAll("select.score"),function(sel){
+        var v=r?Number(r.scores[+sel.dataset.c]):0;
+        if(sel.classList) sel.classList.toggle("missing",!off&&v<=0);
+      });
+    }
+    var ac=document.getElementById("avg-"+ti+"-"+ri);
+    if(ac){ ac.textContent=avg===null?"—":avg.toFixed(1);
+            ac.className=avgCellClass(off,avg); }
+  }
+  function refreshRow(ti, ri, except){
+    var r=state[ti].rows[ri], off=!footageFor(ti,ri);
+    Array.prototype.forEach.call(
+      tbody.querySelectorAll('[data-t="'+ti+'"][data-r="'+ri+'"]'),
+      function(inp){
+        if(inp.dataset.remark){
+          if(inp!==except) inp.value=r.remark||"";
+          inp.className="remark";
+          inp.disabled=off;
+        } else if(inp.dataset.c!==undefined){
+          var c=+inp.dataset.c, v=Number(r.scores[c]);
+          if(inp!==except) inp.value=String(v);
+          inp.className="score"+(v!==Number(base[ti].rows[ri].scores[c])?" changed":"");
+          inp.disabled=off;
+        }
+      });
+    rowVisual(ti,ri);
+    if(qTeam===ti && qPart===ri) syncQuick(except);
+  }
+  function setScore(ti, ri, c, v, source){
+    if(!footageFor(ti,ri)) return;
+    v=Math.min(5,Math.max(0,Number(v)||0));
+    state[ti].rows[ri].scores[c]=v;
+    refreshRow(ti,ri,source);
+    save(); updateSummary(); queuePush(ti,ri);
+  }
+  function setRemark(ti, ri, value, source){
+    if(!footageFor(ti,ri)) return;
+    state[ti].rows[ri].remark=value;
+    refreshRow(ti,ri,source);
+    save(); updateSummary(); queuePush(ti,ri);
+  }
+  function onTableInput(e){
+    var el=e.target, ti=+el.dataset.t, ri=+el.dataset.r;
+    if(isNaN(ti)||isNaN(ri)||!footageFor(ti,ri)) return;
+    if(el.dataset.remark){
+      if((state[ti].rows[ri].remark||"")!==el.value) setRemark(ti,ri,el.value,el);
+    } else if(el.dataset.c!==undefined){
+      var v=Number(el.value); if(!isFinite(v)) return;
+      v=Math.min(5,Math.max(0,v));
+      if(Number(state[ti].rows[ri].scores[+el.dataset.c])!==v)
+        setScore(ti,ri,+el.dataset.c,v,el);
+    }
+  }
+  tbody.addEventListener("input", onTableInput);
+  tbody.addEventListener("change", onTableInput);
+
+  /* ---------- watch & rate: 4 dropdowns in a row ---------------------- */
+  var qTeamsEl=document.getElementById("qteams"),
+      qPartsEl=document.getElementById("qparts"),
+      qRowEl=document.getElementById("qrow"),
+      qAvgEl=document.getElementById("qavg"),
+      mRateEl=document.getElementById("mrate"),
+      mLabelEl=document.getElementById("m-label"),
+      mAvgEl=document.getElementById("m-avg"),
+      mWhoEl=document.getElementById("mwho"),
+      mRemarkEl=document.getElementById("m-remark");
+  function renderQuick(){
+    qTeamsEl.innerHTML=state.map(function(t,i){
+      return '<button type="button" class="qteam'+(i===qTeam?' on':'')+'" data-t="'+i+'" '+
+             'title="'+esc(t.sheet||t.key)+' · '+esc(t.coach||"")+'">'+t.key+'</button>';
+    }).join("");
+    qPartsEl.innerHTML=parts.map(function(p,i){
+      return '<button type="button" class="qpart'+(i===qPart?' on':'')+'" data-p="'+i+'" '+
+             'title="'+partCount(i)+' of 12 teams filmed · '+esc(PHASE_LONG[PHASES[i]]||p)+'">'+
+             (PART_LABEL[p]||p)+'<sup>'+partCount(i)+'/12</sup></button>';
+    }).join("");
+    qRowEl.innerHTML=SHORT.map(function(lbl,c){
+      return '<div class="qfield"><label title="'+esc(criteria[c]||lbl)+'">'+esc(lbl)+'</label>'+
+             '<select data-c="'+c+'" title="'+esc(criteria[c]||lbl)+'">'+scoreOptions(0)+'</select></div>';
+    }).join("");
+    syncQuick();
+  }
+  function syncQuick(except){
+    Array.prototype.forEach.call(qTeamsEl.querySelectorAll(".qteam"),function(b){
+      var ti=+b.dataset.t, t=state[ti]||{}, pend=rowPending(ti,qPart);
+      b.className="qteam"+(ti===qTeam?" on":"")+(pend?" todo":"");
+      b.title=(t.sheet||t.key||"")+" · "+(t.coach||"")+
+        (pend?" · "+pend+" of 4 scores still to rate":" · rated");
+    });
+    Array.prototype.forEach.call(qPartsEl.querySelectorAll(".qpart"),function(b){
+      var ri=+b.dataset.p, pend=partPending(ri);
+      b.className="qpart"+(ri===qPart?" on":"")+(pend?" todo":"");
+      b.title=partCount(ri)+" of 12 teams filmed · "+pend+" still to rate · "+
+        (PHASE_LONG[PHASES[ri]]||PHASES[ri]);
+    });
+    Array.prototype.forEach.call(grid.querySelectorAll(".cell"),function(c,i){
+      var ti=stateIndex(i), pend=rowPending(ti,qPart);
+      c.className="cell"+(ti===qTeam?" rating":"")+(pend?" todo":"");
+      var tag=c.querySelector(".todotag");
+      if(tag){
+        tag.style.display=pend?"block":"none";
+        tag.textContent=pend===4?"TO RATE":pend+" LEFT";
+      }
+    });
+    var m=syncRateRow(qRowEl,qTeam,qPart,except);
+    qAvgEl.textContent=m.off?"NO CLIP · RATING OFF":"AVG "+(m.avg===null?"—":m.avg.toFixed(1));
+    qAvgEl.className=avgBadgeClass(m.off,m.avg);
+    document.getElementById("qphase").textContent=phaseBadge();
+    if(modalIndex>=0) syncModal(except);
+    if(focusOn) syncFocus(except);
+  }
+  function renderModalRate(){
+    mRateEl.innerHTML=SHORT.map(function(lbl,c){
+      var full=criteria[c]||lbl;
+      return '<div class="qfield"><label title="'+esc(full)+'">'+esc(lbl)+'</label>'+
+             '<select data-c="'+c+'" title="'+esc(full)+'">'+scoreOptions(0)+'</select></div>';
+    }).join("");
+  }
+  function syncModal(except){
+    if(modalIndex<0) return;
+    var t=state[qTeam], m=syncRateRow(mRateEl,qTeam,qPart,except);
+    var pend=rowPending(qTeam,qPart);
+    mLabelEl.textContent=(t?t.key:"")+" · "+(PART_LABEL[parts[qPart]]||phase())+" · "+
+      (PHASE_LONG[phase()]||"")+(pend?" · TO RATE "+pend+"/4":"");
+    mAvgEl.textContent=m.off?"NO CLIP · RATING OFF":"AVG "+(m.avg===null?"—":m.avg.toFixed(1));
+    mAvgEl.className=avgBadgeClass(m.off,m.avg);
+    var row=t&&t.rows[qPart];
+    if(mRemarkEl!==except) mRemarkEl.value=row?(row.remark||""):"";
+    mRemarkEl.disabled=m.off;
+    mRemarkEl.placeholder=m.off?"NO CLIP · rating off":"Coach comment for this take...";
+  }
+  mRemarkEl.addEventListener("input",function(){
+    var row=state[qTeam]&&state[qTeam].rows[qPart]; if(!row) return;
+    if((row.remark||"")!==mRemarkEl.value)
+      setRemark(qTeam,qPart,mRemarkEl.value,mRemarkEl);
+  });
+  mRateEl.addEventListener("change",function(e){
+    var s=e.target;
+    if(s.tagName!=="SELECT"||s.dataset.c===undefined) return;
+    setScore(qTeam,qPart,+s.dataset.c,s.value,s);
+  });
+  qTeamsEl.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".qteam"); if(!b) return;
+    qTeam=+b.dataset.t; syncQuick();
+  });
+  function setPart(i){
+    qPart=i;
+    applyPhase();          // switch the 12 clips (and the phone clip) too
+    syncQuick();
+  }
+  qPartsEl.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".qpart"); if(!b) return;
+    setPart(+b.dataset.p);
+  });
+  qRowEl.addEventListener("change",function(e){
+    var s=e.target;
+    if(s.tagName!=="SELECT"||s.dataset.c===undefined) return;
+    setScore(qTeam,qPart,+s.dataset.c,s.value,s);
+  });
+
+  /* ---------- phone / focus view: one team at a time ------------------- */
+  var fTeamEl=document.getElementById("fteam"),
+      fStage=document.getElementById("fstage"),
+      fPartsEl=document.getElementById("fparts"),
+      fRateEl=document.getElementById("frate"),
+      fAvgEl=document.getElementById("favg"),
+      fMetaEl=document.getElementById("fmeta"),
+      fCurrEl=document.getElementById("fcurrbody"),
+      fWhoHolder=document.getElementById("fwhoholder"),
+      fCloudEl=document.getElementById("fcloud"),
+      whoLabel=document.getElementById("wholabel"),
+      viewToggle=document.getElementById("viewtoggle");
+  var focusOn=false, lastStageKey="";
+
+  function renderFocus(){
+    fTeamEl.innerHTML=state.map(function(t,i){
+      var g=byKey[t.key]||{};
+      return '<option value="'+i+'">'+esc(t.key)+' · '+esc(g.coach||t.coach||"—")+'</option>';
+    }).join("");
+    fPartsEl.innerHTML=parts.map(function(p,i){
+      return '<button type="button" class="qpart" data-p="'+i+'" '+
+             'title="'+partCount(i)+' of 12 teams filmed">'+
+             (PART_LABEL[p]||p)+'<sup>'+partCount(i)+'/12</sup></button>';
+    }).join("");
+    fRateEl.innerHTML=SHORT.map(function(lbl,c){
+      var full=criteria[c]||lbl;
+      return '<div class="qfield"><label>'+esc(full)+'</label>'+
+             '<select data-c="'+c+'" title="'+esc(full)+'">'+scoreOptions(0)+'</select></div>';
+    }).join("");
+    syncFocus();
+  }
+  function renderFocusStage(){
+    var t=phaseTeam(qTeam)||{}, tx=t.text||{}, ph=phase(), pend=rowPending(qTeam,qPart);
+    fCurrEl.innerHTML=
+      '<p><b>'+esc(ph)+' OBJECTIVE</b> · '+esc(tx.objective)+'</p>'+
+      '<p><b>SUCCESS</b> · '+esc(tx.success)+'</p>'+
+      '<p><b>FOCUS POINTS · ASSESS</b> · '+esc((tx.focus||[]).join(" · "))+'</p>';
+    fStage.innerHTML=(t.hasVideo
+        ? '<video controls muted playsinline preload="metadata" src="'+t.src+'"></video>' : '')+
+      '<div class="badge"><b>'+esc(t.key)+'</b><span class="sheet">'+esc(t.sheet||t.key)+'</span>'+
+      '<span class="meta">'+esc(ph)+' · GROUP '+esc(t.group)+' · '+esc((t.coach||"").toUpperCase())+'</span></div>'+
+      '<span class="todotag ftodo"'+(pend?'':' style="display:none"')+'>'+
+        (pend===4?'TO RATE':pend+' LEFT')+'</span>'+
+      (t.hasVideo?'':'<div class="blackbig">NO '+esc(ph)+' FOOTAGE<span>'+esc(ph)+
+        ' · 02:50<br>rating is off until footage is uploaded</span></div>');
+    var v=fStage.querySelector("video");
+    if(v){ try{ v.currentTime=0; v.play(); }catch(e){} }
+    lastStageKey=(t.key||"")+"|"+ph;
+  }
+  function syncFocus(except){
+    if(!focusOn) return;
+    fTeamEl.value=String(qTeam);
+    var t=state[qTeam], g=gridTeams[qTeam]||{}, pt=phaseTeam(qTeam)||{}, ph=phase(),
+        pend=rowPending(qTeam,qPart);
+    fMetaEl.textContent=(t.sheet||t.key)+' · '+(g.coach||t.coach||"—")+' · '+
+      (pt.hasVideo?ph+' 02:50':'NO '+ph+' FOOTAGE')+' · '+liveCount()+'/12 filmed'+
+      (pend?' · TO RATE '+pend+'/4':'');
+    Array.prototype.forEach.call(fPartsEl.querySelectorAll(".qpart"),function(b){
+      var ri=+b.dataset.p, pd=partPending(ri);
+      b.className="qpart"+(ri===qPart?" on":"")+(pd?" todo":"");
+      b.title=partCount(ri)+" of 12 teams filmed · "+pd+" still to rate";
+    });
+    var tag=fStage.querySelector(".ftodo");
+    if(tag){
+      tag.style.display=pend?"block":"none";
+      tag.textContent=pend===4?"TO RATE":pend+" LEFT";
+    }
+    var m=syncRateRow(fRateEl,qTeam,qPart,except);
+    fAvgEl.textContent=m.off?"NO CLIP · RATING OFF":"AVG "+(m.avg===null?"—":m.avg.toFixed(1));
+    fAvgEl.className="favg"+(m.off?" off":"")+(!m.off&&isLow(m.avg)?" low":"");
+  }
+  function setTeam(i){
+    qTeam=(i+state.length)%state.length;
+    if(focusOn && lastStageKey!==state[qTeam].key+"|"+phase()) renderFocusStage();
+    syncQuick();
+  }
+  function setFocus(on){
+    focusOn=!!on;
+    document.body.classList.toggle("focus",focusOn);
+    if(focusOn){
+      fWhoHolder.appendChild(whoLabel);
+      videos.forEach(function(v){ try{v.pause();}catch(e){} });
+      if(lastStageKey!==state[qTeam].key+"|"+phase()) renderFocusStage();
+    }else{
+      document.querySelector(".qhead").appendChild(whoLabel);
+      var fv=fStage.querySelector("video"); if(fv) fv.pause();
+    }
+    viewToggle.textContent=focusOn?"▦ 12-grid":"▣ Phone view";
+    document.querySelector(".week span").textContent=
+      focusOn?"12 TEAMS · ONE AT A TIME":"12 TEAMS · 3 × 4 GRID";
+    syncQuick();
+  }
+  viewToggle.onclick=function(){ setFocus(!focusOn); };
+  fTeamEl.addEventListener("change",function(){ setTeam(+fTeamEl.value); });
+  document.getElementById("fprev").onclick=function(){ setTeam(qTeam-1); };
+  document.getElementById("fnext").onclick=function(){ setTeam(qTeam+1); };
+  fPartsEl.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".qpart"); if(!b) return;
+    setPart(+b.dataset.p);
+  });
+  fRateEl.addEventListener("change",function(e){
+    var s=e.target;
+    if(s.tagName!=="SELECT"||s.dataset.c===undefined) return;
+    setScore(qTeam,qPart,+s.dataset.c,s.value,s);
+  });
+
+  /* ---------- summary ------------------------------------------------ */
+  function updateSummary(){
+    var all=[], per=[], lowRows=0;
+    state.forEach(function(t,ti){
+      var v=[];
+      t.rows.forEach(function(r,ri){
+        if(!footageFor(ti,ri)) return;
+        if(isLow(rowAvg(r))) lowRows++;
+        r.scores.forEach(function(x){ if(Number(x)>0) v.push(Number(x)); });
+      });
+      all=all.concat(v);
+      per.push({key:t.key, avg:v.length?v.reduce(function(a,b){return a+b;},0)/v.length:null, n:v.length});
+    });
+    var overall=all.length?all.reduce(function(a,b){return a+b;},0)/all.length:0;
+    var ranked=per.filter(function(p){return p.avg!==null;}).sort(function(a,b){return b.avg-a.avg;});
+    var ratedTeams=per.filter(function(p){return p.n>0;}).length;
+    var footage=liveCount(), total=rateableCells(),
+        pendRows=pendingRows(), pendCells=pendingCells();
+    var cards=[
+      ["Overall average", overall?overall.toFixed(2):"—",
+       all.length+" of "+total+" rateable cells · "+pendRows+" rows still to rate · "+
+       lowRows+" row"+(lowRows===1?"":"s")+" < 3.0"],
+      ["Teams rated", ratedTeams+" / 12", ranked.length?"Top: "+ranked.slice(0,3).map(function(p){return p.key+" "+p.avg.toFixed(1);}).join(" · "):"No ratings yet"],
+      ["Footage", footage+" / 12", (12-footage)+" black cells · "+(48-total/4)+" rows opted out · "+(G.week||"W15")+" "+phase()+" showing"],
+      ["Still to rate", pendRows+" / "+(total/4),
+       pendCells+" score"+(pendCells===1?"":"s")+" missing · "+edits+" local edit"+(edits===1?"":"s")]
+    ];
+    document.getElementById("cards").innerHTML=cards.map(function(c,i){
+      return '<div class="card"><div class="k">'+c[0]+'</div><div class="v'+
+             (i===0?' lime':(i===3&&pendRows?' todo':''))+'">'+c[1]+
+             '</div><div class="s">'+esc(c[2])+'</div></div>';
+    }).join("");
+  }
+
+  /* ---------- export ------------------------------------------------- */
+  function download(name,text,type){
+    var b=new Blob([text],{type:type||"text/plain;charset=utf-8"}), u=URL.createObjectURL(b);
+    var a=document.createElement("a"); a.href=u; a.download=name; a.click();
+    setTimeout(function(){URL.revokeObjectURL(u);},1000);
+  }
+  var order=(R.sheetOrder||state.map(function(t){return t.key;}));
+  document.getElementById("tsv").onclick=function(){
+    var lines=[];
+    order.forEach(function(k){
+      var t=team(k); if(!t) return;
+      t.rows.forEach(function(r){
+        lines.push(r.scores.map(function(v){return Number(v).toFixed(1);}).join("\t")+"\t"+(r.remark||""));
+      });
+    });
+    var text=lines.join("\n")+"\n";
+    download("W15-ratings-D3.tsv",text,"text/tab-separated-values;charset=utf-8");
+    if(navigator.clipboard){ navigator.clipboard.writeText(text).catch(function(){}); }
+    document.getElementById("status").textContent="TSV downloaded (and copied) · paste at D3 in A1-W15 · I (Average) stays a formula";
+  };
+  document.getElementById("json").onclick=function(){
+    var out=JSON.parse(JSON.stringify(R)); out.teams=state;
+    out.exportedAt=new Date().toISOString(); delete out.pulledAt;
+    download("w15-edits.json",JSON.stringify(out,null,2),"application/json");
+    document.getElementById("status").textContent="JSON downloaded · run: python tools/sync_w15_ratings.py push --file w15-edits.json";
+  };
+  document.getElementById("reset").onclick=function(){
+    if(!confirm("Reload the sheet snapshot locally? Live shared ratings will re-sync automatically.")) return;
+    localStorage.removeItem(KEY);
+    state=JSON.parse(JSON.stringify(base));
+    renderTable(); syncQuick(); save(); updateSummary();
+  };
+
+  /* ---------- live shared backend ------------------------------------ */
+  var CFG = window.W15_PUBLIC_CONFIG || null;
+  var cloud = null, db = null, cloudOK = false;
+  var cloudRows = {}, pending = {}, pushTimer = null, polling = false;
+  var who = localStorage.getItem("fcg-w15-who") || "Easy";
+  var whoEl = document.getElementById("who");
+  whoEl.value = who;
+  mWhoEl.value = who;
+  function setWho(v){
+    who = v;
+    localStorage.setItem("fcg-w15-who", who);
+    whoEl.value = who;
+    mWhoEl.value = who;
+  }
+  whoEl.onchange = function(){ setWho(whoEl.value); };
+  mWhoEl.onchange = function(){ setWho(mWhoEl.value); };
+
+  function setCloud(msg, ok, detail){
+    cloudOK = !!ok;
+    document.getElementById("livebar").className = "livebar" + (ok ? "" : " warn");
+    document.getElementById("cloudstatus").textContent = msg;
+    if(detail) document.getElementById("clouddetail").textContent = detail;
+    document.getElementById("live").className = "live" + (ok ? "" : " off");
+    document.getElementById("live-text").textContent = ok ? "LIVE" : "OFFLINE";
+    document.getElementById("fcloud").textContent = ok ? "LIVE · shared with Rash" : "OFFLINE";
+  }
+  function friendly(err){
+    if(!err) return "unknown error";
+    if(err.code === "42501") return "permission denied (RLS)";
+    if(err.code === "42P01") return "table missing";
+    var m = String(err.message || err.code || err);
+    if(/quota|rate|limit/i.test(m)) return "quota / rate limit reached";
+    if(/401|credential|token|MISSING_CREDENTIALS/i.test(m))
+      return "cloud session rejected — reopen the published link";
+    return m.slice(0, 110);
+  }
+  function rowKey(ti, ri){ return state[ti].key + "|" + state[ti].rows[ri].part; }
+
+  async function pushCell(ti, ri){
+    if(!db){ pending[ti + "|" + ri] = [ti, ri]; return; }
+    var t = state[ti], r = t.rows[ri];
+    var payload = {
+      week: WEEK, topic: TOPIC, team_key: t.key, part: r.part,
+      organization: Number(r.scores[0]), learning_time: Number(r.scores[1]),
+      focus_points: Number(r.scores[2]), inspire_engage: Number(r.scores[3]),
+      remark: r.remark || "", updated_by: who, updated_at: new Date().toISOString()
+    };
+    try {
+      var q = db.from(TABLE).upsert(payload, { onConflict: CONFLICT });
+      var res = q.select ? await q.select() : await q;
+      if(res.error) throw res.error;
+      var rows = res.data || [];
+      if(!rows.length) throw { message: "Write blocked by a row policy (no rows returned)" };
+      cloudRows[rowKey(ti, ri)] = rows[0];
+      setCloud("LIVE · saved by " + who + " · " + new Date().toLocaleTimeString(), true,
+               "Both coaches share the same live ratings · amber = still to rate · no-clip rows stay read-only.");
+      document.getElementById("lastedit").textContent =
+        "Last edit: " + who + " · " + new Date().toLocaleTimeString();
+    } catch(e) {
+      pending[ti + "|" + ri] = [ti, ri];
+      setCloud("SAVE FAILED · " + friendly(e), false,
+               "Your edit is kept in this browser and will retry automatically.");
+    }
+  }
+  function queuePush(ti, ri){
+    pending[ti + "|" + ri] = [ti, ri];
+    if(pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(flushPending, 350);
+  }
+  async function flushPending(){
+    var items = Object.keys(pending).map(function(k){ return pending[k]; });
+    pending = {};
+    for(var i = 0; i < items.length; i++) await pushCell(items[i][0], items[i][1]);
+  }
+
+  function applyCloud(rows, first){
+    var newest = 0, newestBy = "";
+    rows.forEach(function(row){
+      var stamp = new Date(row.updated_at).getTime();
+      if(stamp > newest){ newest = stamp; newestBy = row.updated_by; }
+      var ti = -1, ri = -1;
+      for(var i = 0; i < state.length; i++) if(state[i].key === row.team_key){ ti = i; break; }
+      if(ti < 0) return;
+      for(var j = 0; j < state[ti].rows.length; j++)
+        if(state[ti].rows[j].part === row.part){ ri = j; break; }
+      if(ri < 0) return;
+      var k = rowKey(ti, ri);
+      var prev = cloudRows[k] ? new Date(cloudRows[k].updated_at).getTime() : 0;
+      cloudRows[k] = row;
+      if(first && footageResetKeys[k]) return;   // new footage: keep the erased row
+      if(!first && stamp <= prev) return;
+      if(pending[ti + "|" + ri]) return;      // never clobber an unsaved local edit
+      var ae = document.activeElement;
+      if(ae && ae.dataset && ae.dataset.t === String(ti) && ae.dataset.r === String(ri)) return;
+      if(ae && ae.closest && (ae.closest("#qrow") || ae.closest("#frate") ||
+         ae.closest("#mrate") || ae.closest("#mremark")) &&
+         qTeam === ti && qPart === ri) return;
+      var vals = [+row.organization, +row.learning_time, +row.focus_points, +row.inspire_engage];
+      var off = !footageFor(ti, ri);
+      state[ti].rows[ri].scores = vals;
+      state[ti].rows[ri].remark = row.remark || "";
+      Array.prototype.forEach.call(
+        tbody.querySelectorAll('[data-t="' + ti + '"][data-r="' + ri + '"]'),
+        function(inp){
+          if(inp === ae) return;
+          if(inp.dataset.remark){ inp.value = row.remark || ""; inp.className = "remark"; inp.disabled = off; }
+          else if(inp.dataset.c !== undefined) {
+            var c = +inp.dataset.c;
+            inp.value = String(vals[c]);
+            inp.className = "score" +
+              (Number(vals[c]) !== Number(base[ti].rows[ri].scores[c]) ? " changed" : "");
+            inp.disabled = off;
+          }
+        });
+      rowVisual(ti, ri);
+    });
+    if(newest) document.getElementById("lastedit").textContent =
+      "Last edit: " + (newestBy || "—") + " · " + new Date(newest).toLocaleTimeString();
+    syncQuick(document.activeElement);
+    save(); updateSummary();
+  }
+
+  async function pullCloud(first){
+    if(!db || polling) return;
+    polling = true;
+    try {
+      var res = await db.from(TABLE).select("*").eq("week", WEEK).eq("topic", TOPIC);
+      if(res.error) throw res.error;
+      applyCloud(res.data || [], first);
+      setCloud("LIVE · synced " + new Date().toLocaleTimeString(), true,
+               "Both coaches share the same live ratings · amber = still to rate · no-clip rows stay read-only.");
+      if(Object.keys(pending).length) flushPending();
+    } catch(e) {
+      setCloud("OFFLINE · " + friendly(e), false,
+               "Showing the last known values. Edits stay in this browser and retry automatically.");
+    } finally { polling = false; }
+  }
+
+  function initCloud(){
+    if(!window.WorkBuddyCloud || !CFG){
+      setCloud("OFFLINE · cloud SDK or config missing", false, "Reload the published page.");
+      return;
+    }
+    try {
+      cloud = WorkBuddyCloud.createWorkBuddyCloud({
+        endpoint: CFG.endpoint,
+        oauthRelayBaseUrl: CFG.oauthRelayBaseUrl,
+        publishableKey: CFG.publishableKey
+      });
+      db = cloud.database;
+    } catch(e) {
+      setCloud("OFFLINE · " + friendly(e), false, "Cloud client could not start.");
+      return;
+    }
+    pullCloud(true);
+    setInterval(function(){ pullCloud(false); }, 3000);
+    window.addEventListener("online", function(){ pullCloud(false); });
+  }
+
+  enforceFootageReset();
+  renderTable(); renderQuick(); renderFocus(); renderModalRate(); save(); updateSummary(); applyPhase(true); initCloud();
+  if(window.innerWidth < 760){
+    for(var vi=0; vi<gridTeams.length; vi++) if(gridTeams[vi].hasVideo){ qTeam=vi; break; }
+    setFocus(true);                       // open on the first filmed team, not a black cell
+  }
+})();
+</script>
+<!-- Rep-check inside the rate modal: reads the approved rep ledger, writes only
+     browser storage / clipboard. No cloud table or weekfile writes. -->
+<script src="rep-review-data.js"></script>
+<script src="rep-check.js"></script>
+<!-- GPT-preselected reps: confirm them inside the drill's rate modal (U7-style).
+     Reads published proposals/confirmations, writes only localStorage + clipboard.
+     Loaded AFTER rep-check.js so this layer is the last writer on those cells. -->
+<script src="w15-proposed-data.js?v=v12-live-01"></script>
+<script src="w15-confirmed-data.js?v=v12-live-01"></script>
+<script src="cell-rosters.js?v=v12-live-01"></script>
+<script src="data/scope-config.js?v=v12-live-01"></script>
+<script src="rep-confirm-inline.js?v=v12-live-01"></script>
+</body>
+</html>
