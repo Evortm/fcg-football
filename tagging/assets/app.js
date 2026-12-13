@@ -1316,13 +1316,8 @@
   }
 
   /* ------------------------------------------------------------ clip switch */
-  var PHASE_LABEL = {
-    ACT: "ACT · fake-shot activation",
-    D1: "D1 · individual defending",
-    D2: "D2 · defending together",
-    D3: "D3 · goalkeeper",
-    D3M: "D3 · sprint / movement"
-  };
+  /* §9.4: labels come from the generated scope config, not code literals. */
+  var PHASE_LABEL = (window.FCG_SCOPE || {}).phaseLabels || {};
 
   function clipOptionLabel(clip) {
     /* A clip can carry its own phase label (A7/W11 topics differ from D6/W10). */
@@ -1953,7 +1948,7 @@
 
   /* VID-FCG-A7F-ACT-U11G-TUE-01 -> A7/U11/ACT, team G. */
   function clipCell(videoId) {
-    var m = /^VID-FCG-([A-Z]\d+)[A-Z]?-(ACT|D1|D2|D3|TG)-U(\d+)([A-Z])-/i.exec(videoId || "");
+    var m = new RegExp((window.FCG_SCOPE || {}).clipIdPattern || "(?!)", "i").exec(videoId || "");
     if (!m) return { cell: videoId || "?", green: true };
     return {
       cell: m[1].toUpperCase() + "/U" + Number(m[3]) + "/" + m[2].toUpperCase(),
