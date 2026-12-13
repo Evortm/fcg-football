@@ -22,3 +22,6 @@ tools/data/player-keys.json
 tools/data/w15-rep-confirmations.json
 tools/data/w15-rep-time-corrections.json
 track1/_harness_*.html
+
+# /tagging taken offline (2026-12-13): local data kept, never re-publish to Pages.
+tagging/
