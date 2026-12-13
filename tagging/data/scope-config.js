@@ -108,6 +108,11 @@ window.FCG_SCOPE = {
     "P2": "midfielder",
     "P3": "defender"
   },
+  "rosterGroupAdditions": {
+    "FE": [
+      "PAR"
+    ]
+  },
   "teams": [
     "U5",
     "U6",

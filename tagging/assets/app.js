@@ -733,9 +733,18 @@
       return { session: grp0 + " · club roster", players: fallback };
     }
     var group = (V && V.group) || tl.group;
+    /* Easy, 2026-12-13: on a shared List timeslot an FE clip is displayed
+       with the PAR standard = FE players plus the PAR players present in that
+       same session. The extra groups come from the generated scope config,
+       never from a hard-coded literal. Sessions without that group are
+       unchanged, and single-group JX sessions still keep their guests. */
+    var additions = ((window.FCG_SCOPE || {}).rosterGroupAdditions || {})[group] || [];
+    var allowed = {};
+    allowed[group] = true;
+    additions.forEach(function (g) { allowed[g] = true; });
     var players = session.keepsGuests
       ? session.players
-      : session.players.filter(function (p) { return p.group === group; });
+      : session.players.filter(function (p) { return allowed[p.group]; });
     return { session: session.session || code, players: players };
   }
 
