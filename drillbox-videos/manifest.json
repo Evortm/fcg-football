@@ -195,9 +195,9 @@
       "updated": "2026-12-15"
     },
     "D2/U7/D1": {
-      "url": "/drillbox-videos/D2/U7/D1/video.mp4?v=59589371",
-      "seconds": 179.75,
-      "bytes": 11530494,
+      "url": "/drillbox-videos/D2/U7/D1/video.mp4?v=fa0cd6de",
+      "seconds": 179.95,
+      "bytes": 6935302,
       "source": "U7-D1.mp4",
       "start": 0,
       "updated": "2026-12-15"
@@ -257,6 +257,30 @@
       "source": "U9-D2.mp4",
       "start": 0,
       "updated": "2026-12-15"
+    },
+    "D2/U5/ACT": {
+      "url": "/drillbox-videos/D2/U5/ACT/video.mp4?v=ac069cb4",
+      "seconds": 180.38,
+      "bytes": 10623724,
+      "source": "U5-ACT.mp4",
+      "start": 0,
+      "updated": "2026-12-15"
+    },
+    "D2/U5/D1": {
+      "url": "/drillbox-videos/D2/U5/D1/video.mp4?v=9d09d127",
+      "seconds": 179.68,
+      "bytes": 11290929,
+      "source": "U5-D1.mp4",
+      "start": 0,
+      "updated": "2026-12-15"
+    },
+    "D2/U5/D2": {
+      "url": "/drillbox-videos/D2/U5/D2/video.mp4?v=21489807",
+      "seconds": 179.68,
+      "bytes": 9295480,
+      "source": "U5-D2.mp4",
+      "start": 0,
+      "updated": "2026-12-15"
     }
   },
   "weeks": [
@@ -291,12 +315,12 @@
     {
       "week": "W16",
       "topic": "D2",
-      "cells": 20,
-      "bytes": 247365079,
+      "cells": 23,
+      "bytes": 273980020,
       "updated": "2026-12-15"
     }
   ],
-  "updated": "2026-12-15T10:32:20",
+  "updated": "2026-12-15T22:33:56",
   "offline": {
     "taken_offline": "2026-12-12",
     "reason": "Earlier-topic videos taken offline to bring the GitHub Pages site under its 1 GB limit.",
