@@ -87,9 +87,9 @@
       ]
     },
     "D1/U7/ACT": {
-      "url": "/drillbox-videos/D1/U7/ACT/video.mp4?v=24486cdc",
+      "url": "/drillbox-videos/D1/U7/ACT/video.mp4?v=5818756e",
       "seconds": 29.43,
-      "bytes": 2309165,
+      "bytes": 2256720,
       "source": "W13-D1-U7-ACT-test.mp4",
       "updated": "2026-12-15",
       "tag": "EVT-D1FU07GACTMON-W13D1-0001",
@@ -129,7 +129,7 @@
       "updated": "2026-11-23"
     }
   ],
-  "updated": "2026-12-15T09:42:27",
+  "updated": "2026-12-15T09:48:53",
   "offline": {
     "taken_offline": "2026-12-12",
     "reason": "Earlier-topic videos taken offline to bring the GitHub Pages site under its 1 GB limit.",
