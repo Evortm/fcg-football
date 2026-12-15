@@ -127,9 +127,16 @@
       "cells": 1,
       "bytes": 1522322,
       "updated": "2026-11-23"
+    },
+    {
+      "week": "W16",
+      "topic": "D2",
+      "cells": 0,
+      "bytes": 0,
+      "updated": "2026-12-15"
     }
   ],
-  "updated": "2026-12-15T09:50:02",
+  "updated": "2026-12-15T09:58:13",
   "offline": {
     "taken_offline": "2026-12-12",
     "reason": "Earlier-topic videos taken offline to bring the GitHub Pages site under its 1 GB limit.",
