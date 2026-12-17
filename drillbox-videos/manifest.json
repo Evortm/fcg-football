@@ -7,7 +7,8 @@
     "phases": [
       "ACT",
       "D1",
-      "D2"
+      "D2",
+      "D3"
     ]
   },
   "entries": {
@@ -154,14 +155,6 @@
       "start": 0,
       "updated": "2026-12-15"
     },
-    "D2/U12/D2": {
-      "url": "/drillbox-videos/D2/U12/D2/video.mp4?v=5090d81e",
-      "seconds": 181.23,
-      "bytes": 11142502,
-      "source": "U12-D2.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
-    },
     "D2/U6/ACT": {
       "url": "/drillbox-videos/D2/U6/ACT/video.mp4?v=48e1e89c",
       "seconds": 179.68,
@@ -281,6 +274,14 @@
       "source": "U5-D2.mp4",
       "start": 0,
       "updated": "2026-12-15"
+    },
+    "D2/U12/D3": {
+      "url": "/drillbox-videos/D2/U12/D3/video.mp4?v=5090d81e",
+      "seconds": 181.23,
+      "bytes": 11142502,
+      "source": "U12-D3.mp4",
+      "start": 0,
+      "updated": "2026-12-17"
     }
   },
   "weeks": [
@@ -320,7 +321,7 @@
       "updated": "2026-12-15"
     }
   ],
-  "updated": "2026-12-15T22:33:56",
+  "updated": "2026-12-17T18:18:39",
   "offline": {
     "taken_offline": "2026-12-12",
     "reason": "Earlier-topic videos taken offline to bring the GitHub Pages site under its 1 GB limit.",
