@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FCG · W16 Video Analysis · Monday D2 Drill 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f5f3ef;color:#1a1a1a}
+header{background:#0a3d1e;color:#fff;padding:14px 22px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header b{font-size:16px;letter-spacing:.3px}
+header span{color:#d4a017;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:21px;letter-spacing:-.3px;margin-bottom:4px}
+.sub{color:#5c665e;font-size:13px;margin-bottom:16px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.badge{background:#fff;border:1px solid #dcd8cf;border-radius:6px;padding:6px 10px;font-size:12px;color:#37423a}
+.badge b{color:#0a3d1e}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:18px}
+.card{background:#fff;border:1px solid #dcd8cf;border-radius:8px;padding:12px 14px}
+.card h2{font-size:14px;color:#0a3d1e;margin-bottom:8px;display:flex;justify-content:space-between}
+.card h2 small{color:#7a837c;font-weight:600;font-size:11px}
+.stats{display:flex;gap:6px;flex-wrap:wrap;font-size:11px}
+.stat{padding:3px 7px;border-radius:4px;background:#eef1ed;color:#37423a}
+.stat.ok{background:#dff0e2;color:#12602c}.stat.bad{background:#fbe3e3;color:#9b2020}
+.stat.mid{background:#f7efd5;color:#7a5a08}.stat.na{background:#e6e9ee;color:#4b5563}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tab{border:1px solid #cfd6cc;background:#fff;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600;color:#37423a;cursor:pointer}
+.tab.on{background:#0a3d1e;border-color:#0a3d1e;color:#fff}
+input.q{margin-left:auto;border:1px solid #cfd6cc;border-radius:6px;padding:6px 10px;font-size:12px;min-width:210px;background:#fff}
+.player{background:#0a3d1e;border-radius:8px;color:#fff;padding:10px 14px;margin-bottom:12px;font-size:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.player video{width:260px;max-width:100%;border-radius:5px;background:#000}
+.player .lbl{color:#d4a017;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.player .hint{color:#c9d6cd;font-size:11px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dcd8cf;border-radius:8px;overflow:hidden;font-size:12.5px}
+th{background:#eef1ed;text-align:left;padding:8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#4b564d;border-bottom:1px solid #dcd8cf;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #f0eee9;vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f7f9f5}
+td.obs{color:#37423a;min-width:300px}
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap}
+.Success{background:#dff0e2;color:#12602c}.Fail{background:#fbe3e3;color:#9b2020}
+.Unclear{background:#f7efd5;color:#7a5a08}.Incomplete{background:#e6e9ee;color:#4b5563}
+.src{font-size:11px;color:#5c665e;white-space:nowrap}
+.src.coach{color:#0a3d1e;font-weight:700}
+.rules{margin-top:24px;background:#fff;border:1px solid #dcd8cf;border-radius:8px;padding:14px 16px}
+.rules h2{font-size:14px;color:#0a3d1e;margin-bottom:8px}
+.rules dl{display:grid;grid-template-columns:130px 1fr;gap:5px 12px;font-size:12px}
+.rules dt{font-weight:700;color:#0a3d1e}.rules dd{color:#37423a}
+footer{margin-top:20px;font-size:11px;color:#7a837c;line-height:1.7}
+.hide{display:none!important}
+@media(max-width:700px){.player video{width:100%}td.obs{min-width:180px}th:nth-child(6),td:nth-child(6){display:none}}
+</style>
+</head>
+<body>
+<header><b>FC Greenfield</b><span>W16 · Video analysis</span></header>
+<div class="wrap">
+ <h1>Monday · D2 · Drill 1 · Paired 1v1s</h1>
+ <div class="sub" id="sub"></div>
+ <div class="badges" id="badges"></div>
+ <div class="cards" id="cards"></div>
+ <div class="player"><span class="lbl">Clip player</span><video id="v" controls preload="none" playsinline></video><span class="hint" id="plabel">Select a row to play the approved IN–OUT window.</span></div>
+ <div class="tools" id="tabs"></div>
+ <table><thead><tr><th>Team</th><th>REP</th><th>IN (s)</th><th>OUT (s)</th><th>Outcome</th><th>Source</th><th>Observation</th></tr></thead><tbody id="rows"></tbody></table>
+ <div class="rules"><h2>Assessment rules</h2><dl id="rules"></dl></div>
+ <footer id="footer"></footer>
+</div>
+<script src="reps.js"></script>
+<script>
+(function(){
+ var D=window.W16_REPS,reps=D.reps,filter='All',q='';
+ var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ document.getElementById('sub').textContent=D.week+' / '+D.day+' / '+D.phase+' / '+D.drill+' / '+D.topic+' — 48 approved REPs (U7 15 · U8 16 · U9W 17).';
+ var counts={};['U7','U8','U9W'].forEach(function(t){counts[t]={Success:0,Fail:0,Unclear:0,Incomplete:0};});
+ reps.forEach(function(r){counts[r.team][r.outcome]++;});
+ document.getElementById('badges').innerHTML='<span class="badge">Version <b>'+esc(D.version)+'</b></span>'+
+  '<span class="badge">Approved <b>U7 · U8 · U9W</b></span>'+
+  '<span class="badge">Source <b>'+esc(D.source)+'</b></span>'+
+  '<span class="badge">Published <b>'+esc(D.publishedAt)+'</b></span>';
+ document.getElementById('cards').innerHTML=['U7','U8','U9W'].map(function(t){var c=counts[t],n=reps.filter(function(r){return r.team===t}).length;
+  return '<div class="card"><h2>'+t+' <small>'+n+' REPs</small></h2><div class="stats">'+
+   ['Success','Fail','Unclear','Incomplete'].map(function(k){var cl={Success:'ok',Fail:'bad',Unclear:'mid',Incomplete:'na'}[k];return '<span class="stat '+cl+'">'+k+' '+c[k]+'</span>'}).join('')+'</div></div>'}).join('');
+ document.getElementById('tabs').innerHTML=['All','U7','U8','U9W'].map(function(t){return '<button class="tab'+(t==='All'?' on':'')+'" data-t="'+t+'">'+t+'</button>'}).join('')+'<input class="q" id="q" placeholder="Search observation or outcome…">';
+ document.getElementById('rules').innerHTML=D.rules.map(function(r){return '<dt>'+esc(r.criterion)+'</dt><dd>'+esc(r.rule)+(r.notes?' <em>'+esc(r.notes)+'</em>':'')+'</dd>'}).join('');
+ document.getElementById('footer').innerHTML=esc(D.policy)+'<br>Times in seconds; scoring window ends at 170 s. Coach decisions take priority over AI advice. Player assignments, ratings and confirmed manual edits remain in the tagging workspace and are unchanged by this publication.<br>Source workbook: '+esc(D.source)+' (version '+esc(D.version)+').';
+ function render(){
+  var rows=reps.filter(function(r){return (filter==='All'||r.team===filter)&&(!q||(r.observation+' '+r.outcome+' '+r.team+' '+r.rep).toLowerCase().indexOf(q)>=0)});
+  document.getElementById('rows').innerHTML=rows.map(function(r,i){return '<tr data-i="'+reps.indexOf(r)+'"><td><b>'+r.team+'</b></td><td>'+r.rep+'</td><td>'+r.in+'</td><td>'+r.out+'</td><td><span class="tag '+r.outcome+'">'+r.outcome+'</span></td><td class="src'+(r.source==='Coach'?' coach':'')+'">'+r.source+'</td><td class="obs">'+esc(r.observation)+'</td></tr>'}).join('');
+ }
+ document.getElementById('tabs').onclick=function(e){var b=e.target.closest('.tab');if(!b)return;filter=b.dataset.t;[].forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x===b)});render()};
+ document.getElementById('q').oninput=function(e){q=e.target.value.toLowerCase().trim();render()};
+ var v=document.getElementById('v'),stop=null;
+ document.getElementById('rows').onclick=function(e){var tr=e.target.closest('tr');if(!tr)return;var r=reps[+tr.dataset.i];
+  stop=r.out;v.src='cells/'+r.team+'-D1.mp4';v.currentTime=r.in;v.play().catch(function(){});
+  document.getElementById('plabel').textContent=r.team+' REP '+r.rep+' · '+r.in+'–'+r.out+' s · '+r.outcome+' ('+r.source+')';};
+ v.addEventListener('timeupdate',function(){if(stop!==null&&v.currentTime>=stop){v.pause();v.currentTime=stop;stop=null}});
+ render();
+})();
+</script>
+</body>
+</html>
