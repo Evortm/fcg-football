@@ -12,81 +12,6 @@
     ]
   },
   "entries": {
-    "A2/U6/ACT": {
-      "url": "/drillbox-videos/A2/U6/ACT/video.mp4?v=490af16f",
-      "seconds": 30.33,
-      "bytes": 2308270,
-      "source": "U6-ACT.mp4",
-      "start": 60.899,
-      "updated": "2026-12-11",
-      "overlay": "cards",
-      "filming_date": "10 Dec 2026",
-      "card_switch_at": 8.0,
-      "card_labels": [
-        "OBJECTIVE",
-        "SUCCESS"
-      ]
-    },
-    "A2/U10/ACT": {
-      "url": "/drillbox-videos/A2/U10/ACT/video.mp4?v=5ddaaa1b",
-      "seconds": 32.5,
-      "bytes": 4388062,
-      "source": "U10-ACT.mp4",
-      "start": 69.737,
-      "updated": "2026-12-11",
-      "tag": "EVT-A2FU10GACTTUE-W15A2-0003",
-      "tag_window": [
-        "69.737",
-        "102.234"
-      ],
-      "overlay": "cards",
-      "filming_date": "8 Dec 2026",
-      "card_switch_at": 8.0,
-      "card_labels": [
-        "OBJECTIVE",
-        "SUCCESS"
-      ]
-    },
-    "A2/U7/ACT": {
-      "url": "/drillbox-videos/A2/U7/ACT/video.mp4?v=248bd394",
-      "seconds": 30.33,
-      "bytes": 4295620,
-      "source": "U7-ACT.mp4",
-      "start": 60.899,
-      "updated": "2026-12-11",
-      "tag": "EVT-A2FU07GACTMON-W15A2-0001",
-      "tag_window": [
-        "60.899",
-        "91.22"
-      ],
-      "overlay": "cards",
-      "filming_date": "10 Dec 2026",
-      "card_switch_at": 8.0,
-      "card_labels": [
-        "OBJECTIVE",
-        "SUCCESS"
-      ]
-    },
-    "A2/U5/ACT": {
-      "url": "/drillbox-videos/A2/U5/ACT/video.mp4?v=a935b18f",
-      "seconds": 33.9,
-      "bytes": 4281544,
-      "source": "U5-ACT.mp4",
-      "start": 1.376,
-      "updated": "2026-12-11",
-      "tag": "EVT-A2FU05GACTTUE-W15A2-0001",
-      "tag_window": [
-        "1.376",
-        "35.244"
-      ],
-      "overlay": "cards",
-      "filming_date": "10 Dec 2026",
-      "card_switch_at": 8.0,
-      "card_labels": [
-        "OBJECTIVE",
-        "SUCCESS"
-      ]
-    },
     "D1/U7/ACT": {
       "url": "/drillbox-videos/D1/U7/ACT/video.mp4?v=5818756e",
       "seconds": 29.43,
@@ -99,229 +24,160 @@
         "02:02.915"
       ]
     },
-    "D2/U10/ACT": {
-      "url": "/drillbox-videos/D2/U10/ACT/video.mp4?v=37c10e02",
-      "seconds": 181.67,
-      "bytes": 11938931,
+    "A3/U10/ACT": {
+      "url": "/drillbox-videos/A3/U10/ACT/video.mp4?v=7f0d8daf",
+      "seconds": 30.0,
+      "bytes": 1554370,
       "source": "U10-ACT.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U10/D1": {
-      "url": "/drillbox-videos/D2/U10/D1/video.mp4?v=5b2e8304",
-      "seconds": 191.93,
-      "bytes": 11454510,
+    "A3/U10/D1": {
+      "url": "/drillbox-videos/A3/U10/D1/video.mp4?v=da7bd986",
+      "seconds": 30.0,
+      "bytes": 1411612,
       "source": "U10-D1.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U10/D2": {
-      "url": "/drillbox-videos/D2/U10/D2/video.mp4?v=c615c962",
-      "seconds": 198.4,
-      "bytes": 8578316,
+    "A3/U10/D2": {
+      "url": "/drillbox-videos/A3/U10/D2/video.mp4?v=053f00a9",
+      "seconds": 30.0,
+      "bytes": 1352288,
       "source": "U10-D2.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U11/ACT": {
-      "url": "/drillbox-videos/D2/U11/ACT/video.mp4?v=17e085a9",
-      "seconds": 181.8,
-      "bytes": 10255098,
+    "A3/U11/ACT": {
+      "url": "/drillbox-videos/A3/U11/ACT/video.mp4?v=e83a84a4",
+      "seconds": 30.0,
+      "bytes": 1592366,
       "source": "U11-ACT.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U11/D1": {
-      "url": "/drillbox-videos/D2/U11/D1/video.mp4?v=64d6e1ea",
-      "seconds": 182.9,
-      "bytes": 8445677,
+    "A3/U11/D1": {
+      "url": "/drillbox-videos/A3/U11/D1/video.mp4?v=0f77d077",
+      "seconds": 30.0,
+      "bytes": 1623883,
       "source": "U11-D1.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U12/ACT": {
-      "url": "/drillbox-videos/D2/U12/ACT/video.mp4?v=6fe0b09f",
-      "seconds": 182.37,
-      "bytes": 9688370,
+    "A3/U11/D2": {
+      "url": "/drillbox-videos/A3/U11/D2/video.mp4?v=92b6046c",
+      "seconds": 30.0,
+      "bytes": 1921866,
+      "source": "U11-D2.mp4",
+      "start": 60.0,
+      "updated": "2026-12-22"
+    },
+    "A3/U12/ACT": {
+      "url": "/drillbox-videos/A3/U12/ACT/video.mp4?v=ecb48b5f",
+      "seconds": 30.0,
+      "bytes": 1976265,
       "source": "U12-ACT.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U12/D1": {
-      "url": "/drillbox-videos/D2/U12/D1/video.mp4?v=82af7add",
-      "seconds": 189.4,
-      "bytes": 9241826,
+    "A3/U12/D1": {
+      "url": "/drillbox-videos/A3/U12/D1/video.mp4?v=4a39f3bb",
+      "seconds": 30.0,
+      "bytes": 1600182,
       "source": "U12-D1.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U6/ACT": {
-      "url": "/drillbox-videos/D2/U6/ACT/video.mp4?v=48e1e89c",
-      "seconds": 179.68,
-      "bytes": 13795041,
-      "source": "U6-ACT.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+    "A3/U12/D2": {
+      "url": "/drillbox-videos/A3/U12/D2/video.mp4?v=f6ad98af",
+      "seconds": 30.0,
+      "bytes": 1484824,
+      "source": "U12-D2.mp4",
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U6/D1": {
-      "url": "/drillbox-videos/D2/U6/D1/video.mp4?v=783d510f",
-      "seconds": 179.75,
-      "bytes": 10961939,
+    "A3/U6/D1": {
+      "url": "/drillbox-videos/A3/U6/D1/video.mp4?v=e2235855",
+      "seconds": 30.0,
+      "bytes": 1387507,
       "source": "U6-D1.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U6/D2": {
-      "url": "/drillbox-videos/D2/U6/D2/video.mp4?v=609d21e7",
-      "seconds": 179.55,
-      "bytes": 9083868,
+    "A3/U6/D2": {
+      "url": "/drillbox-videos/A3/U6/D2/video.mp4?v=3bdc3f6f",
+      "seconds": 30.0,
+      "bytes": 1067955,
       "source": "U6-D2.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U7/ACT": {
-      "url": "/drillbox-videos/D2/U7/ACT/video.mp4?v=2af8e5a7",
-      "seconds": 180.35,
-      "bytes": 9768767,
-      "source": "U7-ACT.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
-    },
-    "D2/U7/D1": {
-      "url": "/drillbox-videos/D2/U7/D1/video.mp4?v=fa0cd6de",
-      "seconds": 179.95,
-      "bytes": 6935302,
-      "source": "U7-D1.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
-    },
-    "D2/U7/D2": {
-      "url": "/drillbox-videos/D2/U7/D2/video.mp4?v=fd1658df",
-      "seconds": 179.95,
-      "bytes": 7278465,
-      "source": "U7-D2.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
-    },
-    "D2/U8/ACT": {
-      "url": "/drillbox-videos/D2/U8/ACT/video.mp4?v=2a8264f9",
-      "seconds": 171.73,
-      "bytes": 19598016,
+    "A3/U8/ACT": {
+      "url": "/drillbox-videos/A3/U8/ACT/video.mp4?v=c395aeba",
+      "seconds": 30.0,
+      "bytes": 1868666,
       "source": "U8-ACT.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U8/D1": {
-      "url": "/drillbox-videos/D2/U8/D1/video.mp4?v=36d37ccb",
-      "seconds": 171.43,
-      "bytes": 16803441,
+    "A3/U8/D1": {
+      "url": "/drillbox-videos/A3/U8/D1/video.mp4?v=ad7f4065",
+      "seconds": 30.0,
+      "bytes": 1696397,
       "source": "U8-D1.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U8/D2": {
-      "url": "/drillbox-videos/D2/U8/D2/video.mp4?v=db3a87f4",
-      "seconds": 173.57,
-      "bytes": 18300312,
+    "A3/U8/D2": {
+      "url": "/drillbox-videos/A3/U8/D2/video.mp4?v=90518d51",
+      "seconds": 30.0,
+      "bytes": 1978931,
       "source": "U8-D2.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U9/ACT": {
-      "url": "/drillbox-videos/D2/U9/ACT/video.mp4?v=8399ff91",
-      "seconds": 176.93,
-      "bytes": 20939264,
+    "A3/U9/ACT": {
+      "url": "/drillbox-videos/A3/U9/ACT/video.mp4?v=1cd338c0",
+      "seconds": 30.0,
+      "bytes": 2096328,
       "source": "U9-ACT.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U9/D1": {
-      "url": "/drillbox-videos/D2/U9/D1/video.mp4?v=a911a0b7",
-      "seconds": 180.33,
-      "bytes": 14378493,
+    "A3/U9/D1": {
+      "url": "/drillbox-videos/A3/U9/D1/video.mp4?v=2f808bd2",
+      "seconds": 30.0,
+      "bytes": 1860506,
       "source": "U9-D1.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
+      "start": 60.0,
+      "updated": "2026-12-22"
     },
-    "D2/U9/D2": {
-      "url": "/drillbox-videos/D2/U9/D2/video.mp4?v=a2df186b",
-      "seconds": 176.0,
-      "bytes": 14181749,
+    "A3/U9/D2": {
+      "url": "/drillbox-videos/A3/U9/D2/video.mp4?v=a9ac27e7",
+      "seconds": 30.0,
+      "bytes": 1819035,
       "source": "U9-D2.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
-    },
-    "D2/U5/ACT": {
-      "url": "/drillbox-videos/D2/U5/ACT/video.mp4?v=ac069cb4",
-      "seconds": 180.38,
-      "bytes": 10623724,
-      "source": "U5-ACT.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
-    },
-    "D2/U5/D1": {
-      "url": "/drillbox-videos/D2/U5/D1/video.mp4?v=9d09d127",
-      "seconds": 179.68,
-      "bytes": 11290929,
-      "source": "U5-D1.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
-    },
-    "D2/U5/D2": {
-      "url": "/drillbox-videos/D2/U5/D2/video.mp4?v=21489807",
-      "seconds": 179.68,
-      "bytes": 9295480,
-      "source": "U5-D2.mp4",
-      "start": 0,
-      "updated": "2026-12-15"
-    },
-    "D2/U12/D3": {
-      "url": "/drillbox-videos/D2/U12/D3/video.mp4?v=5090d81e",
-      "seconds": 181.23,
-      "bytes": 11142502,
-      "source": "U12-D3.mp4",
-      "start": 0,
-      "updated": "2026-12-17"
+      "start": 60.0,
+      "updated": "2026-12-22"
     }
   },
   "weeks": [
     {
-      "week": "W15",
-      "topic": "A2",
-      "cells": 4,
-      "bytes": 15273496,
-      "updated": "2026-12-11"
-    },
-    {
-      "week": "W14",
-      "topic": "A1",
-      "cells": 10,
-      "bytes": 33787636,
-      "updated": "2026-12-03"
+      "week": "W17",
+      "topic": "A3",
+      "cells": 17,
+      "bytes": 28292981,
+      "updated": "2026-12-22"
     },
     {
       "week": "W13",
       "topic": "D1",
-      "cells": 10,
-      "bytes": 42881161,
-      "updated": "2026-11-29"
-    },
-    {
-      "week": "W12",
-      "topic": "A8",
       "cells": 1,
-      "bytes": 1522322,
-      "updated": "2026-11-23"
-    },
-    {
-      "week": "W16",
-      "topic": "D2",
-      "cells": 23,
-      "bytes": 273980020,
+      "bytes": 2256720,
       "updated": "2026-12-15"
     }
   ],
-  "updated": "2026-12-17T18:18:39",
+  "updated": "2026-12-22T09:20:58",
   "offline": {
     "taken_offline": "2026-12-12",
     "reason": "Earlier-topic videos taken offline to bring the GitHub Pages site under its 1 GB limit.",
