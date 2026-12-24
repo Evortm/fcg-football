@@ -33,34 +33,34 @@
       "updated": "2026-12-24"
     },
     "A3/U10/D1": {
-      "url": "/drillbox-videos/A3/U10/D1/video.mp4?v=d2961b7ce4",
+      "url": "/drillbox-videos/A3/U10/D1/video.mp4?v=e919909930",
       "seconds": 170.0,
-      "bytes": 25023382,
-      "source": "U10-D1.mp4",
+      "bytes": 24910748,
+      "source": "TUE/U10-D1.mp4",
       "start": 0,
       "updated": "2026-12-24"
     },
     "A3/U10/D2": {
-      "url": "/drillbox-videos/A3/U10/D2/video.mp4?v=2a7061de93",
+      "url": "/drillbox-videos/A3/U10/D2/video.mp4?v=0dc2594195",
       "seconds": 170.0,
-      "bytes": 25065430,
-      "source": "U10-D2.mp4",
+      "bytes": 25115771,
+      "source": "TUE/U10-D2.mp4",
       "start": 0,
       "updated": "2026-12-24"
     },
     "A3/U11/ACT": {
-      "url": "/drillbox-videos/A3/U11/ACT/video.mp4?v=c1be0059ea",
+      "url": "/drillbox-videos/A3/U11/ACT/video.mp4?v=f9d55d85b1",
       "seconds": 170.0,
-      "bytes": 25153296,
-      "source": "U11-ACT.mp4",
+      "bytes": 25132747,
+      "source": "TUE/U11-ACT.mp4",
       "start": 0,
       "updated": "2026-12-24"
     },
     "A3/U11/D1": {
-      "url": "/drillbox-videos/A3/U11/D1/video.mp4?v=26bca434ae",
+      "url": "/drillbox-videos/A3/U11/D1/video.mp4?v=185d733eef",
       "seconds": 170.0,
-      "bytes": 24979193,
-      "source": "U11-D1.mp4",
+      "bytes": 24828828,
+      "source": "TUE/U11-D1.mp4",
       "start": 0,
       "updated": "2026-12-24"
     },
@@ -198,7 +198,7 @@
       "week": "W17",
       "topic": "A3",
       "cells": 21,
-      "bytes": 523768612,
+      "bytes": 523535405,
       "updated": "2026-12-24"
     },
     {
@@ -209,7 +209,7 @@
       "updated": "2026-12-15"
     }
   ],
-  "updated": "2026-12-24T14:41:21",
+  "updated": "2026-12-24T15:31:35",
   "offline": {
     "taken_offline": "2026-12-12",
     "reason": "Earlier-topic videos taken offline to bring the GitHub Pages site under its 1 GB limit.",
