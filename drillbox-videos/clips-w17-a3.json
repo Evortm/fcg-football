@@ -1,0 +1,394 @@
+{
+  "schema": "fcg.drillbox-clips.v1",
+  "topic": "A3",
+  "week": "W17",
+  "unit": "seconds",
+  "updated": "2026-12-25T15:42:29+08:00",
+  "source": "W17-A3 local board: manualClips + reviewDraft|...|reviewed (confirmed REP rows only)",
+  "convention": "cell key = <topic>/<age>/<phase>; start/end are offsets into the hosted video.mp4",
+  "privacy": "read-only; no manifest presentation fields (start/seconds/tag_window/tag) are written",
+  "stats": {
+    "cells": 8,
+    "clips": 23,
+    "clips_20s_or_longer": 19,
+    "hosted_cells": 21,
+    "cells_without_confirmed_clips": [
+      "A3/U10/D1",
+      "A3/U10/D2",
+      "A3/U11/D1",
+      "A3/U11/D2",
+      "A3/U12/D1",
+      "A3/U12/D2",
+      "A3/U6/D2",
+      "A3/U7/D1",
+      "A3/U7/D2",
+      "A3/U8/D1",
+      "A3/U8/D2",
+      "A3/U9/D1",
+      "A3/U9/D2"
+    ],
+    "excluded": {
+      "no live Drillbox cell": 27,
+      "not confirmed (no reviewed record)": 69,
+      "wrong take day (reshoot on Drillbox)": 6
+    }
+  },
+  "cells": {
+    "A3/U10/ACT": {
+      "take": "W17-A3-U10-ACT",
+      "day": "MON",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "manual-6bc65ad0-3ccf-45fe-b990-d109f484a57b",
+          "start": 0.0,
+          "end": 20.0,
+          "outcome": "Success",
+          "confirmed": true
+        },
+        {
+          "uid": "act30-U10-ACT-38.2",
+          "start": 38.0,
+          "end": 68.0,
+          "outcome": "Success",
+          "confirmed": true
+        },
+        {
+          "uid": "manual-3e556843-d37f-4fc7-887a-38dacaf7e8ee",
+          "start": 79.0,
+          "end": 99.0,
+          "outcome": "Success",
+          "confirmed": true
+        },
+        {
+          "uid": "manual-7916b719-e838-4f59-bbb2-889385a5c36b",
+          "start": 128.0,
+          "end": 158.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Simon-张夏蒙"
+            },
+            {
+              "slot": "P2",
+              "name": "Aiden-江圳霖"
+            }
+          ]
+        }
+      ]
+    },
+    "A3/U11/ACT": {
+      "take": "W17-A3-TUE-U11-ACT",
+      "day": "TUE",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "manual-e5916cf9-b6c6-416b-b849-ae38ee7198fa",
+          "start": 0.0,
+          "end": 20.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Plum-欧阳志劼"
+            },
+            {
+              "slot": "P2",
+              "name": "Owen-周永哲"
+            },
+            {
+              "slot": "P3",
+              "name": "Rock-刘昱希"
+            }
+          ]
+        }
+      ]
+    },
+    "A3/U12/ACT": {
+      "take": "W17-A3-THU-U12-ACT",
+      "day": "THU",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "manual-a0bed138-73ae-442c-8cfe-11bfc4977c89",
+          "start": 0.0,
+          "end": 20.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "June-洪旖珺"
+            },
+            {
+              "slot": "P2",
+              "name": "Alex-罗以同"
+            },
+            {
+              "slot": "P3",
+              "name": "Sam-金穗"
+            }
+          ]
+        }
+      ]
+    },
+    "A3/U6/ACT": {
+      "take": "W17-A3-U6-ACT",
+      "day": "MON",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "w17-start-U6-ACT-2.1",
+          "start": 20.0,
+          "end": 50.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo-欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "manual-aed7f40e-027f-42e0-bb72-9c4f771034dd",
+          "start": 97.0,
+          "end": 127.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo-欧阳铭浩"
+            },
+            {
+              "slot": "P2",
+              "name": "Henrik-马睿希"
+            },
+            {
+              "slot": "P3",
+              "name": "Evan-谈壹铭"
+            },
+            {
+              "slot": "P4",
+              "name": "Lewis-吴律吕"
+            },
+            {
+              "slot": "P5",
+              "name": "Liam-杜明峻"
+            },
+            {
+              "slot": "P6",
+              "name": "Steven-张圳南"
+            }
+          ]
+        },
+        {
+          "uid": "manual-6a5eb3d8-3ead-4823-8974-3a51aacdb979",
+          "start": 130.0,
+          "end": 160.0,
+          "outcome": "Success",
+          "confirmed": true
+        }
+      ]
+    },
+    "A3/U6/D1": {
+      "take": "W17-A3-U6-D1",
+      "day": "MON",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "w17-start-U6-D1-2.1",
+          "start": 2.1,
+          "end": 8.4,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo-欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-12.6",
+          "start": 12.6,
+          "end": 16.3,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Steven-张圳南"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-24.6",
+          "start": 24.6,
+          "end": 28.6,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Steven-张圳南"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-32.4",
+          "start": 32.4,
+          "end": 38.2,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Henrik-马睿希"
+            }
+          ]
+        }
+      ]
+    },
+    "A3/U7/ACT": {
+      "take": "W17-A3-U7-ACT",
+      "day": "MON",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "manual-8d50c90d-ac1b-4a1d-9efb-4404af73a6d2",
+          "start": 0.0,
+          "end": 20.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Johnny-卢益铖"
+            },
+            {
+              "slot": "P2",
+              "name": "Ethan-徐意"
+            }
+          ]
+        },
+        {
+          "uid": "manual-5bae1aa6-e910-4f1f-9955-9b5a9a0b2494",
+          "start": 40.0,
+          "end": 60.0,
+          "outcome": "Success",
+          "confirmed": true
+        },
+        {
+          "uid": "act30-U7-ACT-86.3",
+          "start": 86.3,
+          "end": 106.3,
+          "outcome": "Success",
+          "confirmed": true
+        },
+        {
+          "uid": "manual-25d643da-255b-4775-a14b-4e18935d0532",
+          "start": 120.0,
+          "end": 140.0,
+          "outcome": "Success",
+          "confirmed": true
+        }
+      ]
+    },
+    "A3/U8/ACT": {
+      "take": "W17-A3-U8-ACT",
+      "day": "MON",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "act30-U8-ACT-48.7",
+          "start": 45.0,
+          "end": 65.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": []
+        },
+        {
+          "uid": "manual-0c1ee848-90d1-43e2-8db1-6f5cea33e237",
+          "start": 95.0,
+          "end": 115.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Ellen-杜俊熠"
+            }
+          ]
+        },
+        {
+          "uid": "manual-29040417-3a3e-4054-9c33-0df56a38e0cd",
+          "start": 113.0,
+          "end": 133.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Simon-李树泽"
+            }
+          ]
+        }
+      ]
+    },
+    "A3/U9/ACT": {
+      "take": "W17-A3-U9-ACT",
+      "day": "MON",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "manual-30c9e0db-8153-429b-b0bb-a6455205d37d",
+          "start": 31.0,
+          "end": 51.0,
+          "outcome": "Success",
+          "confirmed": true
+        },
+        {
+          "uid": "manual-cb2b798c-290f-407d-b7a6-e1aa813b959f",
+          "start": 63.0,
+          "end": 83.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Frank-袁庆松"
+            },
+            {
+              "slot": "P2",
+              "name": "Steven-莫云哲"
+            },
+            {
+              "slot": "P3",
+              "name": "Susie-詹家怡"
+            }
+          ]
+        },
+        {
+          "uid": "act30-U9-ACT-119.6",
+          "start": 119.6,
+          "end": 139.6,
+          "outcome": "Incomplete",
+          "confirmed": true
+        }
+      ]
+    }
+  }
+}
