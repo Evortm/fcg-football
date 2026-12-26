@@ -240,12 +240,142 @@
           "uid": "w17-start-U6-D1-32.4",
           "start": 32.4,
           "end": 38.2,
-          "outcome": "Unclear",
+          "outcome": "Success",
           "confirmed": true,
           "players": [
             {
               "slot": "P1",
               "name": "Henrik-马睿希"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-42.4",
+          "start": 42.4,
+          "end": 49.6,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo-欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-55.2",
+          "start": 55.2,
+          "end": 59.5,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo-欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-73.6",
+          "start": 73.6,
+          "end": 80.2,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Steven-张圳南"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-84.4",
+          "start": 84.4,
+          "end": 91.2,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Henrik-马睿希"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-97.4",
+          "start": 97.4,
+          "end": 102.5,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Eason-周一辰"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-107.4",
+          "start": 107.4,
+          "end": 115.6,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo-欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-121.3",
+          "start": 121.3,
+          "end": 126.8,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Steven-张圳南"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-131.1",
+          "start": 129.0,
+          "end": 135.4,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Henrik-马睿希"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-139.6",
+          "start": 139.6,
+          "end": 151.6,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Evan-谈壹铭"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D1-156.6",
+          "start": 156.6,
+          "end": 164.6,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo-欧阳铭浩"
             }
           ]
         }
@@ -289,12 +419,258 @@
           "uid": "w17-start-U6-D2-0:finish",
           "start": 5.01,
           "end": 7.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo 欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-21.5:build-up",
+          "start": 21.5,
+          "end": 24.667,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Liam 陈烨林"
+            },
+            {
+              "slot": "P2",
+              "name": "Evan 谈壹铭"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-21.5:penetration",
+          "start": 24.667,
+          "end": 27.833,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Liam 陈烨林"
+            },
+            {
+              "slot": "P2",
+              "name": "Evan 谈壹铭"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-21.5:finish",
+          "start": 27.833,
+          "end": 31.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Liam 陈烨林"
+            },
+            {
+              "slot": "P2",
+              "name": "Evan 谈壹铭"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-44.5:build-up",
+          "start": 44.5,
+          "end": 48.667,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Liam 陈烨林"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-44.5:penetration",
+          "start": 48.667,
+          "end": 52.833,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Liam 陈烨林"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-44.5:finish",
+          "start": 52.833,
+          "end": 57.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Liam 陈烨林"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-69:build-up",
+          "start": 69.0,
+          "end": 72.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Steven 张圳南"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-69:penetration",
+          "start": 72.0,
+          "end": 75.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Steven 张圳南"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-69:finish",
+          "start": 75.0,
+          "end": 78.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Steven 张圳南"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-95.5:build-up",
+          "start": 95.5,
+          "end": 98.667,
           "outcome": "Success",
           "confirmed": true,
           "players": [
             {
               "slot": "P1",
               "name": "Leo 欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-95.5:penetration",
+          "start": 98.667,
+          "end": 101.833,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo 欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-95.5:finish",
+          "start": 101.833,
+          "end": 105.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo 欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-132:build-up",
+          "start": 132.0,
+          "end": 134.333,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Henrik 马睿希"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-132:penetration",
+          "start": 134.333,
+          "end": 136.667,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Henrik 马睿希"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-132:finish",
+          "start": 136.667,
+          "end": 139.0,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Henrik 马睿希"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-152:build-up",
+          "start": 152.0,
+          "end": 157.333,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Liam 陈烨林"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-152:penetration",
+          "start": 157.333,
+          "end": 162.667,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Liam 陈烨林"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-152:finish",
+          "start": 162.667,
+          "end": 168.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Liam 陈烨林"
             }
           ]
         }
@@ -326,6 +702,10 @@
             {
               "slot": "P1",
               "name": "Ellen-杜俊熠"
+            },
+            {
+              "slot": "P2",
+              "name": "Richie-卢瀚林"
             }
           ]
         },
@@ -339,6 +719,10 @@
             {
               "slot": "P1",
               "name": "Simon-李树泽"
+            },
+            {
+              "slot": "P2",
+              "name": "Yoyo-王进宁"
             }
           ]
         }
@@ -351,7 +735,97 @@
       "source": "U8-D1.mp4",
       "start": 0,
       "updated": "2026-12-24",
-      "clips": []
+      "clips": [
+        {
+          "uid": "w17-start-U8-D1-0",
+          "start": 0.0,
+          "end": 12.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Ellen-杜俊熠"
+            },
+            {
+              "slot": "P2",
+              "name": "Richie-卢瀚林"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U8-D1-36.5",
+          "start": 36.5,
+          "end": 49.0,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Yoyo-王进宁"
+            },
+            {
+              "slot": "P2",
+              "name": "Ellen-杜俊熠"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U8-D1-60",
+          "start": 69.0,
+          "end": 88.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Aiden-李舷歌"
+            },
+            {
+              "slot": "P2",
+              "name": "Zephyr-林煦然"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U8-D1-106",
+          "start": 106.0,
+          "end": 119.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Simon-李树泽"
+            },
+            {
+              "slot": "P2",
+              "name": "Sophia-苏菲亚"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U8-D1-131",
+          "start": 131.0,
+          "end": 150.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Ellen-杜俊熠"
+            },
+            {
+              "slot": "P2",
+              "name": "Richie-卢瀚林"
+            },
+            {
+              "slot": "P3",
+              "name": "Sophia-苏菲亚"
+            }
+          ]
+        }
+      ]
     },
     "A3/U8/D2": {
       "url": "/drillbox-videos/A3/U8/D2/video.mp4?v=8400aa02cf",
@@ -360,7 +834,47 @@
       "source": "U8-D2.mp4",
       "start": 0,
       "updated": "2026-12-24",
-      "clips": []
+      "clips": [
+        {
+          "uid": "w17-start-U8-D2-144:build-up",
+          "start": 144.0,
+          "end": 149.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Zephyr 林煦然"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U8-D2-144:penetration",
+          "start": 149.0,
+          "end": 154.0,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Zephyr 林煦然"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U8-D2-144:finish",
+          "start": 154.0,
+          "end": 159.0,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Zephyr 林煦然"
+            }
+          ]
+        }
+      ]
     },
     "A3/U9/ACT": {
       "url": "/drillbox-videos/A3/U9/ACT/video.mp4?v=846d1191b4",
@@ -510,6 +1024,10 @@
             {
               "slot": "P2",
               "name": "Ethan-徐意"
+            },
+            {
+              "slot": "P3",
+              "name": "Lucas-苏锦怀"
             }
           ]
         },
@@ -525,7 +1043,33 @@
           "start": 86.3,
           "end": 106.3,
           "outcome": "Success",
-          "confirmed": true
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lin-陈云林"
+            },
+            {
+              "slot": "P2",
+              "name": "Lucy-温沐淇"
+            },
+            {
+              "slot": "P3",
+              "name": "Yellow-温恬熙"
+            },
+            {
+              "slot": "P4",
+              "name": "Ryan-倪锦秋"
+            },
+            {
+              "slot": "P5",
+              "name": "Emily-赵紫昀"
+            },
+            {
+              "slot": "P6",
+              "name": "Lucas-王景谦"
+            }
+          ]
         },
         {
           "uid": "manual-25d643da-255b-4775-a14b-4e18935d0532",
@@ -543,7 +1087,166 @@
       "source": "U7-D1.MP4",
       "start": 0,
       "updated": "2026-12-24",
-      "clips": []
+      "clips": [
+        {
+          "uid": "w17-start-U7-D1-0",
+          "start": 0.0,
+          "end": 9.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Emily-赵紫昀"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-8.5",
+          "start": 9.0,
+          "end": 19.5,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Yellow-温恬熙"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-21",
+          "start": 24.0,
+          "end": 32.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Darren-李子裕"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-29",
+          "start": 32.0,
+          "end": 39.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Yellow-温恬熙"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-45",
+          "start": 45.0,
+          "end": 54.5,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucas-王景谦"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-55.5",
+          "start": 55.5,
+          "end": 63.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lin-陈云林"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-64",
+          "start": 66.0,
+          "end": 78.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucas-苏锦怀"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-74",
+          "start": 77.0,
+          "end": 83.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Ryan-倪锦秋"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-84",
+          "start": 86.0,
+          "end": 94.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Darren-李子裕"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-92",
+          "start": 95.0,
+          "end": 107.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucy-温沐淇"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D1-109",
+          "start": 112.0,
+          "end": 123.0,
+          "outcome": "Success",
+          "confirmed": true
+        },
+        {
+          "uid": "w17-start-U7-D1-131",
+          "start": 134.0,
+          "end": 143.0,
+          "outcome": "Unclear",
+          "confirmed": true
+        },
+        {
+          "uid": "w17-start-U7-D1-143",
+          "start": 143.0,
+          "end": 153.0,
+          "outcome": "Success",
+          "confirmed": true
+        },
+        {
+          "uid": "w17-start-U7-D1-154",
+          "start": 160.0,
+          "end": 169.0,
+          "outcome": "Success",
+          "confirmed": true
+        }
+      ]
     },
     "A3/U7/D2": {
       "url": "/drillbox-videos/A3/U7/D2/video.mp4?v=eb4c6d6971",
@@ -562,7 +1265,11 @@
           "players": [
             {
               "slot": "P1",
-              "name": "Lucas 苏锦怀"
+              "name": "Darren 李卓达"
+            },
+            {
+              "slot": "P2",
+              "name": "Yellow 温恬熙"
             }
           ]
         },
@@ -570,12 +1277,16 @@
           "uid": "w17-start-U7-D2-0:penetration",
           "start": 4.333,
           "end": 8.667,
-          "outcome": "Unclear",
+          "outcome": "Success",
           "confirmed": true,
           "players": [
             {
               "slot": "P1",
-              "name": "Lucas 苏锦怀"
+              "name": "Darren 李卓达"
+            },
+            {
+              "slot": "P2",
+              "name": "Yellow 温恬熙"
             }
           ]
         },
@@ -583,12 +1294,274 @@
           "uid": "w17-start-U7-D2-0:finish",
           "start": 8.667,
           "end": 13.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Darren 李卓达"
+            },
+            {
+              "slot": "P2",
+              "name": "Yellow 温恬熙"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-30:build-up",
+          "start": 30.0,
+          "end": 34.667,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Yellow 温恬熙"
+            },
+            {
+              "slot": "P2",
+              "name": "Lucy 温沐淇"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-30:penetration",
+          "start": 34.667,
+          "end": 39.333,
           "outcome": "Fail",
           "confirmed": true,
           "players": [
             {
               "slot": "P1",
-              "name": "Lucas 苏锦怀"
+              "name": "Yellow 温恬熙"
+            },
+            {
+              "slot": "P2",
+              "name": "Lucy 温沐淇"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-30:finish",
+          "start": 39.333,
+          "end": 44.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Yellow 温恬熙"
+            },
+            {
+              "slot": "P2",
+              "name": "Lucy 温沐淇"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-62:build-up",
+          "start": 62.0,
+          "end": 62.42,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucy 温沐淇"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-62:penetration",
+          "start": 62.42,
+          "end": 63.8,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucy 温沐淇"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-62:finish",
+          "start": 63.8,
+          "end": 66.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucy 温沐淇"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-80:build-up",
+          "start": 80.0,
+          "end": 84.85,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lin 陈云林"
+            },
+            {
+              "slot": "P2",
+              "name": "Ryan 倪锦秋"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-80:penetration",
+          "start": 84.85,
+          "end": 91.49,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lin 陈云林"
+            },
+            {
+              "slot": "P2",
+              "name": "Ryan 倪锦秋"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-80:finish",
+          "start": 91.49,
+          "end": 97.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lin 陈云林"
+            },
+            {
+              "slot": "P2",
+              "name": "Ryan 倪锦秋"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-98:build-up",
+          "start": 104.0,
+          "end": 105.667,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Ryan 倪锦秋"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-98:penetration",
+          "start": 105.667,
+          "end": 107.333,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Ryan 倪锦秋"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-98:finish",
+          "start": 107.333,
+          "end": 109.0,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Ryan 倪锦秋"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-120:build-up",
+          "start": 120.0,
+          "end": 124.81,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Darren 李卓达"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-120:penetration",
+          "start": 124.81,
+          "end": 126.04,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Darren 李卓达"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-120:finish",
+          "start": 126.04,
+          "end": 128.0,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Darren 李卓达"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-136:build-up",
+          "start": 136.0,
+          "end": 142.47,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Yellow 温恬熙"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-136:penetration",
+          "start": 142.47,
+          "end": 145.88,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Yellow 温恬熙"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-136:finish",
+          "start": 145.88,
+          "end": 150.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Yellow 温恬熙"
             }
           ]
         }
@@ -611,7 +1584,7 @@
       "updated": "2026-12-15"
     }
   ],
-  "updated": "2026-12-26T11:22:45",
+  "updated": "2026-12-26T17:22:31",
   "offline": {
     "taken_offline": "2026-12-12",
     "reason": "Earlier-topic videos taken offline to bring the GitHub Pages site under its 1 GB limit.",
