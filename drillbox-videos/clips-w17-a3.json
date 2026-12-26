@@ -3,14 +3,19 @@
   "topic": "A3",
   "week": "W17",
   "unit": "seconds",
-  "updated": "2026-12-25T15:42:29+08:00",
-  "source": "W17-A3 local board: manualClips + reviewDraft|...|reviewed (confirmed REP rows only)",
+  "updated": "2026-12-26T11:22:08+08:00",
+  "source": "W17-A3 local board: manualClips + reviewDraft|...|reviewed (confirmed REP rows) + seq17 (3 part reps per confirmed D2 sequence)",
   "convention": "cell key = <topic>/<age>/<phase>; start/end are offsets into the hosted video.mp4",
   "privacy": "read-only; no manifest presentation fields (start/seconds/tag_window/tag) are written",
   "stats": {
-    "cells": 8,
-    "clips": 23,
+    "cells": 10,
+    "clips": 29,
     "clips_20s_or_longer": 19,
+    "sequence_parts": 6,
+    "cells_with_sequence_parts": [
+      "A3/U6/D2",
+      "A3/U7/D2"
+    ],
     "hosted_cells": 21,
     "cells_without_confirmed_clips": [
       "A3/U10/D1",
@@ -19,15 +24,14 @@
       "A3/U11/D2",
       "A3/U12/D1",
       "A3/U12/D2",
-      "A3/U6/D2",
       "A3/U7/D1",
-      "A3/U7/D2",
       "A3/U8/D1",
       "A3/U8/D2",
       "A3/U9/D1",
       "A3/U9/D2"
     ],
     "excluded": {
+      "D2 part: no hosted cell / no local clip": 3,
       "no live Drillbox cell": 27,
       "not confirmed (no reviewed record)": 69,
       "wrong take day (reshoot on Drillbox)": 6
@@ -259,6 +263,53 @@
         }
       ]
     },
+    "A3/U6/D2": {
+      "take": "W17-A3-U6-D2",
+      "day": "MON",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "w17-start-U6-D2-0:build-up",
+          "start": 0.0,
+          "end": 2.31,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo 欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-0:penetration",
+          "start": 2.31,
+          "end": 5.01,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo 欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-0:finish",
+          "start": 5.01,
+          "end": 7.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo 欧阳铭浩"
+            }
+          ]
+        }
+      ]
+    },
     "A3/U7/ACT": {
       "take": "W17-A3-U7-ACT",
       "day": "MON",
@@ -302,6 +353,53 @@
           "end": 140.0,
           "outcome": "Success",
           "confirmed": true
+        }
+      ]
+    },
+    "A3/U7/D2": {
+      "take": "W17-A3-U7-D2",
+      "day": "MON",
+      "video_offset": 0.0,
+      "hosted_seconds": 170.0,
+      "clips": [
+        {
+          "uid": "w17-start-U7-D2-0:build-up",
+          "start": 0.0,
+          "end": 4.333,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucas 苏锦怀"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-0:penetration",
+          "start": 4.333,
+          "end": 8.667,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucas 苏锦怀"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-0:finish",
+          "start": 8.667,
+          "end": 13.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucas 苏锦怀"
+            }
+          ]
         }
       ]
     },

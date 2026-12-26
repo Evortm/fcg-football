@@ -258,7 +258,47 @@
       "source": "U6-D2.MP4",
       "start": 0,
       "updated": "2026-12-24",
-      "clips": []
+      "clips": [
+        {
+          "uid": "w17-start-U6-D2-0:build-up",
+          "start": 0.0,
+          "end": 2.31,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo 欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-0:penetration",
+          "start": 2.31,
+          "end": 5.01,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo 欧阳铭浩"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U6-D2-0:finish",
+          "start": 5.01,
+          "end": 7.0,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Leo 欧阳铭浩"
+            }
+          ]
+        }
+      ]
     },
     "A3/U8/ACT": {
       "url": "/drillbox-videos/A3/U8/ACT/video.mp4?v=bcd50d2bbb",
@@ -512,7 +552,47 @@
       "source": "U7-D2.MP4",
       "start": 0,
       "updated": "2026-12-24",
-      "clips": []
+      "clips": [
+        {
+          "uid": "w17-start-U7-D2-0:build-up",
+          "start": 0.0,
+          "end": 4.333,
+          "outcome": "Success",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucas 苏锦怀"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-0:penetration",
+          "start": 4.333,
+          "end": 8.667,
+          "outcome": "Unclear",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucas 苏锦怀"
+            }
+          ]
+        },
+        {
+          "uid": "w17-start-U7-D2-0:finish",
+          "start": 8.667,
+          "end": 13.0,
+          "outcome": "Fail",
+          "confirmed": true,
+          "players": [
+            {
+              "slot": "P1",
+              "name": "Lucas 苏锦怀"
+            }
+          ]
+        }
+      ]
     }
   },
   "weeks": [
@@ -531,7 +611,7 @@
       "updated": "2026-12-15"
     }
   ],
-  "updated": "2026-12-25T17:28:49",
+  "updated": "2026-12-26T11:22:45",
   "offline": {
     "taken_offline": "2026-12-12",
     "reason": "Earlier-topic videos taken offline to bring the GitHub Pages site under its 1 GB limit.",
