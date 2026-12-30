@@ -26,52 +26,52 @@
       "clips": []
     },
     "A4/U6/ACT": {
-      "url": "/drillbox-videos/A4/U6/ACT/video.mp4?v=1c332a43a0",
+      "url": "/drillbox-videos/A4/U6/ACT/video.mp4?v=a8ce9e7860",
       "seconds": 170.0,
-      "bytes": 24927539,
-      "source": "A4-W56/U6-ACT.mp4",
+      "bytes": 24958764,
+      "source": "A4-W18/MON/U6-ACT.MP4",
       "start": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     "A4/U6/D1": {
-      "url": "/drillbox-videos/A4/U6/D1/video.mp4?v=4c5f67fb82",
+      "url": "/drillbox-videos/A4/U6/D1/video.mp4?v=b804ea9d3a",
       "seconds": 170.0,
-      "bytes": 25046771,
-      "source": "A4-W56/U6-D1.mp4",
+      "bytes": 25101858,
+      "source": "A4-W18/MON/U6-D1.MP4",
       "start": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     "A4/U6/D2": {
-      "url": "/drillbox-videos/A4/U6/D2/video.mp4?v=f69d85b95d",
+      "url": "/drillbox-videos/A4/U6/D2/video.mp4?v=6d84699db8",
       "seconds": 170.0,
-      "bytes": 24973939,
-      "source": "A4-W56/U6-D2.mp4",
+      "bytes": 24872239,
+      "source": "A4-W18/MON/U6-D2.MP4",
       "start": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     "A4/U7/ACT": {
-      "url": "/drillbox-videos/A4/U7/ACT/video.mp4?v=4459db614b",
+      "url": "/drillbox-videos/A4/U7/ACT/video.mp4?v=9077652faf",
       "seconds": 170.0,
-      "bytes": 24952979,
-      "source": "A4-W56/U7-ACT.mp4",
+      "bytes": 24796766,
+      "source": "A4-W18/TUE/U7-ACT.MP4",
       "start": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     "A4/U7/D1": {
-      "url": "/drillbox-videos/A4/U7/D1/video.mp4?v=a80239988f",
+      "url": "/drillbox-videos/A4/U7/D1/video.mp4?v=334c4c9f4d",
       "seconds": 170.0,
-      "bytes": 25125733,
-      "source": "A4-W56/U7-D1.mp4",
+      "bytes": 25074624,
+      "source": "A4-W18/MON/U7-D1.MP4",
       "start": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     "A4/U7/D2": {
-      "url": "/drillbox-videos/A4/U7/D2/video.mp4?v=813c1e6a55",
+      "url": "/drillbox-videos/A4/U7/D2/video.mp4?v=9cddf5fd87",
       "seconds": 170.0,
-      "bytes": 25015131,
-      "source": "A4-W56/U7-D2.mp4",
+      "bytes": 25002273,
+      "source": "A4-W18/MON/U7-D2.MP4",
       "start": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     "A4/U8/ACT": {
       "url": "/drillbox-videos/A4/U8/ACT/video.mp4?v=7d9acec1bb",
@@ -82,12 +82,12 @@
       "updated": "2026-12-29"
     },
     "A4/U8/D1": {
-      "url": "/drillbox-videos/A4/U8/D1/video.mp4?v=d3bbf5128e",
+      "url": "/drillbox-videos/A4/U8/D1/video.mp4?v=a844ebd936",
       "seconds": 170.0,
-      "bytes": 25117859,
-      "source": "A4-W18/MON/U8-D1.mp4",
+      "bytes": 25057757,
+      "source": "A4-W18/TUE/U8-D1.mp4",
       "start": 0,
-      "updated": "2026-12-29"
+      "updated": "2026-12-30"
     },
     "A4/U8/D2": {
       "url": "/drillbox-videos/A4/U8/D2/video.mp4?v=db4e14c020",
@@ -138,12 +138,12 @@
       "updated": "2026-12-29"
     },
     "A4/U10/D2": {
-      "url": "/drillbox-videos/A4/U10/D2/video.mp4?v=62f1222529",
+      "url": "/drillbox-videos/A4/U10/D2/video.mp4?v=0cbf6fd086",
       "seconds": 170.0,
-      "bytes": 24510745,
-      "source": "A4-W18/MON/U10-D2.mp4",
+      "bytes": 25189389,
+      "source": "A4-W18/TUE/U10-D2.mp4",
       "start": 0,
-      "updated": "2026-12-29"
+      "updated": "2026-12-30"
     },
     "A4/U11/ACT": {
       "url": "/drillbox-videos/A4/U11/ACT/video.mp4?v=402ac90b06",
@@ -154,12 +154,12 @@
       "updated": "2026-12-29"
     },
     "A4/U11/D1": {
-      "url": "/drillbox-videos/A4/U11/D1/video.mp4?v=2178a3f4e5",
+      "url": "/drillbox-videos/A4/U11/D1/video.mp4?v=d27c1419b9",
       "seconds": 170.0,
-      "bytes": 24886566,
-      "source": "A4-W18/MON/U11-D1.mp4",
+      "bytes": 24940114,
+      "source": "A4-W18/TUE/U11-D1.mp4",
       "start": 0,
-      "updated": "2026-12-29"
+      "updated": "2026-12-30"
     },
     "A4/U11/D2": {
       "url": "/drillbox-videos/A4/U11/D2/video.mp4?v=ee294d161c",
@@ -170,12 +170,12 @@
       "updated": "2026-12-29"
     },
     "A4/U12/ACT": {
-      "url": "/drillbox-videos/A4/U12/ACT/video.mp4?v=2b82040694",
+      "url": "/drillbox-videos/A4/U12/ACT/video.mp4?v=5c16ff35a1",
       "seconds": 170.0,
-      "bytes": 24919635,
-      "source": "A4-W56/U12-ACT.mp4",
+      "bytes": 25111426,
+      "source": "A4-W18/TUE/U12-ACT.mp4",
       "start": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     "A4/U12/D1": {
       "url": "/drillbox-videos/A4/U12/D1/video.mp4?v=fa19569b31",
@@ -186,21 +186,69 @@
       "updated": "2026-12-29"
     },
     "A4/U12/D2": {
-      "url": "/drillbox-videos/A4/U12/D2/video.mp4?v=13dc47ec06",
+      "url": "/drillbox-videos/A4/U12/D2/video.mp4?v=86d928df1e",
       "seconds": 170.0,
-      "bytes": 25644875,
-      "source": "A4-W56/U12-D2.mp4",
+      "bytes": 25142185,
+      "source": "A4-W18/TUE/U12-D2.mp4",
       "start": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
+    },
+    "A4/U5/ACT": {
+      "url": "/drillbox-videos/A4/U5/ACT/video.mp4?v=39f4f9e377",
+      "seconds": 170.0,
+      "bytes": 25056442,
+      "source": "A4-W18/TUE/U5-ACT.MP4",
+      "start": 0,
+      "updated": "2026-12-30"
+    },
+    "A4/U5/D1": {
+      "url": "/drillbox-videos/A4/U5/D1/video.mp4?v=e4a86022f0",
+      "seconds": 170.0,
+      "bytes": 24925698,
+      "source": "A4-W18/TUE/U5-D1.MP4",
+      "start": 0,
+      "updated": "2026-12-30"
+    },
+    "A4/U5/D2": {
+      "url": "/drillbox-videos/A4/U5/D2/video.mp4?v=2599e02c3f",
+      "seconds": 170.0,
+      "bytes": 24990779,
+      "source": "A4-W18/TUE/U5-D2.MP4",
+      "start": 0,
+      "updated": "2026-12-30"
+    },
+    "A4/U5/D3": {
+      "url": "/drillbox-videos/A4/U5/D3/video.mp4?v=bac0dc82ba",
+      "seconds": 170.0,
+      "bytes": 24673246,
+      "source": "A4-W18/TUE/U5-D3.MP4",
+      "start": 0,
+      "updated": "2026-12-30"
+    },
+    "A4/U7/D3": {
+      "url": "/drillbox-videos/A4/U7/D3/video.mp4?v=40bc57c3be",
+      "seconds": 170.0,
+      "bytes": 24947205,
+      "source": "A4-W18/TUE/U7-D3.MP4",
+      "start": 0,
+      "updated": "2026-12-30"
+    },
+    "A4/U8/D3": {
+      "url": "/drillbox-videos/A4/U8/D3/video.mp4?v=9cd2088ede",
+      "seconds": 170.0,
+      "bytes": 25055372,
+      "source": "A4-W18/TUE/U8-D3.mp4",
+      "start": 0,
+      "updated": "2026-12-30"
     }
   },
   "weeks": [
     {
       "week": "W18",
       "topic": "A4",
-      "cells": 21,
-      "bytes": 525429198,
-      "updated": "2026-12-29"
+      "cells": 27,
+      "bytes": 675203563,
+      "updated": "2026-12-30"
     },
     {
       "week": "W13",
@@ -210,10 +258,10 @@
       "updated": "2026-12-15"
     }
   ],
-  "updated": "2026-12-29T00:09:10+08:00",
+  "updated": "2026-12-30T09:58:19+08:00",
   "offline": {
     "taken_offline": "2026-12-28",
-    "reason": "Topic rotation: W18/A4 'Scoring goals' is the current topic. 13 of the 21 A4 cells now use the W18 Monday recordings (green teams U8/U9/U10/U11 x ACT/D1/D2 plus U12/D1, 170 s cuts from 0); the remaining 8 cells (U6, U7 x ACT/D1/D2 and U12/ACT, U12/D2) still use the previous A4 cycle placeholders (A4-W56, October 2026) because those W18 takes are not available yet. The W17/A3 cuts and their review artefacts were taken offline to make room under the GitHub Pages 1 GB limit.",
+    "reason": "Topic rotation: W18/A4 'Scoring goals' is the current topic. All 27 A4 cells now use real W18 recordings: 10 Monday green-team cuts, 5 Monday U6/U7 cuts, and 12 Tuesday HD takes added on 2026-12-30 (including the new U5 ACT/D1/D2/D3, U7 D3 and U8 D3 cells). No A4-W56 (October 2026) placeholders remain. The 38 offline W17/A3 review clips were removed from Pages to free ~335 MB under the GitHub Pages 1 GB limit.",
     "current_topic": "A4 (W18)",
     "topics": [
       {
@@ -272,12 +320,16 @@
     "video_update": {
       "week": "W18",
       "topic": "A4",
-      "date": "2026-12-29",
-      "cells_replaced": 13,
-      "cells_placeholder": 8,
-      "source": "C:/Users/munni/Documents/Dashboard/SesVid/A4-W18/MON",
-      "previous_head": "2321142bf9b19336b3c25c2b701a8cbda72d8d3c",
-      "restore": "git checkout 2321142bf9b19336b3c25c2b701a8cbda72d8d3c -- drillbox-videos/A4 drillbox-videos/manifest.json"
+      "date": "2026-12-30",
+      "cells_replaced": 11,
+      "cells_added": 6,
+      "cells_total": 27,
+      "sources": [
+        "C:/Users/munni/Documents/Dashboard/SesVid/A4-W18/TUE",
+        "C:/Users/munni/Documents/Dashboard/SesVid/A4-W18/MON"
+      ],
+      "previous_head": "2268ead8430557143b509e1c66f8e76d2b4ae85c",
+      "restore": "git checkout 2268ead8430557143b509e1c66f8e76d2b4ae85c -- drillbox-videos/A4 w17 drillbox-videos/manifest.json"
     }
   }
 }
